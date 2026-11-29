@@ -1,5 +1,8 @@
 /** Traduzioni in inglese. La chiave è il testo italiano usato nel codice con `t('…')`; i segnaposto {nome} e i <b>…</b> devono coincidere. */
 export const EN: Record<string, string> = {
+  "Ho capito": "Got it",
+  "Novità · v{version}": "What’s new · v{version}",
+  "Novità": "What’s new",
   "Chi ha contribuito?": "Who contributed?",
   "con {names}": "with {names}",
   "Chi ha contribuito a «{task}»?": "Who contributed to “{task}”?",

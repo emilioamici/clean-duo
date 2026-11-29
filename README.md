@@ -24,6 +24,13 @@ Le credenziali Google si inseriscono dall'app (**Impostazioni → Google Drive**
 
 ---
 
+## Versioni e «Novità»
+L'app ha una versione `1.0.N`, dove **N è il numero della pull request** (si resta alla 1.0 finché non si decide la 2.0). La versione corrente è quella della voce in cima a `src/changelog.ts` (`APP_VERSION`); compare in fondo alle Impostazioni.
+
+Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci successive all'ultima versione vista (chi installa l'app per la prima volta non la vede); dalle Impostazioni, toccando la versione, si riapre tutta la cronologia.
+
+**Ogni PR aggiunge in cima a `src/changelog.ts` una voce** con la propria versione (`1.0.<numero della PR>`), un titolo e le novità in italiano e in inglese: un test (`src/changelog.test.ts`) controlla che le voci siano complete e in ordine.
+
 ## Deploy su GitHub Pages
 
 1. Pubblica il repository su GitHub e vai su **Settings → Pages → Build and deployment → Source: _GitHub Actions_**.
