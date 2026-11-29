@@ -1,0 +1,108 @@
+/**
+ * Novità dell'app («What's new»), dalla più recente. La versione è `1.0.<numero della PR>` finché non si passa alla 2.0.
+ * Ogni PR aggiunge in cima una voce con la sua versione: la versione dell'app è quella della voce in cima (`APP_VERSION`).
+ */
+import { lang } from './i18n'
+
+export interface ChangeEntry {
+  version: string
+  /** AAAA-MM-GG, facoltativa per le voci più vecchie */
+  date?: string
+  title: { it: string; en: string }
+  items: Array<{ it: string; en: string }>
+}
+
+export const CHANGELOG: ChangeEntry[] = [
+  {
+    version: '1.0.29', date: '2026-11-29',
+    title: { it: 'Novità a ogni aggiornamento', en: 'What’s new with every update' },
+    items: [
+      { it: 'Dopo ogni aggiornamento dell’app compare questa finestra con cosa è cambiato.', en: 'After every app update this window shows what has changed.' },
+      { it: 'La versione è nelle Impostazioni, in fondo: toccala per rivedere tutte le novità.', en: 'The version is at the bottom of Settings: tap it to see all the changes again.' },
+    ],
+  },
+  {
+    version: '1.0.28', date: '2026-11-27',
+    title: { it: 'Il premio si sceglie in Sfida', en: 'Pick the prize in Challenge' },
+    items: [
+      { it: 'Il premio del mese si decide ora nella pagina Sfida, sopra l’obiettivo settimanale.', en: 'The monthly prize is now chosen on the Challenge page, above the weekly goal.' },
+    ],
+  },
+  {
+    version: '1.0.27', date: '2026-11-26',
+    title: { it: 'Chi ha dato una mano', en: 'Who lent a hand' },
+    items: [
+      { it: 'Nello storico, tocca il nome o l’avatar di chi ha completato per indicare chi ha contribuito: le stelle si dividono in parti uguali.', en: 'In the history, tap the name or avatar of whoever completed a task to say who contributed: the stars are split equally.' },
+      { it: 'Le azioni «Su richiesta» già fatte mostrano «Ultima volta il …».', en: '“On demand” tasks that were already done show “Last completed on …”.' },
+    ],
+  },
+  {
+    version: '1.0.26', date: '2026-11-25',
+    title: { it: 'Azioni in corso in cima', en: 'Running tasks on top' },
+    items: [
+      { it: 'Le azioni in corso stanno in una scheda che si apre e si chiude in cima a Oggi, con il gattino che spazza.', en: 'Running tasks live in a collapsible card at the top of Today, with the sweeping kitten.' },
+    ],
+  },
+  {
+    version: '1.0.25', date: '2026-11-25',
+    title: { it: 'Più spazio in fondo alle liste', en: 'More room at the bottom of lists' },
+    items: [{ it: 'Il tasto + non copre più l’ultima azione della lista.', en: 'The + button no longer covers the last task in the list.' }],
+  },
+  {
+    version: '1.0.24', date: '2026-11-25',
+    title: { it: 'Tastiera su iPhone', en: 'Keyboard on iPhone' },
+    items: [{ it: 'Le schede restano sopra la tastiera, con il campo in uso sempre in vista.', en: 'Sheets stay above the keyboard, with the field in use always in view.' }],
+  },
+  {
+    version: '1.0.18',
+    title: { it: 'Comandi da Shortcuts e azioni senza assegnatario', en: 'Shortcuts commands and unassigned tasks' },
+    items: [
+      { it: 'Un’automazione di Shortcuts (iPhone) può avviare, completare, finire o segnare da fare un’azione chiamando un indirizzo.', en: 'A Shortcuts automation (iPhone) can start, complete, finish or mark a task as to do by calling an address.' },
+      { it: 'Le azioni «in corso» senza assegnatario mostrano «Assegna a me»; «Completa ora» passa allo swipe.', en: 'Running tasks without an assignee show “Assign to me”; “Complete now” moves to the swipe.' },
+    ],
+  },
+  {
+    version: '1.0.17',
+    title: { it: 'Inizio e fine ciclo (Roomba)', en: 'Cycle start and end (Roomba)' },
+    items: [{ it: 'Un dispositivo come il Roomba può mettere un’azione «in corso» alla partenza e completarla alla fine, via IFTTT.', en: 'A device like the Roomba can set a task “running” when it starts and complete it when it ends, via IFTTT.' }],
+  },
+  {
+    version: '1.0.16',
+    title: { it: 'Notifiche push su Safari', en: 'Push notifications on Safari' },
+    items: [{ it: 'Le notifiche arrivano anche con l’app aperta e la notifica di prova dice com’è andata davvero.', en: 'Notifications also arrive with the app open, and the test notification tells you what really happened.' }],
+  },
+  {
+    version: '1.0.15',
+    title: { it: 'Segna da fare', en: 'Mark as to do' },
+    items: [{ it: 'Le azioni «Su richiesta» hanno un tasto per rimetterle tra le cose da fare.', en: '“On demand” tasks have a button to put them back on the to-do list.' }],
+  },
+  {
+    version: '1.0.14',
+    title: { it: 'Ingresso senza selettore', en: 'Joining without the file picker' },
+    items: [{ it: 'Gli invitati entrano in casa accedendo con Google, senza il selettore di file e senza ID.', en: 'Invited people join the house by signing in with Google, without the file picker or any ID.' }],
+  },
+]
+
+export const APP_VERSION = CHANGELOG[0].version
+
+/** Confronta due versioni `x.y.z`: negativo se a < b. */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split('.').map(Number), pb = b.split('.').map(Number)
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] ?? 0) - (pb[i] ?? 0); if (d) return d }
+  return 0
+}
+
+/** Le voci più nuove di `seen` (dalla più recente), al massimo `max`. */
+export const entriesSince = (seen: string, max = 5): ChangeEntry[] => CHANGELOG.filter((e) => compareVersions(e.version, seen) > 0).slice(0, max)
+
+/** Con la 1.0.28 non c'era ancora «What's new»: chi aggiorna da lì vede solo le novità successive. */
+export const BASELINE_VERSION = '1.0.28'
+
+/** Cosa mostrare all'apertura: niente per chi installa ora; le novità dall'ultima versione vista per gli altri. */
+export function pendingNews(seen: string | null, hadData: boolean): ChangeEntry[] {
+  if (seen === APP_VERSION) return []
+  if (seen) return entriesSince(seen)
+  return hadData ? entriesSince(BASELINE_VERSION) : []
+}
+
+export const pick = (x: { it: string; en: string }): string => (lang() === 'en' ? x.en : x.it)

@@ -11,6 +11,8 @@ import { AppearanceCard } from './AppearanceCard'
 import { MascotPeek } from './Mascots'
 import { FamilyCard } from './FamilyCard'
 import { NotificationsCard } from './NotificationsCard'
+import { openWhatsNew } from './WhatsNew'
+import { APP_VERSION } from '../changelog'
 import { AutomationsCard } from './AutomationsCard'
 import { Accordion, PageHeader } from './ui'
 
@@ -79,7 +81,7 @@ export function SettingsView() {
         </div>
       </div>
 
-      <p className="mt-6 flex gap-2 px-1 pb-4 text-xs text-muted"><ShieldCheck size={16} className="shrink-0" />{t('I dati restano nel tuo Google Drive e su questo dispositivo. Il server della casa (il tuo Cloudflare Worker) li fa solo transitare per gli invitati e non li conserva.')} · Clean Duo v1.1 · <a className="font-semibold text-brand" href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t('Privacy')}</a></p>
+      <p className="mt-6 flex gap-2 px-1 pb-4 text-xs text-muted"><ShieldCheck size={16} className="shrink-0" />{t('I dati restano nel tuo Google Drive e su questo dispositivo. Il server della casa (il tuo Cloudflare Worker) li fa solo transitare per gli invitati e non li conserva.')} · <button type="button" className="font-semibold text-brand" onClick={openWhatsNew}>Clean Duo v{APP_VERSION}</button> · <a className="font-semibold text-brand" href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t('Privacy')}</a></p>
     </div>
   )
 }

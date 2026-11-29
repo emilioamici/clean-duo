@@ -7,6 +7,7 @@ import { RoomsView } from './components/RoomsView'
 import { SettingsView } from './components/SettingsView'
 import { MemberSheet, MemberSwitcher, RoomSheet, TaskSheet } from './components/Sheets'
 import { AutomationSheet } from './components/AutomationSheet'
+import { WhatsNew } from './components/WhatsNew'
 import { TodayView } from './components/TodayView'
 import { Gate } from './components/Gate'
 import { useApp } from './store/AppContext'
@@ -67,6 +68,7 @@ export default function App() {
             <RoomSheet />
             <MemberSheet />
             <AutomationSheet />
+            <WhatsNew />
             <MemberSwitcher />
             <NotificationCenter />
             <NotificationToast />
