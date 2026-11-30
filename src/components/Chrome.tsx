@@ -14,13 +14,8 @@ import { MascotImg } from './Mascots'
 import { Avatar, Sheet } from './ui'
 
 export function Background() {
-  const blob = (v: string) => ({ background: `rgb(var(--${v}))` })
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-bg">
-      <div className="absolute -right-32 top-1/4 h-[28rem] w-[28rem] animate-float2 rounded-full blur-3xl" style={blob('blob-b')} />
-      <div className="absolute -bottom-32 left-1/4 h-[30rem] w-[30rem] animate-float3 rounded-full blur-3xl" style={blob('blob-c')} />
-    </div>
-  )
+  // stile minimal: tinta unita del tema, niente macchie di colore
+  return <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-bg" />
 }
 
 /** Pulsante flottante «+». Si disegna nello strato fisso della schermata (le pagine hanno animazioni che altrimenti lo farebbero scorrere). Nascosto su tablet/desktop dove è presente nella barra laterale. */
@@ -31,8 +26,8 @@ export function Fab({ label, onClick }: { label: string; onClick: () => void }) 
   return createPortal(
     <motion.button
       whileTap={{ scale: 0.9 }} onClick={onClick} aria-label={label}
-      className="glass-btn btn-primary pointer-events-auto absolute right-5 !h-14 !w-14 !p-0 md:hidden"
-      style={{ bottom: 'calc(5.75rem + env(safe-area-inset-bottom))' }}
+      className="glass-btn btn-primary pointer-events-auto absolute right-5 !h-14 !w-14 !p-0 shadow-[0_6px_18px_-6px_rgb(var(--ink)/0.45)] md:hidden"
+      style={{ bottom: 'calc(4.9rem + env(safe-area-inset-bottom))' }}
     >
       <Plus size={26} strokeWidth={2.6} />
     </motion.button>,
@@ -52,13 +47,13 @@ export function BottomNav() {
   ]
 
   return (
-    <nav className="glass absolute inset-x-4 bottom-4 z-40 flex md:hidden items-center justify-between !rounded-full p-1.5" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+    <nav className="glass absolute inset-x-0 bottom-0 z-40 grid grid-cols-4 md:hidden !rounded-none !border-x-0 !border-b-0 px-2 pt-1.5" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.375rem)' }}>
       {TABS.map(({ id, label, icon: Icon }) => {
         const active = tab === id
         return (
-          <button key={id} onClick={() => setTab(id)} aria-label={label} className="relative flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 transition active:scale-90">
+          <button key={id} onClick={() => setTab(id)} aria-label={label} className="relative flex flex-col items-center gap-0.5 rounded-xl py-2 transition active:scale-90">
             {active && (
-              <motion.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }} />
+              <motion.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-xl" transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }} />
             )}
             <span className={`relative ${active ? 'text-brand' : 'text-muted'}`}>
               <Icon size={22} strokeWidth={active ? 2.6 : 2.1} />
@@ -101,7 +96,7 @@ export function SidebarNav() {
         {/* Nuova azione CTA */}
         <button
           onClick={() => openTaskSheet({})}
-          className="glass-btn btn-primary w-full !py-3 shadow-md hover:scale-[1.02] transition active:scale-95"
+          className="glass-btn btn-primary w-full !py-3 transition active:scale-95"
         >
           <Plus size={18} strokeWidth={2.6} />
           <span>{t('Nuova azione')}</span>
