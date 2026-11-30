@@ -14,6 +14,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.30', date: '2026-11-30',
+    title: { it: 'Grafica minimal', en: 'Minimal look' },
+    items: [
+      { it: 'Nuovo stile minimal, come Money Duo: sfondo a tinta unita, bottoni piatti e senza riflessi.', en: 'New minimal style, like Money Duo: solid background and flat buttons without shine.' },
+      { it: 'La barra in basso occupa tutta la larghezza e i filtri delle stanze sono solo testo con una sottolineatura.', en: 'The bottom bar now spans the full width and the room filters are plain text with an underline.' },
+    ],
+  },
+  {
     version: '1.0.29', date: '2026-11-29',
     title: { it: 'Novità a ogni aggiornamento', en: 'What’s new with every update' },
     items: [

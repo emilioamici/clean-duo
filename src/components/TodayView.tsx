@@ -143,11 +143,12 @@ export function TodayView() {
             />
           </div>
 
-          <div className="-mx-4 lg:mx-0 flex gap-2 overflow-x-auto px-4 lg:px-0 pb-1">
-            <button className={`chip ${room === 'all' ? 'chip-active' : ''}`} onClick={() => setRoom('all')}>{t('Tutte le stanze')}</button>
-            {db.rooms.map((r) => (
-              <button key={r.id} className={`chip ${room === r.id ? 'chip-active' : ''}`} onClick={() => setRoom(r.id)}>
-                <RoomIcon name={r.icon} size={14} />{r.name}
+          {/* stile minimal: solo testo, con una sottolineatura sulla voce attiva (niente pillole) */}
+          <div role="tablist" className="no-scrollbar -mx-4 lg:mx-0 flex gap-5 overflow-x-auto border-b border-line px-4 lg:px-0">
+            {[{ id: 'all', name: t('Tutte le stanze'), icon: null as string | null }, ...db.rooms.map((r) => ({ id: r.id, name: r.name, icon: r.icon }))].map((r) => (
+              <button key={r.id} role="tab" aria-selected={room === r.id} onClick={() => setRoom(r.id)}
+                className={`-mb-px flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 pb-2 text-sm transition ${room === r.id ? 'border-brand font-semibold text-ink' : 'border-transparent font-medium text-muted'}`}>
+                {r.icon && <RoomIcon name={r.icon} size={14} />}{r.name}
               </button>
             ))}
           </div>

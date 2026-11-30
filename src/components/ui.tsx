@@ -49,9 +49,9 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
       {options.map((o) => (
         <button key={o.id} type="button" onClick={() => onChange(o.id)} className="relative flex-1 rounded-full whitespace-nowrap px-3 py-1.5 text-sm font-semibold transition active:scale-95">
           {value === o.id && (
-            <motion.span layoutId={`seg-${options.map((x) => x.id).join('-')}`} className="absolute inset-0 rounded-full bg-surface shadow-[0_2px_8px_rgb(var(--ink)/0.15)]" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
+            <motion.span layoutId={`seg-${options.map((x) => x.id).join('-')}`} className="absolute inset-0 rounded-full border border-line bg-surface" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
           )}
-          <span className={`relative ${value === o.id ? '' : 'text-muted'}`}>{o.label}</span>
+          <span className={`relative ${value === o.id ? 'text-brand' : 'text-muted'}`}>{o.label}</span>
         </button>
       ))}
     </div>
