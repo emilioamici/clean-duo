@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.33', date: '2026-12-03',
+    title: { it: 'Nuova barra in basso', en: 'New bottom bar' },
+    items: [
+      { it: 'La barra in basso torna a essere una capsula flottante, solo icone, con la voce attiva evidenziata.', en: 'The bottom bar is a floating capsule again, icons only, with the active tab highlighted.' },
+    ],
+  },
+  {
     version: '1.0.31', date: '2026-12-03',
     title: { it: 'Comandi di Shortcuts più affidabili', en: 'More reliable Shortcuts commands' },
     items: [
