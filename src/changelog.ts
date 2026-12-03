@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.36', date: '2026-12-04',
+    title: { it: 'Azioni «Su richiesta» non subito da fare', en: '“On demand” tasks are not to-do right away' },
+    items: [
+      { it: 'Una nuova azione «Su richiesta» non va più subito tra le cose da fare: ci va quando la segni «da fare».', en: 'A new “On demand” task no longer goes straight to the to-do list: it goes there when you mark it as to do.' },
+    ],
+  },
+  {
     version: '1.0.33', date: '2026-12-03',
     title: { it: 'Nuova barra in basso', en: 'New bottom bar' },
     items: [

@@ -10,6 +10,12 @@ export const isOnDemand = (task: Task): boolean => task.recurrence.type === 'onc
 /** Le azioni su richiesta non si archiviano più: quelle già archiviate (versioni precedenti) tornano visibili. */
 export const reviveOnDemand = (task: Task): Task => (task.archived && isOnDemand(task) ? { ...task, archived: false } : task)
 
+/**
+ * Un'azione «su richiesta» appena creata (o appena resa tale) non va tra le cose da fare: ci va solo quando la si segna «da fare».
+ * `null` = non da fare; le azioni più vecchie, senza il campo, restano da fare finché non vengono fatte (vedi `nextDue`).
+ */
+export const initialTodoAt = (t: Pick<Task, 'recurrence' | 'afterTaskId' | 'onEvent'>): null | undefined => (t.recurrence.type === 'once' && !t.afterTaskId && !t.onEvent ? null : undefined)
+
 export const isWaiting = (task: Task): boolean => isEventDriven(task) && !task.triggeredAt && !task.archived
 
 /**

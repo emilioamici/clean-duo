@@ -516,3 +516,20 @@ describe('etichetta delle azioni su richiesta già fatte', () => {
     expect(dueLabel({ ...task, lastCompletedAt: null }, now)).not.toContain('Ultima volta')
   })
 })
+
+describe('azione «su richiesta» appena creata', () => {
+  it('non è da fare finché non la si segna; le azioni vecchie, senza il campo, restano da fare', async () => {
+    const { initialTodoAt } = await import('./deps')
+    const { nextDue } = await import('./clean')
+    const db = createDemoDb()
+    const base = { ...db.tasks[0], lastCompletedAt: null, completions: 0, recurrence: { type: 'once' as const, every: 1 }, afterTaskId: undefined, onEvent: undefined }
+    expect(initialTodoAt(base)).toBeNull()
+    expect(initialTodoAt({ ...base, recurrence: { type: 'weekly', every: 1 } })).toBeUndefined()
+    expect(initialTodoAt({ ...base, afterTaskId: 'x' })).toBeUndefined() // in attesa di un'altra azione: la regola è un'altra
+    const fresh = { ...base, todoAt: initialTodoAt(base) }
+    expect(nextDue(fresh)).toBeNull()
+    const marked = { ...fresh, todoAt: Date.now() }
+    expect(nextDue(marked)).not.toBeNull()
+    expect(nextDue({ ...base, todoAt: undefined })).not.toBeNull() // vecchia, mai fatta: da fare come prima
+  })
+})
