@@ -16,6 +16,9 @@ export const cycleLogId = (ruleId: string, at: number): string => `l-auto-${rule
  * Un comando non più recente dell'ultimo già applicato non si applica di nuovo (il segno viaggia con l'azione, nel merge).
  * Chi non è un membro non riceve stelle; avviare un'azione a tempo richiede un membro (a lui vanno le stelle).
  */
+/** Un «finisci» che arriva meno di così dopo l'avvio non è un ciclo vero: di solito due automazioni partono per la stessa notifica. */
+const FINISH_GUARD_MS = 30_000
+
 function runCommand(db: AppDatabase, auto: Automation, e: AutomationEvent, now: number): AppDatabase {
   const text = (e.task ?? '').trim()
   const live = db.tasks.filter((x) => !x.archived)
@@ -39,6 +42,10 @@ function runCommand(db: AppDatabase, auto: Automation, e: AutomationEvent, now: 
   let next: AppDatabase | null = null
   if (action === 'finish') {
     // «finisci» vale solo se l'azione è davvero in corso: altrimenti non si fa nulla (e l'errore si vede nella scheda)
+    const startedAt = task.runningUntil ? task.runningUntil - (task.durationMin ?? 0) * 60_000 : task.autoRunSince ?? 0
+    if (running && e.at - startedAt < FINISH_GUARD_MS) {
+      return mark(t('Ignorato: «finisci» arrivato subito dopo l’avvio. Controlla i filtri dell’automazione in Shortcuts: sembra che parta anche con la notifica di inizio.'))
+    }
     if (task.runningUntil) next = finishEarly({ ...db, tasks: db.tasks.map((x) => (x.id === task.id ? { ...x, runningBy: owner ?? undefined } : x)) }, task.id, now, e.at)
     else if (running) next = completeBy(db, task, owner, `l-sc-${e.id}`, e.at, now) // «in corso» da dispositivo: si completa
   } else if (action === 'start') {

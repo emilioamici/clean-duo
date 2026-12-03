@@ -154,7 +154,7 @@ describe('comandi da Shortcuts', () => {
     const started = cmd(setup(), { task: 'Lavatrice' })
     expect(get(started, 'lav').runningUntil).toBe(now - 1000 + 60 * 60_000)
     expect(get(started, 'lav').runningBy).toBe('m1')
-    const finished = cmd(started, { task: 'Lavatrice' }, now - 500)
+    const finished = cmd(started, { task: 'Lavatrice' }, now + 60_000)
     expect(get(finished, 'lav').runningUntil).toBeNull()
     expect(finished.logs.some((l) => l.taskId === 'lav' && l.memberId === 'm1')).toBe(true)
     const plain = cmd(setup(), { task: 'dup', do: undefined })
@@ -241,17 +241,40 @@ describe('assegnazione delle azioni avviate da un\'automazione', () => {
   })
 
   it('senza assegnatario, chi dà «finish» con un membro se lo prende; per un ciclo l\'automazione può assegnare di base', () => {
-    const started = applyAutomationEvents(setup(), [ev({}, now - 5000)], now)
+    const started = applyAutomationEvents(setup(), [ev({}, now - 120_000)], now)
     const done = applyAutomationEvents(started, [ev({ do: 'finish', who: 'm2' }, now - 1000)], now)
     expect(done.logs[0]).toMatchObject({ memberId: 'm2', stars: lavOf(done).stars })
     const cycle = { ...setup(), automations: [{ id: 'a-cy', kind: 'cycle' as const, name: 'Roomba', deviceId: '', code: '', op: 'eq' as const, value: '', taskId: 'lav', enabled: true, assignTo: 'm2', updatedAt: 1 }], tasks: setup().tasks.map((x) => (x.id === 'lav' ? { ...x, durationMin: undefined } : x)) }
-    const s = applyAutomationEvents(cycle, [{ id: 'c1', ruleId: 'a-cy', at: now - 5000, kind: 'start' }], now)
+    const s = applyAutomationEvents(cycle, [{ id: 'c1', ruleId: 'a-cy', at: now - 120_000, kind: 'start' }], now)
     expect(lavOf(s).runningBy).toBe('m2')
     const f = applyAutomationEvents(s, [{ id: 'c2', ruleId: 'a-cy', at: now - 1000, kind: 'finish' }], now)
     expect(f.logs[0]).toMatchObject({ memberId: 'm2', stars: lavOf(f).stars, timer: true })
     expect(f.logs[0].auto).toBeFalsy()
     // senza assegnazione nessuna stella
-    const none = applyAutomationEvents(applyAutomationEvents({ ...cycle, automations: [{ ...cycle.automations[0], assignTo: undefined }] }, [{ id: 'c1', ruleId: 'a-cy', at: now - 5000, kind: 'start' }], now), [{ id: 'c2', ruleId: 'a-cy', at: now - 1000, kind: 'finish' }], now)
+    const none = applyAutomationEvents(applyAutomationEvents({ ...cycle, automations: [{ ...cycle.automations[0], assignTo: undefined }] }, [{ id: 'c1', ruleId: 'a-cy', at: now - 120_000, kind: 'start' }], now), [{ id: 'c2', ruleId: 'a-cy', at: now - 1000, kind: 'finish' }], now)
     expect(none.logs[0]).toMatchObject({ memberId: '', stars: 0, auto: true })
+  })
+})
+
+describe('«finisci» subito dopo l\'avvio', () => {
+  const now = Date.now()
+  const setup = () => {
+    const db = createDemoDb()
+    const lav = { ...db.tasks[0], id: 'lav', name: 'Lavatrice', durationMin: 90, recurrence: { type: 'weekly' as const, every: 1 }, lastCompletedAt: null, completions: 0, runningUntil: null, autoRunSince: null }
+    const mk = (id: string) => ({ id, kind: 'shortcut' as const, name: id, deviceId: '', code: '', op: 'eq' as const, value: '', taskId: '', enabled: true, updatedAt: 1 })
+    return { ...db, tasks: [lav, ...db.tasks.slice(1)], automations: [mk('a-start'), mk('a-end')], logs: [] }
+  }
+  const ev = (ruleId: string, kind: string, at: number) => ({ id: `${ruleId}-${at}`, ruleId, at, kind: 'act' as const, task: 'lav', do: kind as 'start' | 'finish' })
+
+  it('se partono insieme «avvia» e «finisci» (stessa notifica), l\'azione resta in corso e l\'errore si vede', () => {
+    const out = applyAutomationEvents(setup(), [ev('a-end', 'finish', now - 999), ev('a-start', 'start', now - 1000)], now) // anche con l'ordine di arrivo scambiato
+    const lav = out.tasks.find((x) => x.id === 'lav')!
+    expect(lav.runningUntil).toBeTruthy() // avviata
+    expect(out.logs).toHaveLength(0) // e non completata subito
+    expect(out.automations!.find((a) => a.id === 'a-end')!.lastError).toContain('subito dopo l’avvio')
+    // un «finisci» vero, a distanza, funziona
+    const later = applyAutomationEvents(out, [ev('a-end', 'finish', now + 60_000)], now + 61_000)
+    expect(later.tasks.find((x) => x.id === 'lav')!.runningUntil).toBeNull()
+    expect(later.logs).toHaveLength(1)
   })
 })
