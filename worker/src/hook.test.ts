@@ -36,6 +36,9 @@ async function setup() {
   return { env, kv, post, hook, register, pushed }
 }
 
+/** Eventi in coda, nell'ordine di arrivo (ogni evento ha la sua chiave). */
+const queued = (kv: Map<string, string>) => [...kv].filter(([k]) => k.startsWith(`evq:${FILE}:`)).map(([, v]) => JSON.parse(v)).sort((a, b) => a.at - b.at)
+
 describe('hook: inizio e fine ciclo', () => {
   it('la registrazione richiede accesso al file e dà un codice stabile; «regenerate» lo cambia', async () => {
     const t = await setup()
@@ -65,7 +68,7 @@ describe('hook: inizio e fine ciclo', () => {
     expect((await t.hook(token, 'finish')).json.event).toBe('finish')
     expect((await t.hook(token, 'finish')).json.ignored).toBeTruthy() // ripetuto entro 10 minuti
     expect(t.pushed).toHaveLength(1)
-    const queue = JSON.parse(t.kv.get(`ev:${FILE}`)!) as Array<{ kind: string; ruleId: string }>
+    const queue = queued(t.kv) as Array<{ kind: string; ruleId: string }>
     expect(queue.map((e) => e.kind)).toEqual(['start', 'finish'])
     expect(queue[0].ruleId).toBe('rule-roomba')
   })
@@ -73,7 +76,7 @@ describe('hook: inizio e fine ciclo', () => {
   it('le app vecchie (senza v: 2) non vedono gli eventi di ciclo; quelle nuove sì', async () => {
     const t = await setup(); const token = await t.register()
     await t.hook(token, 'start')
-    t.kv.set(`ev:${FILE}`, JSON.stringify([...JSON.parse(t.kv.get(`ev:${FILE}`)!), { id: 'tuya-1', ruleId: 'r2', at: 5 }]))
+    t.kv.set(`evq:${FILE}:tuya-1`, JSON.stringify({ id: 'tuya-1', ruleId: 'r2', at: 5 }))
     expect((await t.post('/automation/events', { fileId: FILE })).json.events.map((e: any) => e.id)).toEqual(['tuya-1'])
     expect((await t.post('/automation/events', { fileId: FILE, v: 2 })).json.events).toHaveLength(2)
   })
@@ -95,7 +98,7 @@ describe('comandi da Shortcuts (/do)', () => {
     const t = await setup(); const token = await t.register({ type: 'shortcut' })
     expect((await doCall(t, token, 'task=Lettiera&do=todo&who=m1')).json.queued).toBe(true)
     expect((await doCall(t, token, 'task=Piatti', 'POST')).status).toBe(200)
-    const q = JSON.parse(t.kv.get(`ev:${FILE}`)!) as any[]
+    const q = queued(t.kv) as any[]
     expect(q[0]).toMatchObject({ kind: 'act', task: 'Lettiera', do: 'todo', who: 'm1', ruleId: 'rule-roomba' })
     expect(q[1]).toMatchObject({ kind: 'act', task: 'Piatti' }); expect(q[1].do).toBeUndefined()
   })
@@ -114,7 +117,7 @@ describe('comandi da Shortcuts (/do)', () => {
     await doCall(t, token, 'task=Lettiera&do=todo&who=m1')
     expect((await doCall(t, token, 'task=Lettiera&do=todo&who=m1')).json.ignored).toBeTruthy()
     await doCall(t, token, 'task=Lettiera&do=complete&who=m1') // altro comando: passa
-    expect(JSON.parse(t.kv.get(`ev:${FILE}`)!)).toHaveLength(2)
+    expect(queued(t.kv)).toHaveLength(2)
   })
 
   it('i comandi li vedono solo le app con v: 3', async () => {
@@ -122,5 +125,27 @@ describe('comandi da Shortcuts (/do)', () => {
     await doCall(t, token, 'task=Lettiera')
     const ids = async (v?: number) => (await t.post('/automation/events', { fileId: FILE, ...(v ? { v } : {}) })).json.events.length
     expect(await ids()).toBe(0); expect(await ids(2)).toBe(0); expect(await ids(3)).toBe(1)
+  })
+})
+
+describe('segnali ravvicinati', () => {
+  it('due comandi che arrivano nello stesso istante (due automazioni di Shortcuts) restano entrambi in coda', async () => {
+    const t = await setup()
+    const start = await t.register({ type: 'shortcut', ruleId: 'rule-start' }); const end = await t.register({ type: 'shortcut', ruleId: 'rule-end' })
+    const call = (token: string, qs: string) => worker.fetch(new Request(`https://w.example/do/${token}?${qs}`), t.env)
+    await Promise.all([call(start, 'task=Lavatrice&do=start'), call(end, 'task=Lavatrice&do=finish')])
+    expect(queued(t.kv).map((e) => e.do).sort()).toEqual(['finish', 'start']) // prima si perdeva uno dei due (lettura e riscrittura di un'unica lista)
+    const seen = await t.post('/automation/events', { fileId: FILE, v: 3 })
+    expect(seen.json.events).toHaveLength(2)
+    await t.post('/automation/ack', { fileId: FILE, ids: seen.json.events.map((e: any) => e.id) })
+    expect((await t.post('/automation/events', { fileId: FILE, v: 3 })).json.events).toHaveLength(0)
+  })
+
+  it('gli eventi accodati con la vecchia lista si leggono ancora e si confermano', async () => {
+    const t = await setup()
+    t.kv.set(`ev:${FILE}`, JSON.stringify([{ id: 'old-1', ruleId: 'r', at: 1 }]))
+    expect((await t.post('/automation/events', { fileId: FILE, v: 3 })).json.events.map((e: any) => e.id)).toEqual(['old-1'])
+    await t.post('/automation/ack', { fileId: FILE, ids: ['old-1'] })
+    expect((await t.post('/automation/events', { fileId: FILE, v: 3 })).json.events).toEqual([])
   })
 })

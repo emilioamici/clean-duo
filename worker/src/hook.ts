@@ -1,5 +1,5 @@
 import { sendWebPush, b64u, type VapidKeys } from './webpush'
-import { HttpError, authenticate, evKey, loadSubs, readJson, validEmail, validFileId, type AutomationEventItem, type Env } from './index'
+import { HttpError, authenticate, loadSubs, pushEvent, readJson, validEmail, validFileId, type AutomationEventItem, type Env } from './index'
 
 /**
  * Inizio e fine del ciclo di un dispositivo (es. un Roomba) tramite indirizzi segreti.
@@ -79,9 +79,7 @@ export async function hookTrigger(env: Env, token: string, kind: 'start' | 'fini
   await env.SUBS.put(hk(token), JSON.stringify(next))
 
   const ev: AutomationEventItem = { id: `${rec.ruleId}-${kind}-${now}`, ruleId: rec.ruleId, at: now, kind }
-  let queue: AutomationEventItem[] = []
-  try { queue = JSON.parse((await env.SUBS.get(evKey(rec.fileId))) ?? '[]') as AutomationEventItem[] } catch { queue = [] }
-  await env.SUBS.put(evKey(rec.fileId), JSON.stringify([...queue, ev].slice(-20)), { expirationTtl: 14 * 24 * 3600 })
+  await pushEvent(env, rec.fileId, ev)
 
   if (kind === 'finish') {
     // ogni push è visibile (Safari non ammette quelle silenziose): si avvisa solo alla fine del ciclo
@@ -116,8 +114,6 @@ export async function shortcutAct(env: Env, token: string, params: URLSearchPara
   await env.SUBS.put(dk, '1', { expirationTtl: 60 })
 
   const ev: AutomationEventItem = { id: `${rec.ruleId}-act-${now}-${await sha(`${task}|${act ?? ''}`)}`.slice(0, 120), ruleId: rec.ruleId, at: now, kind: 'act', task, ...(act ? { do: act as AutomationEventItem['do'] } : {}), ...(who ? { who } : {}) }
-  let queue: AutomationEventItem[] = []
-  try { queue = JSON.parse((await env.SUBS.get(evKey(rec.fileId))) ?? '[]') as AutomationEventItem[] } catch { queue = [] }
-  await env.SUBS.put(evKey(rec.fileId), JSON.stringify([...queue, ev].slice(-20)), { expirationTtl: 14 * 24 * 3600 })
+  await pushEvent(env, rec.fileId, ev)
   return { status: 200, body: { ok: true, queued: true } }
 }

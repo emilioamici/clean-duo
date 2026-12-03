@@ -1,5 +1,6 @@
 /** Traduzioni in inglese. La chiave è il testo italiano usato nel codice con `t('…')`; i segnaposto {nome} e i <b>…</b> devono coincidere. */
 export const EN: Record<string, string> = {
+  "Ignorato: «finisci» arrivato subito dopo l’avvio. Controlla i filtri dell’automazione in Shortcuts: sembra che parta anche con la notifica di inizio.": "Ignored: “finish” arrived right after the start. Check the automation’s filters in Shortcuts: it seems to also fire on the start notification.",
   "Ho capito": "Got it",
   "Novità · v{version}": "What’s new · v{version}",
   "Novità": "What’s new",

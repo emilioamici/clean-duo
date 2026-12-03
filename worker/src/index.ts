@@ -289,7 +289,29 @@ export interface AutomationEventItem { id: string; ruleId: string; at: number; k
 
 const TU_INDEX = 'tu-index'
 const rulekey = (fileId: string, ruleId: string) => `tu:${fileId}:${ruleId}`
-export const evKey = (fileId: string) => `ev:${fileId}`
+export const evKey = (fileId: string) => `ev:${fileId}` // vecchia coda (un solo elemento con tutta la lista): si legge ancora, ma non ci si scrive più
+const evItemKey = (fileId: string, id: string) => `evq:${fileId}:${id}`
+const EV_TTL = 14 * 24 * 3600
+const EV_MAX = 50
+
+/**
+ * Mette un evento in coda. Ogni evento ha la sua chiave: due segnali che arrivano nello stesso istante (es. due automazioni di Shortcuts
+ * che partono insieme) non si sovrascrivono, cosa che accadeva leggendo e riscrivendo un'unica lista.
+ */
+export async function pushEvent(env: Env, fileId: string, ev: AutomationEventItem): Promise<void> {
+  await env.SUBS.put(evItemKey(fileId, ev.id), JSON.stringify(ev), { expirationTtl: EV_TTL })
+}
+
+/** Eventi in attesa per una casa (quelli della vecchia lista più quelli per chiave), in ordine di tempo. */
+async function readEvents(env: Env, fileId: string): Promise<AutomationEventItem[]> {
+  let out: AutomationEventItem[] = []
+  try { out = JSON.parse((await env.SUBS.get(evKey(fileId))) ?? '[]') as AutomationEventItem[] } catch { out = [] }
+  const { keys } = await env.SUBS.list({ prefix: `evq:${fileId}:`, limit: 100 })
+  for (const { name } of keys) {
+    try { const e = JSON.parse((await env.SUBS.get(name)) ?? 'null') as AutomationEventItem | null; if (e && !out.some((x) => x.id === e.id)) out.push(e) } catch { /* evento illeggibile: si ignora */ }
+  }
+  return out.sort((a, b) => a.at - b.at).slice(-EV_MAX)
+}
 const validRuleId = (s: unknown): s is string => typeof s === 'string' && /^[\w-]{3,80}$/.test(s)
 const validDeviceId = (s: unknown): s is string => typeof s === 'string' && /^[\w-]{8,64}$/.test(s)
 
@@ -373,7 +395,7 @@ async function automationEvents(env: Env, req: Request): Promise<unknown> {
   // gli eventi di ciclo li vedono solo le app che li sanno applicare (`v` >= 2), i comandi da Shortcuts quelle con `v` >= 3:
   // una versione vecchia li scaricherebbe e li confermerebbe senza usarli
   const v = typeof body.v === 'number' ? body.v : 1
-  try { return { events: (JSON.parse((await env.SUBS.get(evKey(body.fileId))) ?? '[]') as AutomationEventItem[]).filter((e) => !e.kind || (e.kind === 'act' ? v >= 3 : v >= 2)) } } catch { return { events: [] } }
+  return { events: (await readEvents(env, body.fileId)).filter((e) => !e.kind || (e.kind === 'act' ? v >= 3 : v >= 2)) }
 }
 
 async function automationAck(env: Env, req: Request): Promise<unknown> {
@@ -381,11 +403,13 @@ async function automationAck(env: Env, req: Request): Promise<unknown> {
   if (!validFileId(body.fileId) || !Array.isArray(body.ids)) throw new HttpError(400, 'Richiesta non valida')
   await authenticate(env, req, body.fileId)
   const ids = new Set(body.ids.filter((x): x is string => typeof x === 'string'))
+  for (const id of ids) await env.SUBS.delete(evItemKey(body.fileId, id))
+  // vecchia lista (eventi accodati prima di questa versione)
   let list: AutomationEventItem[] = []
   try { list = JSON.parse((await env.SUBS.get(evKey(body.fileId))) ?? '[]') as AutomationEventItem[] } catch { list = [] }
   const rest = list.filter((e) => !ids.has(e.id))
-  if (rest.length === 0) await env.SUBS.delete(evKey(body.fileId))
-  else if (rest.length !== list.length) await env.SUBS.put(evKey(body.fileId), JSON.stringify(rest), { expirationTtl: 14 * 24 * 3600 })
+  if (rest.length === 0 && list.length) await env.SUBS.delete(evKey(body.fileId))
+  else if (rest.length !== list.length) await env.SUBS.put(evKey(body.fileId), JSON.stringify(rest), { expirationTtl: EV_TTL })
   return { ok: true }
 }
 
@@ -416,9 +440,7 @@ export async function runTuya(env: Env, now = Date.now(), force = false): Promis
       if (!met) continue
       fired++
       const ev: AutomationEventItem = { id: `${r.ruleId}-${now}`, ruleId: r.ruleId, at: now }
-      let queue: AutomationEventItem[] = []
-      try { queue = JSON.parse((await env.SUBS.get(evKey(r.fileId))) ?? '[]') as AutomationEventItem[] } catch { queue = [] }
-      await env.SUBS.put(evKey(r.fileId), JSON.stringify([...queue, ev].slice(-20)), { expirationTtl: 14 * 24 * 3600 })
+      await pushEvent(env, r.fileId, ev)
       for (const email of r.recipients) {
         for (const s of await loadSubs(env, r.fileId, email)) await sendWebPush(s, { title: r.title, body: r.body, tag: `auto:${ev.id}` }, vapid).catch(() => undefined)
       }

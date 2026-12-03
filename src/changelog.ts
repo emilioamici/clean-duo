@@ -14,6 +14,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.31', date: '2026-12-03',
+    title: { it: 'Comandi di Shortcuts più affidabili', en: 'More reliable Shortcuts commands' },
+    items: [
+      { it: 'Due comandi che arrivano nello stesso istante (per esempio due automazioni partite con la stessa notifica) non si perdono più.', en: 'Two commands arriving at the same moment (for example two automations triggered by the same notification) are no longer lost.' },
+      { it: 'Un «finisci» che arriva subito dopo l’avvio viene ignorato, con un avviso nella scheda dell’automazione.', en: 'A “finish” that arrives right after the start is ignored, with a warning in the automation’s card.' },
+    ],
+  },
+  {
     version: '1.0.30', date: '2026-11-30',
     title: { it: 'Grafica minimal', en: 'Minimal look' },
     items: [
