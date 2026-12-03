@@ -64,6 +64,8 @@ export interface Task {
   notifyWhenTodo?: boolean
   /** «Su richiesta»: quando è stata segnata «da fare». È da fare finché non viene completata dopo quel momento */
   todoAt?: number | null
+  /** Azioni con scadenza: da quando contano, come se fossero appena state fatte (così una nuova azione non va subito tra le cose da fare). Assente = come prima: da fare dal giorno di creazione */
+  since?: number
   /** Quando l'azione precedente è stata completata: da allora questa è «da fare». Vuoto = in attesa */
   triggeredAt?: number | null
   /** Durata in minuti: il tap avvia l'azione, che resta «in corso» e si completa da sola alla fine (es. asciugatrice) */

@@ -14,9 +14,10 @@ export interface ChangeEntry {
 export const CHANGELOG: ChangeEntry[] = [
   {
     version: '1.0.36', date: '2026-12-03',
-    title: { it: 'Azioni «Su richiesta» non subito da fare', en: '“On demand” tasks are not to-do right away' },
+    title: { it: 'Le nuove azioni non vanno subito da fare', en: 'New tasks are not to-do right away' },
     items: [
-      { it: 'Una nuova azione «Su richiesta» non va più subito tra le cose da fare: ci va quando la segni «da fare».', en: 'A new “On demand” task no longer goes straight to the to-do list: it goes there when you mark it as to do.' },
+      { it: 'Una nuova azione non va più subito tra le cose da fare: la prima scadenza viene dopo un periodo (domani per una giornaliera, tra una settimana per una settimanale…).', en: 'A new task no longer goes straight to the to-do list: its first due date comes after one period (tomorrow for a daily one, in a week for a weekly one…).' },
+      { it: 'Una nuova azione «Su richiesta» ci va solo quando la segni «da fare».', en: 'A new “On demand” task goes there only when you mark it as to do.' },
     ],
   },
   {

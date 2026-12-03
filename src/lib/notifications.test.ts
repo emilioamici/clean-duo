@@ -533,3 +533,27 @@ describe('azione «su richiesta» appena creata', () => {
     expect(nextDue({ ...base, todoAt: undefined })).not.toBeNull() // vecchia, mai fatta: da fare come prima
   })
 })
+
+describe('azione con scadenza appena creata', () => {
+  it('conta da quando è stata creata, come se fosse appena fatta: la prima scadenza viene dopo un periodo; le vecchie restano come prima', async () => {
+    const { nextDue, startOfDay, DAY } = await import('./clean')
+    const { initialSince } = await import('./deps')
+    const db = createDemoDb()
+    const created = new Date(2026, 11, 3, 10).getTime() // giovedì
+    const mk = (recurrence: object) => ({ ...db.tasks[0], createdAt: created, lastCompletedAt: null, completions: 0, roomDone: undefined, roomIds: undefined, afterTaskId: undefined, onEvent: undefined, recurrence, since: created }) as any
+    expect(nextDue(mk({ type: 'daily', every: 1 }))).toBe(startOfDay(created) + DAY) // domani, non oggi
+    expect(nextDue(mk({ type: 'daily', every: 3 }))).toBe(startOfDay(created) + 3 * DAY)
+    expect(nextDue(mk({ type: 'weekly', every: 1 }))).toBe(startOfDay(created) + 7 * DAY)
+    expect(new Date(nextDue(mk({ type: 'weekly', every: 1, weekdays: [4, 1] }))!).getDay()).toBe(1) // giovedì creata → lunedì, non oggi
+    expect(nextDue(mk({ type: 'monthly', every: 1 }))).toBe(startOfDay(new Date(2027, 0, 3).getTime()))
+    // senza `since` (azioni create prima): da fare dal giorno di creazione, come prima
+    expect(nextDue({ ...mk({ type: 'daily', every: 1 }), since: undefined })).toBe(startOfDay(created))
+    // una volta fatta, conta il completamento, non `since`
+    const done = { ...mk({ type: 'daily', every: 1 }), lastCompletedAt: created + 3 * DAY }
+    expect(nextDue(done)).toBe(startOfDay(created + 3 * DAY) + DAY)
+    // regole di creazione
+    expect(initialSince({ recurrence: { type: 'weekly', every: 1 } }, created)).toBe(created)
+    expect(initialSince({ recurrence: { type: 'once', every: 1 } }, created)).toBeUndefined()
+    expect(initialSince({ recurrence: { type: 'daily', every: 1 }, afterTaskId: 'x' }, created)).toBeUndefined()
+  })
+})

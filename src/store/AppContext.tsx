@@ -13,7 +13,7 @@ import { diffNotifications, mergeNotifications, pushTargets, type Notif } from '
 import { DEFAULT_REMINDER_TIME, buildReminders, buildTodoNotices, dueNow, reminderText, validTime } from '../lib/reminders'
 import { t } from '../i18n'
 import { finalizeTimers, finishEarly, isAutoStale, isRunning, startRunning, timerLogId } from '../lib/timers'
-import { initialTodoAt, isOnDemand, triggerDependents, unlinkMissing } from '../lib/deps'
+import { initialSince, initialTodoAt, isOnDemand, triggerDependents, unlinkMissing } from '../lib/deps'
 import { applyCompletion, removeRoom, setRooms, taskRooms } from '../lib/rooms'
 import { undoCompletion } from '../lib/history'
 import { clearInvite, inviteLink } from '../services/invite'
@@ -521,12 +521,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const merged: Task = { ...x, ...t, id: x.id, triggeredAt: t.afterTaskId === x.afterTaskId ? x.triggeredAt : null, updatedAt: now }
         // un'azione resa «su richiesta» ora non va tra le cose da fare finché non la si segna
         if (x.recurrence.type !== 'once' && merged.todoAt === undefined) merged.todoAt = initialTodoAt(merged)
+        // e un'azione resa «con scadenza» e mai fatta conta da ora, non dal giorno in cui era stata creata
+        if (x.recurrence.type === 'once' && merged.recurrence.type !== 'once' && !merged.lastCompletedAt && merged.since === undefined) merged.since = initialSince(merged, now)
         return setRooms(merged, t.roomIds && t.roomIds.length > 0 ? t.roomIds : [t.roomId])
       }) }
     }
     const task: Task = { ...t, id: t.id ?? uid('t'), createdAt: now, createdBy: meRef.current?.id, lastCompletedAt: null, completions: 0, archived: false, updatedAt: now }
     const todoAt = initialTodoAt(task)
     if (todoAt === null) task.todoAt = null // «su richiesta»: non va subito tra le cose da fare
+    const since = initialSince(task, now)
+    if (since !== undefined) task.since = since // con scadenza: la prima scadenza viene dopo un periodo
     return { ...d, tasks: [...d.tasks, task] }
   })
 
