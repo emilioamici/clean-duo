@@ -18,6 +18,7 @@ export const CHANGELOG: ChangeEntry[] = [
     items: [
       { it: 'Due comandi che arrivano nello stesso istante (per esempio due automazioni partite con la stessa notifica) non si perdono più.', en: 'Two commands arriving at the same moment (for example two automations triggered by the same notification) are no longer lost.' },
       { it: 'Un «finisci» che arriva subito dopo l’avvio viene ignorato, con un avviso nella scheda dell’automazione.', en: 'A “finish” that arrives right after the start is ignored, with a warning in the automation’s card.' },
+      { it: 'La barra in basso torna a essere una capsula flottante, solo icone, con la voce attiva evidenziata.', en: 'The bottom bar is a floating capsule again, icons only, with the active tab highlighted.' },
       { it: 'La pagina Privacy indica ora chi gestisce l’app e come contattarlo.', en: 'The Privacy page now says who runs the app and how to get in touch.' },
     ],
   },

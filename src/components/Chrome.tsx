@@ -27,7 +27,7 @@ export function Fab({ label, onClick }: { label: string; onClick: () => void }) 
     <motion.button
       whileTap={{ scale: 0.9 }} onClick={onClick} aria-label={label}
       className="glass-btn btn-primary pointer-events-auto absolute right-5 !h-14 !w-14 !p-0 shadow-[0_6px_18px_-6px_rgb(var(--ink)/0.45)] md:hidden"
-      style={{ bottom: 'calc(4.9rem + env(safe-area-inset-bottom))' }}
+      style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}
     >
       <Plus size={26} strokeWidth={2.6} />
     </motion.button>,
@@ -47,21 +47,21 @@ export function BottomNav() {
   ]
 
   return (
-    <nav className="glass absolute inset-x-0 bottom-0 z-40 grid grid-cols-4 md:hidden !rounded-none !border-x-0 !border-b-0 px-2 pt-1.5" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.375rem)' }}>
+    // capsula flottante di vetro, solo icone: la voce attiva ha una capsula più chiara (aria-label per gli screen reader)
+    <nav className="glass absolute inset-x-4 bottom-3 z-40 flex md:hidden items-center !rounded-full p-1.5" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
       {TABS.map(({ id, label, icon: Icon }) => {
         const active = tab === id
         return (
-          <button key={id} onClick={() => setTab(id)} aria-label={label} className="relative flex flex-col items-center gap-0.5 rounded-xl py-2 transition active:scale-90">
+          <button key={id} onClick={() => setTab(id)} aria-label={label} aria-current={active ? 'page' : undefined} className="relative flex flex-1 items-center justify-center rounded-full py-3.5 transition active:scale-90">
             {active && (
-              <motion.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-xl" transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }} />
+              <motion.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }} />
             )}
             <span className={`relative ${active ? 'text-brand' : 'text-muted'}`}>
-              <Icon size={22} strokeWidth={active ? 2.6 : 2.1} />
+              <Icon size={24} strokeWidth={active ? 2.7 : 2.1} />
               {id === 'today' && badge > 0 && (
-                <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-exp px-1 text-[10px] font-bold text-onbrand">{badge}</span>
+                <span className="absolute -right-3 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-exp px-1 text-[10px] font-bold text-onbrand">{badge}</span>
               )}
             </span>
-            <span className={`relative text-[10px] font-semibold ${active ? 'text-brand' : 'text-muted'}`}>{label}</span>
           </button>
         )
       })}
