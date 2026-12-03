@@ -51,8 +51,9 @@ export function nextDue(task: Task, roomId?: string): number | null {
     const dues = rooms.map((r) => nextDue(task, r)).filter((d): d is number => d !== null)
     return dues.length ? Math.min(...dues) : null
   }
-  const last = lastFor(task, roomId ?? rooms[0])
   const { type, every, weekdays } = task.recurrence
+  // mai fatta: se ha `since` (azione nuova) conta da lì, come se fosse appena stata fatta; senza, è da fare dal giorno di creazione
+  const last = lastFor(task, roomId ?? rooms[0]) ?? (type !== 'once' ? task.since ?? null : null)
   const n = Math.max(1, every || 1)
   const ref = last ?? task.createdAt
 
