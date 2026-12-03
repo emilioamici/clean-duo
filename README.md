@@ -29,6 +29,10 @@ L'app ha una versione `1.0.N`, dove **N è il numero della pull request** (si re
 
 Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci successive all'ultima versione vista (chi installa l'app per la prima volta non la vede); dalle Impostazioni, toccando la versione, si riapre tutta la cronologia.
 
+**Release automatiche**: a ogni merge su `main`, `.github/workflows/release.yml` crea (se manca) il tag `v1.0.N` e la GitHub Release con il testo della voce in cima al changelog (`scripts/release-notes.mjs`).
+
+**Controlli e dipendenze**: su ogni PR la CI (`.github/workflows/ci.yml`) esegue test, build e `npm audit` (solo avviso); Dependabot (`.github/dependabot.yml`) apre ogni settimana una PR raggruppata con gli aggiornamenti minori e patch, e a parte quelli di sicurezza.
+
 **Ogni PR aggiunge in cima a `src/changelog.ts` una voce** con la propria versione (`1.0.<numero della PR>`), un titolo e le novità in italiano e in inglese: un test (`src/changelog.test.ts`) controlla che le voci siano complete e in ordine.
 
 ## Deploy su GitHub Pages

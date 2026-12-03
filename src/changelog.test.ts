@@ -32,3 +32,16 @@ describe('novità e versioni', () => {
     expect(entriesSince('1.0.0', 3)).toHaveLength(3) // al massimo 3 voci
   })
 })
+
+describe('note delle release', () => {
+  it('ogni voce produce il testo della GitHub Release in italiano e in inglese; versione sconosciuta = null', async () => {
+    const { releaseNotes } = await import('./changelog')
+    for (const e of CHANGELOG) {
+      const n = releaseNotes(e.version)!
+      expect(n).toContain(`## ${e.title.it}`)
+      expect(n).toContain(`### English — ${e.title.en}`)
+      for (const i of e.items) { expect(n).toContain(`- ${i.it}`); expect(n).toContain(`- ${i.en}`) }
+    }
+    expect(releaseNotes('9.9.9')).toBeNull()
+  })
+})

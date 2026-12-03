@@ -1,9 +1,8 @@
 /**
  * Novità dell'app («What's new»), dalla più recente. La versione è `1.0.<numero della PR>` finché non si passa alla 2.0.
  * Ogni PR aggiunge in cima una voce con la sua versione: la versione dell'app è quella della voce in cima (`APP_VERSION`).
+ * Il file non importa nulla dall'app: lo legge anche `scripts/release-notes.mjs` (GitHub Release) con Node.
  */
-import { lang } from './i18n'
-
 export interface ChangeEntry {
   version: string
   /** AAAA-MM-GG, facoltativa per le voci più vecchie */
@@ -19,6 +18,7 @@ export const CHANGELOG: ChangeEntry[] = [
     items: [
       { it: 'Due comandi che arrivano nello stesso istante (per esempio due automazioni partite con la stessa notifica) non si perdono più.', en: 'Two commands arriving at the same moment (for example two automations triggered by the same notification) are no longer lost.' },
       { it: 'Un «finisci» che arriva subito dopo l’avvio viene ignorato, con un avviso nella scheda dell’automazione.', en: 'A “finish” that arrives right after the start is ignored, with a warning in the automation’s card.' },
+      { it: 'La pagina Privacy indica ora chi gestisce l’app e come contattarlo.', en: 'The Privacy page now says who runs the app and how to get in touch.' },
     ],
   },
   {
@@ -121,4 +121,10 @@ export function pendingNews(seen: string | null, hadData: boolean): ChangeEntry[
   return hadData ? entriesSince(BASELINE_VERSION) : []
 }
 
-export const pick = (x: { it: string; en: string }): string => (lang() === 'en' ? x.en : x.it)
+/** Testo (Markdown) della GitHub Release di una versione, in italiano e inglese; null se la versione non c'è. */
+export function releaseNotes(version: string): string | null {
+  const e = CHANGELOG.find((x) => x.version === version)
+  if (!e) return null
+  const list = (k: 'it' | 'en') => e.items.map((i) => `- ${i[k]}`).join('\n')
+  return [`## ${e.title.it}`, '', list('it'), '', `### English — ${e.title.en}`, '', list('en'), ''].join('\n')
+}

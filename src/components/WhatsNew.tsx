@@ -1,9 +1,10 @@
 import { Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { APP_VERSION, CHANGELOG, pendingNews, pick, type ChangeEntry } from '../changelog'
-import { locale, t, useLang } from '../i18n'
+import { APP_VERSION, CHANGELOG, pendingNews, type ChangeEntry } from '../changelog'
+import { lang, locale, t, useLang } from '../i18n'
 import { Sheet } from './ui'
 
+const pick = (x: { it: string; en: string }): string => (lang() === 'en' ? x.en : x.it)
 const SEEN_KEY = 'cleanduo:seenVersion'
 const OPEN_EVENT = 'cleanduo:whatsnew'
 const read = (k: string): string | null => { try { return localStorage.getItem(k) } catch { return null } }
