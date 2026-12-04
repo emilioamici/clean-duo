@@ -14,8 +14,14 @@ import { MascotImg } from './Mascots'
 import { Avatar, Sheet } from './ui'
 
 export function Background() {
-  // stile minimal: tinta unita del tema, niente macchie di colore
-  return <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-bg" />
+  // il vetro ha bisogno di qualcosa da sfocare e rifrangere: tinta del tema con macchie di colore morbide, dietro al contenuto
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-bg">
+      <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-brand blur-3xl" style={{ opacity: 'var(--glass-blob)' }} />
+      <div className="absolute -right-28 top-1/3 h-96 w-96 rounded-full bg-trf blur-3xl" style={{ opacity: 'calc(var(--glass-blob) * 0.7)' }} />
+      <div className="absolute -bottom-28 left-1/4 h-96 w-96 rounded-full bg-inc blur-3xl" style={{ opacity: 'calc(var(--glass-blob) * 0.6)' }} />
+    </div>
+  )
 }
 
 /** Pulsante flottante «+». Si disegna nello strato fisso della schermata (le pagine hanno animazioni che altrimenti lo farebbero scorrere). Nascosto su tablet/desktop dove è presente nella barra laterale. */

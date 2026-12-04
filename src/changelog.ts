@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.38', date: '2026-12-04',
+    title: { it: 'Grafica Liquid Glass', en: 'Liquid Glass look' },
+    items: [
+      { it: 'Pulsanti, filtri, barra in basso e fogli diventano vetro traslucido che sfoca ciò che hanno dietro, con la luce sul bordo alto. Le schede restano piene, sotto.', en: 'Buttons, filters, the bottom bar and sheets are now translucent glass that blurs what is behind them, with a highlight on the top edge. Cards stay solid, underneath.' },
+      { it: 'Lo sfondo ha macchie di colore morbide, così il vetro ha qualcosa da rifrangere. Le dimensioni di tutto restano le stesse.', en: 'The background has soft colour blobs so the glass has something to refract. All sizes stay the same.' },
+    ],
+  },
+  {
     version: '1.0.37', date: '2026-12-04',
     title: { it: 'Il database va nella cartella _duoDB/moneyduo', en: 'The database goes in the _duoDB/moneyduo folder' },
     items: [
