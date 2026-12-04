@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.37', date: '2026-12-04',
+    title: { it: 'Il database va nella cartella _duoDB/moneyduo', en: 'The database goes in the _duoDB/moneyduo folder' },
+    items: [
+      { it: 'Un nuovo database su Drive non viene più creato nella cartella principale: finisce in «_duoDB/moneyduo», che viene creata se manca.', en: 'A new database on Drive is no longer created in the main folder: it goes in “_duoDB/moneyduo”, which is created if missing.' },
+    ],
+  },
+  {
     version: '1.0.36', date: '2026-12-03',
     title: { it: 'Le nuove azioni non vanno subito da fare', en: 'New tasks are not to-do right away' },
     items: [
