@@ -1,0 +1,38 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "clean duo",
+      "intents": [
+        { "name": "AMAZON.CancelIntent", "samples": [] },
+        { "name": "AMAZON.HelpIntent", "samples": [] },
+        { "name": "AMAZON.StopIntent", "samples": [] },
+        { "name": "AMAZON.FallbackIntent", "samples": [] },
+        {
+          "name": "StartTaskIntent",
+          "slots": [{ "name": "task", "type": "AMAZON.SearchQuery" }],
+          "samples": ["ho avviato {task}", "ho fatto partire {task}", "avvia {task}", "è partita {task}", "è partito {task}", "ho acceso {task}"]
+        },
+        {
+          "name": "FinishTaskIntent",
+          "slots": [{ "name": "task", "type": "AMAZON.SearchQuery" }],
+          "samples": ["ho finito {task}", "è finita {task}", "è finito {task}", "{task} è finita", "{task} è finito", "ho terminato {task}"]
+        },
+        {
+          "name": "DoneTaskIntent",
+          "slots": [{ "name": "task", "type": "AMAZON.SearchQuery" }],
+          "samples": ["ho fatto {task}", "ho completato {task}", "ho pulito {task}", "completa {task}", "ho sistemato {task}"]
+        },
+        {
+          "name": "TodoTaskIntent",
+          "slots": [{ "name": "task", "type": "AMAZON.SearchQuery" }],
+          "samples": ["metti {task} da fare", "segna {task} da fare", "{task} è da fare", "c'è da fare {task}"]
+        },
+        {
+          "name": "SummaryIntent",
+          "samples": ["cosa c'è da fare", "cosa c'è da fare oggi", "cosa devo fare oggi", "cosa devo fare", "riepilogo", "il riepilogo di oggi", "cosa manca da fare", "che cosa c'è da fare"]
+        }
+      ],
+      "types": []
+    }
+  }
+}

@@ -4,7 +4,7 @@ import { describeCondition, OP_LABEL } from '../lib/automations'
 import { uid } from '../lib/clean'
 import { timeAgo } from '../lib/stats'
 import { t } from '../i18n'
-import { cycleHookUrl, pushConfigured, shortcutUrl, tuyaStatus, type TuyaCondition, type TuyaDeviceInfo } from '../services/push'
+import { alexaUrl, cycleHookUrl, pushConfigured, shortcutUrl, tuyaStatus, type TuyaCondition, type TuyaDeviceInfo } from '../services/push'
 import * as drive from '../services/googleDriveService'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
@@ -297,9 +297,11 @@ function ShortcutForm({ id, onClose }: { id?: string; onClose: () => void }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copiedAlexa, setCopiedAlexa] = useState(false)
   const server = pushConfigured() && app.mode === 'drive'
   const task = db.tasks.find((x) => x.id === taskId) ?? existingTask
   const url = existing?.hookToken && taskId ? shortcutUrl(existing.hookToken, taskId, action, who) : ''
+  const alexaLink = existing?.hookToken ? alexaUrl(existing.hookToken, who) : ''
   const ACTIONS: Array<{ id: string; label: string }> = [
     { id: '', label: t('Automatica: finisce se è in corso, avvia se ha una durata, altrimenti completa') },
     { id: 'todo', label: t('Segna da fare (azioni «Su richiesta»)') },
@@ -378,6 +380,12 @@ function ShortcutForm({ id, onClose }: { id?: string; onClose: () => void }) {
           <p className="mt-2 text-xs text-muted">{t('Al posto dell’id puoi scrivere il nome esatto dell’azione (se è uno solo). Per «secchiello pieno → da fare» scegli «Segna da fare».')}</p>
           {task && <p className="mt-1 text-xs text-muted">{t('Azione scelta: «{name}»', { name: task.name })}</p>}
           <p className="mt-2 text-xs text-muted">{t('Gli indirizzi sono segreti: chi li conosce può dare comandi alla casa. Non condividerli.')}</p>
+          <p className="mb-1 mt-4 text-sm font-bold">{t('Indirizzo per Alexa')}</p>
+          <div className="flex gap-2">
+            <input readOnly className="field font-mono !text-[11px]" value={alexaLink} onFocus={(e) => e.currentTarget.select()} aria-label={t('Indirizzo per Alexa')} />
+            <button type="button" className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(alexaLink); setCopiedAlexa(true); window.setTimeout(() => setCopiedAlexa(false), 1500) }}>{copiedAlexa ? <Check size={16} /> : <Copy size={16} />}</button>
+          </div>
+          <p className="mt-1 text-xs text-muted">{t('Per dire «Alexa, dì a Clean Duo ho avviato la lavastoviglie»: incollalo come endpoint HTTPS della skill (guida: worker/README.md, sezione Alexa). Le stelle vanno al membro scelto sopra.')}</p>
           {existing.lastError && <p className="mt-2 rounded-xl bg-exp/10 p-2 text-xs font-semibold text-exp">{t('Ultimo comando non applicato: {error}', { error: existing.lastError })}</p>}
           <p className="mt-1 text-xs text-muted">{existing.lastFiredAt ? t('Ultimo comando: {when}', { when: timeAgo(existing.lastFiredAt) }) : t('Nessun comando ancora')}</p>
         </div>

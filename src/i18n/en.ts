@@ -527,4 +527,6 @@ export const EN: Record<string, string> = {
   "Annullare il completamento di «{task}»? Le stelle si tolgono e l’azione torna da fare.": "Undo the completion of “{task}”? The stars are removed and the task goes back to your to-do list.",
   "Dopo «{task}»": "After “{task}”",
   "In attesa di «{task}»": "Waiting for “{task}”",
+  "Indirizzo per Alexa": "Address for Alexa",
+  "Per dire «Alexa, dì a Clean Duo ho avviato la lavastoviglie»: incollalo come endpoint HTTPS della skill (guida: worker/README.md, sezione Alexa). Le stelle vanno al membro scelto sopra.": "To say “Alexa, tell Clean Duo I started the dishwasher”: paste it as the skill’s HTTPS endpoint (guide: worker/README.md, Alexa section). Stars go to the member chosen above.",
 }

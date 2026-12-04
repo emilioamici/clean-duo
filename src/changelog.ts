@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.39', date: '2026-12-04',
+    title: { it: 'Comandi vocali con Alexa', en: 'Voice commands with Alexa' },
+    items: [
+      { it: 'Con una skill personale di Alexa puoi dire «Alexa, dì a Clean Duo ho avviato la lavastoviglie» (anche «ho finito…», «ho fatto…», «metti… da fare»): il comando arriva all\'app come quelli di Shortcuts.', en: 'With a personal Alexa skill you can say “Alexa, tell Clean Duo I started the dishwasher” (also “I finished…”, “I did…”, “put… on my to-do”): the command reaches the app like Shortcuts ones.' },
+      { it: 'Puoi chiedere «cosa c\'è da fare oggi» e Alexa ti legge le azioni da fare. L\'indirizzo da usare è nella scheda dell\'automazione Shortcuts.', en: 'You can ask “what is there to do today” and Alexa reads out your to-do tasks. The address to use is in the Shortcuts automation sheet.' },
+    ],
+  },
+  {
     version: '1.0.38', date: '2026-12-04',
     title: { it: 'Grafica Liquid Glass', en: 'Liquid Glass look' },
     items: [

@@ -185,3 +185,15 @@ export async function dbWrite(env: Env, req: Request): Promise<unknown> {
   if (!r.ok) throw new HttpError(502, 'Impossibile scrivere il database')
   return { meta: await r.json() }
 }
+
+/** Legge il database di una casa collegata al ponte, senza passare da un utente (lo usa Alexa, con l'accesso di chi ha creato la casa). null se la casa non è collegata o Google non risponde. */
+export async function readHouseDb(env: Env, fileId: string): Promise<{ members?: unknown[]; tasks?: unknown[] } | null> {
+  if (!bridgeEnabled(env)) return null
+  try {
+    const house = await loadHouse(env, fileId)
+    if (!house) return null
+    const token = await houseToken(env, fileId, house)
+    const r = await fetch(`${google(env)}/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`, { headers: { Authorization: `Bearer ${token}` } })
+    return r.ok ? ((await r.json()) as { members?: unknown[]; tasks?: unknown[] }) : null
+  } catch { return null }
+}

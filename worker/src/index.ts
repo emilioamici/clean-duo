@@ -1,3 +1,4 @@
+import { alexaHandle } from './alexa'
 import { hookDelete, hookRegister, hookTrigger, shortcutAct } from './hook'
 import { bridgeAccess, bridgeEnabled, dbRead, dbWrite, houseMine, houseRegister } from './bridge'
 import { authCallback, authConfigured, authLogout, authRefresh, authStart } from './auth'
@@ -18,6 +19,10 @@ export interface Env {
   VAPID_PRIVATE_KEY: string
   /** URL https o mailto: di contatto, inviato ai servizi di push (non un dato personale) */
   VAPID_SUBJECT?: string
+  /** facoltativo: ID della skill Alexa (amzn1.ask.skill…); scarta le richieste di altre skill */
+  ALEXA_SKILL_ID?: string
+  /** fuso orario di casa per il riepilogo di Alexa (predefinito Europe/Rome) */
+  ALEXA_TZ?: string
   /** origini autorizzate a chiamare il server, separate da virgola (es. https://utente.github.io) */
   ALLOWED_ORIGINS: string
   /** solo per i test in locale: accetta qualsiasi endpoint di push */
@@ -466,6 +471,14 @@ export default {
     if (hook && (req.method === 'GET' || req.method === 'POST')) { const r = await hookTrigger(env, hook[1], hook[2] as 'start' | 'finish'); return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }) }
     const act = /^\/do\/([\w-]{20,64})$/.exec(pathname)
     if (act && (req.method === 'GET' || req.method === 'POST')) { const r = await shortcutAct(env, act[1], new URL(req.url).searchParams); return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }) }
+    // skill di Alexa: la chiama Amazon, niente `Origin`; l'accesso è il codice segreto nell'indirizzo
+    const alexa = /^\/alexa\/([\w-]{20,64})(?:\/([\w-]{1,80}))?$/.exec(pathname)
+    if (alexa && req.method === 'POST') {
+      let body: unknown = null
+      try { body = await req.json() } catch { /* corpo non valido: si risponde 400 sotto */ }
+      const r = await alexaHandle(env, alexa[1], alexa[2], body)
+      return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
+    }
     if (req.method !== 'POST') return json(404, { error: 'Non trovato' })
     // le chiamate dal browser devono arrivare da un'origine autorizzata
     if (!headers['Access-Control-Allow-Origin']) return json(403, { error: 'Origine non autorizzata' })

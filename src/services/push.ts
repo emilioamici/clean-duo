@@ -165,5 +165,7 @@ export const shortcutUrl = (hookToken: string, task: string, action: string, who
   if (who) q.set('who', who)
   return `${pushUrl()}/do/${hookToken}?${q}`
 }
+/** Indirizzo della skill di Alexa: `…/alexa/<codice>[/<id del membro>]` (a quel membro vanno le stelle). */
+export const alexaUrl = (hookToken: string, who: string): string => `${pushUrl()}/alexa/${hookToken}${who ? `/${who}` : ''}`
 /** Indirizzo che il dispositivo (IFTTT, curl…) chiama per segnalare l'inizio o la fine del ciclo. */
 export const cycleHookUrl = (hookToken: string, kind: 'start' | 'finish'): string => `${pushUrl()}/hook/${hookToken}/${kind}`
