@@ -232,9 +232,33 @@ function multipartBody(metadata: object, content: string, boundary: string): str
   ].join('\r\n')
 }
 
+/** Cartella dove vanno i DB: «_duoDB/moneyduo» (stessa struttura di Money Duo). */
+export const DB_FOLDER_PATH = ['_duoDB', 'moneyduo']
+const FOLDER_MIME = 'application/vnd.google-apps.folder'
+
+/** Trova (o crea) una cartella con quel nome dentro `parentId` (la radice se omesso). */
+async function ensureFolder(name: string, parentId?: string): Promise<string> {
+  const q = encodeURIComponent(`name='${name.replace(/'/g, "\\'")}' and mimeType='${FOLDER_MIME}' and trashed=false and '${parentId ?? 'root'}' in parents`)
+  const found = await api(`/files?q=${q}&orderBy=createdTime&pageSize=1&fields=files(id)`)
+  const id = ((await found.json()).files ?? [])[0]?.id as string | undefined
+  if (id) return id
+  const res = await api('/files?fields=id', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, mimeType: FOLDER_MIME, ...(parentId ? { parents: [parentId] } : {}) }),
+  })
+  return (await res.json()).id as string
+}
+
+async function ensureDbFolder(): Promise<string> {
+  let parent: string | undefined
+  for (const name of DB_FOLDER_PATH) parent = await ensureFolder(name, parent)
+  return parent!
+}
+
 export async function createDb(db: AppDatabase): Promise<DriveMeta> {
   const boundary = 'cleanduo' + Math.random().toString(36).slice(2)
-  const body = multipartBody({ name: DB_FILE_NAME, mimeType: 'application/json' }, JSON.stringify(db), boundary)
+  const folder = await ensureDbFolder()
+  const body = multipartBody({ name: DB_FILE_NAME, mimeType: 'application/json', parents: [folder] }, JSON.stringify(db), boundary)
   const res = await api(`/files?uploadType=multipart&fields=${META_FIELDS}`, {
     method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body,
   }, UPLOAD)
