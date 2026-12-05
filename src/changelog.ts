@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.42', date: '2026-12-05',
+    title: { it: 'Il logo di Alexa', en: 'The Alexa logo' },
+    items: [
+      { it: 'L\'automazione «Comandi vocali con Alexa» mostra il logo di Alexa al posto dell\'anello disegnato a mano.', en: 'The “Voice commands with Alexa” automation shows the Alexa logo instead of the hand-drawn ring.' },
+    ],
+  },
+  {
     version: '1.0.41', date: '2026-12-05',
     title: { it: 'Alexa riconosce chi parla', en: 'Alexa knows who is speaking' },
     items: [
