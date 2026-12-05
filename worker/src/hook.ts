@@ -15,8 +15,8 @@ const hkr = (fileId: string, ruleId: string) => `hkr:${fileId}:${ruleId}`
 const validRuleId = (s: unknown): s is string => typeof s === 'string' && /^[\w-]{3,80}$/.test(s)
 
 interface HookRecord {
-  /** `cycle` (inizio/fine di un dispositivo) o `shortcut` (comandi da Shortcuts): i due codici non valgono sull'altra rotta */
-  type?: 'cycle' | 'shortcut'
+  /** `cycle` (inizio/fine di un dispositivo), `shortcut` (comandi da Shortcuts) o `alexa` (skill di Alexa): i codici valgono solo sulla propria rotta */
+  type?: 'cycle' | 'shortcut' | 'alexa'
   fileId: string; ruleId: string; recipients: string[]; title: string; body: string
   state: 'idle' | 'running'
   /** quando è partito l'ultimo ciclo */
@@ -44,7 +44,7 @@ export async function hookRegister(env: Env, req: Request): Promise<unknown> {
     await env.SUBS.put(hkr(body.fileId, body.ruleId), token)
   }
   const rec: HookRecord = {
-    type: body.type === 'shortcut' ? 'shortcut' : 'cycle',
+    type: body.type === 'shortcut' || body.type === 'alexa' ? body.type : 'cycle',
     fileId: body.fileId, ruleId: body.ruleId, recipients,
     title: typeof body.title === 'string' ? body.title.slice(0, 120) : 'Clean Duo',
     body: typeof body.body === 'string' ? body.body.slice(0, 300) : '',
@@ -70,7 +70,7 @@ export async function hookDelete(env: Env, req: Request): Promise<unknown> {
 export async function hookTrigger(env: Env, token: string, kind: 'start' | 'finish', now = Date.now()): Promise<{ status: number; body: Record<string, unknown> }> {
   if (!TOKEN.test(token)) return { status: 404, body: { error: 'Non trovato' } }
   const rec = await load(env, token)
-  if (!rec || rec.type === 'shortcut') return { status: 404, body: { error: 'Non trovato' } }
+  if (!rec || (rec.type && rec.type !== 'cycle')) return { status: 404, body: { error: 'Non trovato' } }
 
   if (kind === 'start' && rec.state === 'running' && now - rec.since < RUN_MAX_MS) return { status: 200, body: { ok: true, ignored: 'già in corso' } }
   if (kind === 'finish' && rec.state === 'idle' && now - rec.lastFinish < DEDUPE_MS) return { status: 200, body: { ok: true, ignored: 'già finito' } }

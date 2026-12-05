@@ -775,14 +775,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const full: Automation = { ...a, updatedAt: Date.now() }
     const tk = drive.currentToken()
     const fid = metaRef.current.fileId
-    if (a.kind === 'cycle' || a.kind === 'shortcut') {
+    if (a.kind === 'cycle' || a.kind === 'shortcut' || a.kind === 'alexa') {
       // inizio/fine ciclo: l'azione collegata resta com'è (con la sua ricorrenza); il dispositivo la mette «in corso» e la completa
       mutate((d) => ({ ...d, automations: [...(d.automations ?? []).filter((x) => x.id !== a.id), full] }))
       try {
         if (!tk || !fid || !pushConfigured()) throw new Error(t('Per collegare un dispositivo serve una casa su Drive, il server delle notifiche e l\'accesso a Google attivo.'))
         if (a.enabled) {
           const task = dbRef.current.tasks.find((x) => x.id === a.taskId)
-          const token = await registerCycleHook(fid, tk, { ruleId: a.id, recipients: a.kind === 'cycle' ? houseEmails() : [], title: t('«{task}» è finita', { task: task?.name ?? a.name }), body: a.name, ...(a.kind === 'shortcut' ? { type: 'shortcut' as const } : {}) })
+          const token = await registerCycleHook(fid, tk, { ruleId: a.id, recipients: a.kind === 'cycle' ? houseEmails() : [], title: t('«{task}» è finita', { task: task?.name ?? a.name }), body: a.name, ...(a.kind === 'shortcut' || a.kind === 'alexa' ? { type: a.kind } : {}) })
           if (token !== a.hookToken) mutate((d) => ({ ...d, automations: (d.automations ?? []).map((x) => (x.id === a.id ? { ...x, hookToken: token, updatedAt: Date.now() } : x)) }))
         } else await deleteCycleHook(fid, tk, a.id)
         return null

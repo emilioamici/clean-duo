@@ -96,7 +96,7 @@ export function applyAutomationEvents(db: AppDatabase, events: AutomationEvent[]
 
   for (const e of [...events].sort((a, b) => a.at - b.at)) {
     const auto = automations.find((a) => a.id === e.ruleId)
-    if (auto?.kind === 'shortcut') {
+    if (auto?.kind === 'shortcut' || auto?.kind === 'alexa') {
       if (e.kind !== 'act' || !auto.enabled) continue
       const out = runCommand({ ...db, tasks, logs, automations }, auto, e, now)
       tasks = out.tasks; logs = out.logs; automations = out.automations ?? automations
@@ -150,4 +150,4 @@ export const OP_LABEL: Record<Automation['op'], () => string> = {
 
 export const describeCondition = (a: Pick<Automation, 'code' | 'op' | 'value'>): string => `${a.code} ${OP_LABEL[a.op]()} ${a.value}`
 /** Descrizione breve per l'elenco delle automazioni. */
-export const describeAutomation = (a: Pick<Automation, 'kind' | 'code' | 'op' | 'value'>): string => (a.kind === 'cycle' ? t('Inizio e fine del ciclo') : a.kind === 'shortcut' ? t('Comandi da Shortcuts (iPhone)') : describeCondition(a))
+export const describeAutomation = (a: Pick<Automation, 'kind' | 'code' | 'op' | 'value'>): string => (a.kind === 'cycle' ? t('Inizio e fine del ciclo') : a.kind === 'shortcut' ? t('Comandi da Shortcuts (iPhone)') : a.kind === 'alexa' ? t('Comandi vocali con Alexa') : describeCondition(a))

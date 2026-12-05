@@ -5,7 +5,7 @@ import type { Task } from '../../src/types'
 
 /**
  * Skill di Alexa: «Alexa, dì a Clean Duo ho avviato la lavastoviglie».
- * POST /alexa/<codice>[/<id del membro>]: il codice è quello di un'automazione «Shortcuts» (stesso segreto, stessa coda di comandi:
+ * POST /alexa/<codice>[/<id del membro>]: il codice è quello di un'automazione «Alexa» (o di una «Shortcuts», come prima: stessa coda di comandi,
  * li applica l'app alla prossima apertura). Il membro, se c'è, riceve le stelle. Il Worker legge il database (se la casa è collegata
  * al ponte) per riconoscere il nome dell'azione e per il riepilogo; senza ponte accoda comunque il nome detto a voce.
  * Sicurezza: indirizzo segreto + (consigliato) `ALEXA_SKILL_ID`, che scarta le richieste di altre skill; la richiesta deve essere recente.
@@ -90,7 +90,7 @@ export async function alexaHandle(env: Env, token: string, who: string | undefin
   const raw = await env.SUBS.get(`hk:${token}`)
   let rec: Hook | null = null
   try { rec = raw ? (JSON.parse(raw) as Hook) : null } catch { rec = null }
-  if (!rec || rec.type !== 'shortcut') return { status: 404, body: { error: 'Non trovato' } }
+  if (!rec || (rec.type !== 'alexa' && rec.type !== 'shortcut')) return { status: 404, body: { error: 'Non trovato' } }
 
   const b = (body ?? {}) as AlexaReq
   const app = b.context?.System?.application?.applicationId ?? b.session?.application?.applicationId

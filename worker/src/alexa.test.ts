@@ -91,6 +91,12 @@ describe('POST /alexa/<codice>', () => {
     c.kv.set(`hk:${c.token}`, JSON.stringify({ type: 'cycle', fileId: FILE, ruleId: 'r-cycle' }))
     expect((await call(c, intent('StartTaskIntent', 'x'))).status).toBe(404)
   })
+  it('accetta anche un codice di tipo «alexa»', async () => {
+    const s = await setup(null)
+    s.kv.set(`hk:${s.token}`, JSON.stringify({ type: 'alexa', fileId: FILE, ruleId: 'rule-al' }))
+    expect((await call(s, intent('DoneTaskIntent', 'bagno'))).status).toBe(200)
+    expect(queued(s.kv)).toEqual([expect.objectContaining({ ruleId: 'rule-al', do: 'complete', task: 'bagno' })])
+  })
   it('con ALEXA_SKILL_ID scarta le altre skill', async () => {
     const s = await setup(null, { ALEXA_SKILL_ID: 'amzn1.ask.skill.altra' })
     expect((await call(s, intent('StartTaskIntent', 'x'))).status).toBe(403)

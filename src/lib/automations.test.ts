@@ -141,6 +141,14 @@ describe('comandi da Shortcuts', () => {
   const cmd = (db: AppDatabase, over: object, at = now - 1000) => applyAutomationEvents(db, [{ id: `e-${at}-${Math.random()}`, ruleId: 'a-sc', at, kind: 'act', who: 'm1', ...over } as any], now)
   const get = (db: AppDatabase, id: string) => db.tasks.find((x) => x.id === id)!
 
+  it('un\'automazione «alexa» applica i comandi come una di Shortcuts', () => {
+    const db0 = setup()
+    const db = { ...db0, automations: [{ ...db0.automations![0], kind: 'alexa' as const }] }
+    const out = cmd(db, { task: 'Lettiera', do: 'todo' })
+    expect(nextDue(get(out, 'tt'))).not.toBeNull()
+    expect(out.automations![0].lastFiredAt).toBeDefined()
+  })
+
   it('«todo» rimette in to-do un\'azione su richiesta e la tiene lì finché non è completata', () => {
     const db = cmd(setup(), { task: 'Lettiera', do: 'todo' })
     expect(nextDue(get(db, 'tt'))).not.toBeNull()
