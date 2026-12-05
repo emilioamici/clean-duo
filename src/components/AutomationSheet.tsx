@@ -433,7 +433,7 @@ function AlexaForm({ id, onClose }: { id?: string; onClose: () => void }) {
   return (
     <div>
       {!server && <p className="mb-2 rounded-xl bg-brand/15 p-3 text-sm text-brand">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
-      <p className="flex items-start gap-3 rounded-xl bg-brand/10 p-3 text-sm text-muted"><span className="mt-0.5 shrink-0"><AlexaIcon size={22} /></span><span>{t('Una skill di Alexa chiama questo indirizzo: dici «Alexa, dì a Clean Duo ho avviato la lavastoviglie» e l’azione si aggiorna alla prossima apertura dell’app. Il nome dell’azione lo dici a voce.')}</span></p>
+      <p className="flex items-start gap-3 rounded-xl bg-brand/10 p-3 text-sm text-muted"><span className="mt-0.5 shrink-0"><AlexaIcon size={22} /></span><span>{t('Una skill di Alexa chiama questo indirizzo: dici «Alexa, apri Casa pulita» e poi «ho avviato la lavastoviglie», e l’azione si aggiorna alla prossima apertura dell’app. Il nome dell’azione lo dici a voce.')}</span></p>
 
       <label className="label">{t('Nome')}</label>
       <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
@@ -447,7 +447,7 @@ function AlexaForm({ id, onClose }: { id?: string; onClose: () => void }) {
       <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} /></div>
 
       {!existing?.hookToken && <p className="mt-4 rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Salva l’automazione per ottenere l’indirizzo da incollare nella skill di Alexa.')}</p>}
-      <p className="mt-3 px-1 text-xs text-muted">{t('Alexa riconosce già le voci: la prima volta dì «Alexa, dì a Clean Duo sono Sara» e da lì in poi le stelle vanno a chi parla. Serve il riconoscimento vocale attivo nell’app Alexa.')}</p>
+      <p className="mt-3 px-1 text-xs text-muted">{t('Per le stelle: apri la skill e dì «sono Sara». L’associazione vale per quell’Echo (se Alexa manda anche la voce, vale per la voce): da lì in poi le stelle vanno a Sara. Se due persone usano lo stesso Echo, chi parla dice di nuovo «sono …».')}</p>
       {existing?.hookToken && (
         <div className="mt-4 rounded-2xl border border-line bg-bg/60 p-3">
           {dirty && <p className="mb-2 rounded-xl bg-brand/15 p-2 text-xs font-semibold text-brand">{t('Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.')}</p>}
@@ -459,7 +459,7 @@ function AlexaForm({ id, onClose }: { id?: string; onClose: () => void }) {
           <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs text-muted">
             <li>{t('Console Alexa (developer.amazon.com/alexa/console/ask) → la tua skill → Build → Endpoint.')}</li>
             <li>{t('Scegli HTTPS, incolla l’indirizzo nel campo «Default Region» e salva l’endpoint.')}</li>
-            <li>{t('Prova nella scheda Test, poi sull’Echo: «Alexa, dì a Clean Duo ho avviato la lavastoviglie». Guida completa: worker/README.md, sezione Alexa.')}</li>
+            <li>{t('Prova nella scheda Test, poi sull’Echo: «Alexa, apri Casa pulita» e poi «ho avviato la lavastoviglie». Guida completa: worker/README.md, sezione Alexa.')}</li>
           </ol>
           <p className="mt-2 text-xs text-muted">{t('L’indirizzo è segreto: chi lo conosce può dare comandi alla casa. Non condividerlo.')}</p>
           {existing.lastError && <p className="mt-2 rounded-xl bg-exp/10 p-2 text-xs font-semibold text-exp">{t('Ultimo comando non applicato: {error}', { error: existing.lastError })}</p>}
