@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.41', date: '2026-12-05',
+    title: { it: 'Alexa riconosce chi parla', en: 'Alexa knows who is speaking' },
+    items: [
+      { it: 'Alexa riconosce chi parla: la prima volta dì «Alexa, dì a Clean Duo sono Sara» e da lì le stelle di ciò che avvii o completi vanno a te.', en: 'Alexa knows who is speaking: the first time say “Alexa, tell Clean Duo I am Sara” and from then on the stars for what you start or complete go to you.' },
+    ],
+  },
+  {
     version: '1.0.40', date: '2026-12-05',
     title: { it: 'Automazione dedicata ad Alexa e indirizzi copiabili solo da salvati', en: 'Dedicated Alexa automation and addresses copyable only once saved' },
     items: [

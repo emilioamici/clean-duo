@@ -1,4 +1,5 @@
 import { pushEvent, type AutomationEventItem, type Env } from './index'
+import { b64u } from './webpush'
 import { readHouseDb } from './bridge'
 import { endOfDay, nextDue } from '../../src/lib/due'
 import type { Task } from '../../src/types'
@@ -18,7 +19,11 @@ const sayIt = (text: string, end = true) => ({ version: '1.0', response: { outpu
 
 type Act = 'start' | 'finish' | 'complete' | 'todo'
 const INTENTS: Record<string, Act> = { StartTaskIntent: 'start', FinishTaskIntent: 'finish', DoneTaskIntent: 'complete', TodoTaskIntent: 'todo' }
-const DONE_TEXT: Record<Act, string> = { start: 'Ok, ho avviato {n}.', finish: 'Ok, ho segnato {n} come finita.', complete: 'Fatto, {n} è completata.', todo: 'Ok, {n} è da fare.' }
+/** Risposta a voce; `w` è il nome di chi ha parlato (se Alexa lo ha riconosciuto). */
+const DONE_TEXT: Record<Act, (n: string, w: string) => string> = {
+  start: (n, w) => `Ok${w}, ho avviato ${n}.`, finish: (n, w) => `Ok${w}, ho segnato ${n} come finita.`,
+  complete: (n, w) => `Fatto${w}, ${n} è completata.`, todo: (n, w) => `Ok${w}, ${n} è da fare.`,
+}
 
 interface Hook { type?: string; fileId: string; ruleId: string }
 
@@ -69,6 +74,21 @@ export function todoToday(tasks: Task[], now: number, tz = 'Europe/Rome'): Task[
   })
 }
 
+const PERSON = /^[\w.-]{10,200}$/
+const sha = async (s: string) => b64u.enc(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))).slice(0, 22)
+/** Chi parla → membro: Alexa riconosce la voce e manda un codice anonimo per persona, qui associato una volta a un membro della casa. */
+const personKey = async (fileId: string, personId: string) => `ap:${fileId}:${await sha(personId)}`
+
+/** Il membro che corrisponde al nome detto: uguale, altrimenti l'unico che lo contiene (o inizia così). */
+export function matchMember(members: Array<{ id: string; name: string }>, spoken: string): { id: string; name: string } | undefined {
+  const q = norm(spoken)
+  if (!q) return undefined
+  const exact = members.filter((m) => norm(m.name) === q)
+  if (exact.length === 1) return exact[0]
+  const part = members.filter((m) => { const n = norm(m.name); return n.startsWith(q) || q.startsWith(n) })
+  return part.length === 1 ? part[0] : undefined
+}
+
 const list = (names: string[]): string => (names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`)
 
 export function summarySpeech(tasks: Task[], now: number, tz?: string): string {
@@ -80,8 +100,8 @@ export function summarySpeech(tasks: Task[], now: number, tz?: string): string {
 }
 
 interface AlexaReq {
+  context?: { System?: { application?: { applicationId?: string }; person?: { personId?: string } } }
   session?: { application?: { applicationId?: string } }
-  context?: { System?: { application?: { applicationId?: string } } }
   request?: { type?: string; timestamp?: string; intent?: { name?: string; slots?: Record<string, { value?: string }> } }
 }
 
@@ -104,8 +124,22 @@ export async function alexaHandle(env: Env, token: string, who: string | undefin
   if (req?.type !== 'IntentRequest') return { status: 200, body: sayIt('Non ho capito.') }
 
   const name = req.intent?.name ?? ''
+  const personId = b.context?.System?.person?.personId
+  const person = personId && PERSON.test(personId) ? personId : undefined
   if (name === 'AMAZON.StopIntent' || name === 'AMAZON.CancelIntent') return { status: 200, body: sayIt('Ok.') }
   if (name === 'AMAZON.HelpIntent') return { status: 200, body: sayIt('Puoi dire: ho avviato la lavastoviglie, ho finito il bucato, ho fatto il bagno, oppure cosa c’è da fare.', false) }
+
+  if (name === 'WhoAmIIntent') {
+    const spoken = (req.intent?.slots?.member?.value ?? '').trim().slice(0, 60)
+    if (!person) return { status: 200, body: sayIt('Non riconosco la tua voce. Attiva il riconoscimento vocale nell’app Alexa e riprova.') }
+    const db = await readHouseDb(env, rec.fileId)
+    const members = Array.isArray(db?.members) ? (db!.members as Array<{ id: string; name: string }>) : null
+    if (!members) return { status: 200, body: sayIt('Non riesco a leggere i membri della casa: collega la casa al server dalle impostazioni dell’app.') }
+    const m = matchMember(members, spoken)
+    if (!m) return { status: 200, body: sayIt(`Non trovo un membro che si chiami ${spoken || 'così'}.`, false) }
+    await env.SUBS.put(await personKey(rec.fileId, person), m.id)
+    return { status: 200, body: sayIt(`Ok ${m.name}, d’ora in poi ti riconosco dalla voce.`) }
+  }
 
   if (name === 'SummaryIntent') {
     const db = await readHouseDb(env, rec.fileId)
@@ -128,7 +162,18 @@ export async function alexaHandle(env: Env, token: string, who: string | undefin
     target = m.task.id; label = m.task.name
   }
 
-  const ev: AutomationEventItem = { id: `${rec.ruleId}-act-${now}-${act}-${Math.random().toString(36).slice(2, 7)}`.slice(0, 120), ruleId: rec.ruleId, at: now, kind: 'act', task: target, do: act, ...(who ? { who } : {}) }
+  // chi parla: se Alexa lo riconosce e l'ha già associato a un membro, a lui; se lo riconosce ma non lo conosciamo, a nessuno
+  // (e gli si dice come presentarsi); senza riconoscimento vocale vale il membro indicato nell'indirizzo
+  let by = who
+  let hint = ''
+  let byName = ''
+  if (person) {
+    const mine = await env.SUBS.get(await personKey(rec.fileId, person))
+    by = mine ?? undefined
+    if (!mine) hint = ' Non so ancora chi sei: dì «sono» e il tuo nome per associare la tua voce.'
+    else if (db && Array.isArray(db.members)) byName = (db.members as Array<{ id: string; name: string }>).find((m) => m.id === mine)?.name ?? ''
+  }
+  const ev: AutomationEventItem = { id: `${rec.ruleId}-act-${now}-${act}-${Math.random().toString(36).slice(2, 7)}`.slice(0, 120), ruleId: rec.ruleId, at: now, kind: 'act', task: target, do: act, ...(by ? { who: by } : {}) }
   await pushEvent(env, rec.fileId, ev)
-  return { status: 200, body: sayIt(DONE_TEXT[act].replace('{n}', label)) }
+  return { status: 200, body: sayIt(`${DONE_TEXT[act](label, byName ? ` ${byName}` : '')}${hint}`) }
 }
