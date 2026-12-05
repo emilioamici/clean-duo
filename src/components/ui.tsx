@@ -5,6 +5,16 @@ import type { Member } from '../types'
 import { cleanColor } from '../lib/clean'
 import { t } from '../i18n'
 
+/** Anello azzurro in stile Alexa (disegno semplice, non il marchio ufficiale). Il colore è fisso: è il segno che riconosci. */
+export function AlexaIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="12" r="8.5" stroke="#31C4F3" strokeWidth="3.4" strokeDasharray="44 10" strokeLinecap="round" transform="rotate(-50 12 12)" />
+      <circle cx="19.2" cy="5.4" r="1.7" fill="#31C4F3" />
+    </svg>
+  )
+}
+
 export function Avatar({ member, size = 32 }: { member?: Member | null; size?: number }) {
   return (
     <span

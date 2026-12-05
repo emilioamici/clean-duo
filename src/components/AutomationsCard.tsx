@@ -1,4 +1,4 @@
-import { ChevronDown, Cpu, Mic, Plus, RefreshCcw, Smartphone, Zap, Pencil } from 'lucide-react'
+import { ChevronDown, Cpu, Plus, RefreshCcw, Smartphone, Zap, Pencil } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { pushConfigured } from '../services/push'
 import { describeAutomation } from '../lib/automations'
@@ -6,6 +6,7 @@ import { timeAgo } from '../lib/stats'
 import { t } from '../i18n'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
+import { AlexaIcon } from './ui'
 
 type Section = 'active' | 'create'
 const OPEN_KEY = 'cleanduo:automationsOpen'
@@ -38,7 +39,7 @@ export function AutomationsCard() {
   const kinds: Array<{ id: string; icon: ReactNode; name: string; text: string; onClick: () => void }> = [
     { id: 'tuya', icon: <Cpu size={18} />, name: t('Dispositivo Tuya'), text: t('Quando un dato del dispositivo cambia (es. crocchette in esaurimento) l’azione va tra le cose da fare.'), onClick: () => openAutomationSheet({}) },
     { id: 'shortcut', icon: <Smartphone size={18} />, name: t('Comandi Shortcuts (iPhone)'), text: t('Un’automazione di Shortcuts avvia, completa, finisce o segna da fare un’azione chiamando un indirizzo.'), onClick: () => openAutomationSheet({ kind: 'shortcut' }) },
-    { id: 'alexa', icon: <Mic size={18} />, name: t('Comandi vocali con Alexa'), text: t('Dici ad Alexa che hai avviato, finito o fatto qualcosa e l’azione si aggiorna; puoi anche chiedere cosa c’è da fare. Non serve scegliere un’azione.'), onClick: () => openAutomationSheet({ kind: 'alexa' }) },
+    { id: 'alexa', icon: <AlexaIcon size={20} />, name: t('Comandi vocali con Alexa'), text: t('Dici ad Alexa che hai avviato, finito o fatto qualcosa e l’azione si aggiorna; puoi anche chiedere cosa c’è da fare. Non serve scegliere un’azione.'), onClick: () => openAutomationSheet({ kind: 'alexa' }) },
     { id: 'cycle', icon: <RefreshCcw size={18} />, name: t('Inizio e fine ciclo'), text: t('Per un robot (es. Roomba): all’inizio l’azione va «in corso», alla fine si completa da sola.'), onClick: () => openAutomationSheet({ kind: 'cycle' }) },
   ]
 
@@ -53,7 +54,7 @@ export function AutomationsCard() {
           const task = db.tasks.find((x) => x.id === a.taskId)
           return (
             <div key={a.id} className="flex items-center gap-3 rounded-2xl border border-line bg-bg/60 p-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand/15 text-brand"><Zap size={18} /></span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand/15 text-brand">{a.kind === 'alexa' ? <AlexaIcon size={20} /> : <Zap size={18} />}</span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{a.name}{!a.enabled && <span className="ml-2 text-xs font-normal text-muted">{t('disattivata')}</span>}</p>
                 <p className="truncate text-xs text-muted">{describeAutomation(a)}{a.kind === 'shortcut' || a.kind === 'alexa' ? (a.kind === 'shortcut' && task ? ` → ${task.name}` : '') : ` → ${task?.name ?? '…'}`}</p>

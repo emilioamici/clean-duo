@@ -10,7 +10,7 @@ import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { Automation } from '../types'
 import { RoomIcon } from './icons'
-import { Sheet, Toggle } from './ui'
+import { AlexaIcon, Sheet, Toggle } from './ui'
 
 const OPS: Automation['op'][] = ['eq', 'ne', 'lt', 'gt', 'bit', 'contains']
 const show = (v: unknown): string => (Array.isArray(v) ? v.join(',') : String(v))
@@ -433,7 +433,7 @@ function AlexaForm({ id, onClose }: { id?: string; onClose: () => void }) {
   return (
     <div>
       {!server && <p className="mb-2 rounded-xl bg-brand/15 p-3 text-sm text-brand">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
-      <p className="rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Una skill di Alexa chiama questo indirizzo: dici «Alexa, dì a Clean Duo ho avviato la lavastoviglie» e l’azione si aggiorna alla prossima apertura dell’app. Il nome dell’azione lo dici a voce.')}</p>
+      <p className="flex items-start gap-3 rounded-xl bg-brand/10 p-3 text-sm text-muted"><span className="mt-0.5 shrink-0"><AlexaIcon size={22} /></span><span>{t('Una skill di Alexa chiama questo indirizzo: dici «Alexa, dì a Clean Duo ho avviato la lavastoviglie» e l’azione si aggiorna alla prossima apertura dell’app. Il nome dell’azione lo dici a voce.')}</span></p>
 
       <label className="label">{t('Nome')}</label>
       <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
