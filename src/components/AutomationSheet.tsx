@@ -300,8 +300,10 @@ function ShortcutForm({ id, onClose }: { id?: string; onClose: () => void }) {
   const [copiedAlexa, setCopiedAlexa] = useState(false)
   const server = pushConfigured() && app.mode === 'drive'
   const task = db.tasks.find((x) => x.id === taskId) ?? existingTask
-  const url = existing?.hookToken && taskId ? shortcutUrl(existing.hookToken, taskId, action, who) : ''
-  const alexaLink = existing?.hookToken ? alexaUrl(existing.hookToken, who) : ''
+  // gli indirizzi si costruiscono con quel che è SALVATO: con modifiche non salvate non si possono copiare (mancherebbero o sarebbero sbagliati pezzi del link)
+  const dirty = !!existing && (name.trim() !== existing.name || enabled !== existing.enabled || taskId !== existing.taskId || action !== (existing.action ?? '') || who !== (existing.assignTo ?? ''))
+  const url = existing?.hookToken && existing.taskId ? shortcutUrl(existing.hookToken, existing.taskId, existing.action ?? '', existing.assignTo ?? '') : ''
+  const alexaLink = existing?.hookToken ? alexaUrl(existing.hookToken, existing.assignTo ?? '') : ''
   const ACTIONS: Array<{ id: string; label: string }> = [
     { id: '', label: t('Automatica: finisce se è in corso, avvia se ha una durata, altrimenti completa') },
     { id: 'todo', label: t('Segna da fare (azioni «Su richiesta»)') },
@@ -364,13 +366,17 @@ function ShortcutForm({ id, onClose }: { id?: string; onClose: () => void }) {
 
       <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} /></div>
 
+      {!existing?.hookToken && (
+        <p className="mt-4 rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Salva l’automazione per ottenere gli indirizzi (Shortcuts e Alexa).')}</p>
+      )}
       {existing?.hookToken && (
         <div className="mt-4 rounded-2xl border border-line bg-bg/60 p-3">
+          {dirty && <p className="mb-2 rounded-xl bg-brand/15 p-2 text-xs font-semibold text-brand">{t('Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.')}</p>}
           <p className="text-sm font-bold">{t('Crea il link per Shortcuts')}</p>
           <p className="mb-1 mt-2 text-xs font-semibold text-muted">{t('Indirizzo da incollare in Shortcuts')}</p>
           <div className="flex gap-2">
-            <input readOnly className="field font-mono !text-[11px]" value={url} onFocus={(e) => e.currentTarget.select()} aria-label={t('Indirizzo da incollare in Shortcuts')} />
-            <button type="button" className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
+            <input readOnly disabled={dirty} className="field font-mono !text-[11px] disabled:opacity-50" value={url} onFocus={(e) => e.currentTarget.select()} aria-label={t('Indirizzo da incollare in Shortcuts')} />
+            <button type="button" disabled={dirty} className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
           </div>
           <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs text-muted">
             <li>{t('Shortcuts → Automazione → «+» → scegli quando (un orario, un luogo, un tag NFC, la ricarica…).')}</li>
@@ -382,8 +388,8 @@ function ShortcutForm({ id, onClose }: { id?: string; onClose: () => void }) {
           <p className="mt-2 text-xs text-muted">{t('Gli indirizzi sono segreti: chi li conosce può dare comandi alla casa. Non condividerli.')}</p>
           <p className="mb-1 mt-4 text-sm font-bold">{t('Indirizzo per Alexa')}</p>
           <div className="flex gap-2">
-            <input readOnly className="field font-mono !text-[11px]" value={alexaLink} onFocus={(e) => e.currentTarget.select()} aria-label={t('Indirizzo per Alexa')} />
-            <button type="button" className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(alexaLink); setCopiedAlexa(true); window.setTimeout(() => setCopiedAlexa(false), 1500) }}>{copiedAlexa ? <Check size={16} /> : <Copy size={16} />}</button>
+            <input readOnly disabled={dirty} className="field font-mono !text-[11px] disabled:opacity-50" value={alexaLink} onFocus={(e) => e.currentTarget.select()} aria-label={t('Indirizzo per Alexa')} />
+            <button type="button" disabled={dirty} className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(alexaLink); setCopiedAlexa(true); window.setTimeout(() => setCopiedAlexa(false), 1500) }}>{copiedAlexa ? <Check size={16} /> : <Copy size={16} />}</button>
           </div>
           <p className="mt-1 text-xs text-muted">{t('Per dire «Alexa, dì a Clean Duo ho avviato la lavastoviglie»: incollalo come endpoint HTTPS della skill (guida: worker/README.md, sezione Alexa). Le stelle vanno al membro scelto sopra.')}</p>
           {existing.lastError && <p className="mt-2 rounded-xl bg-exp/10 p-2 text-xs font-semibold text-exp">{t('Ultimo comando non applicato: {error}', { error: existing.lastError })}</p>}

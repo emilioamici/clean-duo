@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.40', date: '2026-12-05',
+    title: { it: 'Indirizzi di Shortcuts e Alexa copiabili solo da salvati', en: 'Shortcuts and Alexa addresses can only be copied once saved' },
+    items: [
+      { it: 'Gli indirizzi per Shortcuts e Alexa si costruiscono con quel che è salvato. Con modifiche non salvate non si possono copiare (prima potevi copiare un link incompleto); una nuova automazione mostra «Salva per ottenere gli indirizzi».', en: 'The Shortcuts and Alexa addresses are built from what is saved. With unsaved changes they cannot be copied (before, you could copy an incomplete link); a new automation shows “Save to get the addresses”.' },
+    ],
+  },
+  {
     version: '1.0.39', date: '2026-12-04',
     title: { it: 'Comandi vocali con Alexa', en: 'Voice commands with Alexa' },
     items: [

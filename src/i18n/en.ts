@@ -529,4 +529,6 @@ export const EN: Record<string, string> = {
   "In attesa di «{task}»": "Waiting for “{task}”",
   "Indirizzo per Alexa": "Address for Alexa",
   "Per dire «Alexa, dì a Clean Duo ho avviato la lavastoviglie»: incollalo come endpoint HTTPS della skill (guida: worker/README.md, sezione Alexa). Le stelle vanno al membro scelto sopra.": "To say “Alexa, tell Clean Duo I started the dishwasher”: paste it as the skill’s HTTPS endpoint (guide: worker/README.md, Alexa section). Stars go to the member chosen above.",
+  "Salva l’automazione per ottenere gli indirizzi (Shortcuts e Alexa).": "Save the automation to get the addresses (Shortcuts and Alexa).",
+  "Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.": "You have unsaved changes: save to update the addresses, then copy them.",
 }
