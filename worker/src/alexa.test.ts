@@ -34,11 +34,11 @@ async function setup(db: { members?: unknown[]; tasks?: unknown[] } | null, extr
 }
 
 // la lettura del DB passa dal ponte (house): si prova con la funzione dedicata sostituita da fetch
-async function call(s: Awaited<ReturnType<typeof setup>>, req: object, path = '', ts = NOW, person?: string, device?: string) {
+async function call(s: Awaited<ReturnType<typeof setup>>, req: object, path = '', ts = NOW, person?: string) {
   const realNow = Date.now
   Date.now = () => NOW
   try {
-    const r = await worker.fetch(new Request(`https://w.example/alexa/${s.token}${path}`, { method: 'POST', body: JSON.stringify({ session: { application: { applicationId: 'amzn1.ask.skill.x' } }, ...(person || device ? { context: { System: { ...(person ? { person: { personId: person } } : {}), ...(device ? { device: { deviceId: device } } : {}) } } } : {}), request: { timestamp: new Date(ts).toISOString(), ...req } }) }), s.env)
+    const r = await worker.fetch(new Request(`https://w.example/alexa/${s.token}${path}`, { method: 'POST', body: JSON.stringify({ session: { application: { applicationId: 'amzn1.ask.skill.x' } }, ...(person ? { context: { System: { person: { personId: person } } } } : {}), request: { timestamp: new Date(ts).toISOString(), ...req } }) }), s.env)
     return { status: r.status, json: (await r.json()) as any }
   } finally { Date.now = realNow }
 }
@@ -163,28 +163,10 @@ describe('riconoscimento della voce', () => {
     await call(s, intent('StartTaskIntent', 'lavastoviglie'), '/m-sara')
     expect(queued(s.kv)[0].who).toBe('m-sara')
   })
-  it('senza voce né dispositivo non salva nulla', async () => {
+  it('«sono …» senza voce riconosciuta lo dice e non salva nulla', async () => {
     const s = await setup(HOUSE)
     const r = await call(s, { type: 'IntentRequest', intent: { name: 'WhoAmIIntent', slots: { member: { value: 'Sara' } } } })
-    expect(say(r)).toContain('Non riesco a identificare')
-    expect([...s.kv.keys()].some((k) => k.startsWith('ap:') || k.startsWith('ad:'))).toBe(false)
-  })
-  const ECHO1 = 'amzn1.ask.device.ECHOCAMERAAAAAA'
-  const ECHO2 = 'amzn1.ask.device.ECHOCUCINAAAAAA'
-  const sono = (n: string) => ({ type: 'IntentRequest', intent: { name: 'WhoAmIIntent', slots: { member: { value: n } } } })
-  it('senza voce, «sono …» associa l\'Echo e i comandi da quell\'Echo vanno al membro', async () => {
-    const s = await setup(HOUSE)
-    expect(say(await call(s, sono('Sara'), '', NOW, undefined, ECHO1))).toContain('questo Echo')
-    await call(s, sono('Luca'), '', NOW, undefined, ECHO2)
-    const r = await call(s, intent('DoneTaskIntent', 'lavastoviglie'), '/m-luca', NOW, undefined, ECHO1)
-    expect(say(r)).toContain('Fatto Sara')
-    await call(s, intent('StartTaskIntent', 'lavastoviglie'), '', NOW, undefined, ECHO2)
-    expect(queued(s.kv).map((e) => e.who).sort()).toEqual(['m-luca', 'm-sara'])
-  })
-  it('Echo non associato: vale il membro dell\'indirizzo, senza inviti a presentarsi', async () => {
-    const s = await setup(HOUSE)
-    const r = await call(s, intent('StartTaskIntent', 'lavastoviglie'), '/m-sara', NOW, undefined, ECHO1)
-    expect(queued(s.kv)[0].who).toBe('m-sara')
-    expect(say(r)).not.toContain('dì «sono»')
+    expect(say(r)).toContain('Non riconosco la tua voce')
+    expect([...s.kv.keys()].some((k) => k.startsWith('ap:'))).toBe(false)
   })
 })

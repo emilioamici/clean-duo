@@ -14,11 +14,10 @@ export interface ChangeEntry {
 export const CHANGELOG: ChangeEntry[] = [
   {
     version: '1.0.43', date: '2026-12-05',
-    title: { it: 'Alexa: stelle a chi parla, anche senza Voice ID', en: 'Alexa: stars to whoever speaks, even without Voice ID' },
+    title: { it: 'Alexa: risposta breve e istruzioni corrette', en: 'Alexa: shorter reply and correct instructions' },
     items: [
-      { it: 'Alexa non invia il riconoscimento vocale alle skill in italiano: ora «sono Sara» associa quell\'Echo a Sara, e i comandi da lì vanno a lei (con il Voice ID, quando c\'è, si distinguono le persone sullo stesso Echo).', en: 'Alexa does not send voice recognition to Italian skills: now “I am Sara” links that Echo to Sara, and commands from it go to her (with Voice ID, when available, people sharing an Echo are told apart).' },
       { it: 'Quando apri la skill Alexa risponde solo «Dimmi.», non più con la frase lunga (l\'aiuto resta con gli esempi: «Alexa, aiuto»).', en: 'When you open the skill Alexa now just says “Dimmi.” (“Tell me.”) instead of the long sentence (help still gives examples: “Alexa, help”).' },
-      { it: 'Corretti i testi: «Alexa, dì a…» è il comando degli annunci. Si dice «Alexa, apri Casa pulita» e poi il comando.', en: 'Fixed the wording: “Alexa, tell…” is the announcement command. Say “Alexa, open Casa pulita” and then the command.' },
+      { it: 'Corretti i testi: «Alexa, dì a…» è il comando degli annunci. Si dice «Alexa, apri Casa pulita» e poi il comando. Per riconoscere chi parla serve il permesso della personalizzazione sulla skill (spiegato nella guida).', en: 'Fixed the wording: “Alexa, tell…” is the announcement command. Say “Alexa, open Casa pulita” and then the command. Recognizing who is speaking needs the personalization permission on the skill (explained in the guide).' },
     ],
   },
   {

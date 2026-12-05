@@ -78,8 +78,6 @@ const PERSON = /^[\w.-]{10,200}$/
 const sha = async (s: string) => b64u.enc(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))).slice(0, 22)
 /** Chi parla → membro: Alexa riconosce la voce e manda un codice anonimo per persona, qui associato una volta a un membro della casa. */
 const personKey = async (fileId: string, personId: string) => `ap:${fileId}:${await sha(personId)}`
-/** Se Alexa non manda la persona (succede per le skill in italiano), si ripiega sul dispositivo: «questo Echo è di Sara». */
-const deviceKey = async (fileId: string, deviceId: string) => `ad:${fileId}:${await sha(deviceId)}`
 
 /** Il membro che corrisponde al nome detto: uguale, altrimenti l'unico che lo contiene (o inizia così). */
 export function matchMember(members: Array<{ id: string; name: string }>, spoken: string): { id: string; name: string } | undefined {
@@ -102,7 +100,7 @@ export function summarySpeech(tasks: Task[], now: number, tz?: string): string {
 }
 
 interface AlexaReq {
-  context?: { System?: { application?: { applicationId?: string }; person?: { personId?: string }; device?: { deviceId?: string } } }
+  context?: { System?: { application?: { applicationId?: string }; person?: { personId?: string } } }
   session?: { application?: { applicationId?: string } }
   request?: { type?: string; locale?: string; timestamp?: string; intent?: { name?: string; slots?: Record<string, { value?: string }> } }
 }
@@ -128,8 +126,6 @@ export async function alexaHandle(env: Env, token: string, who: string | undefin
   const name = req.intent?.name ?? ''
   const personId = b.context?.System?.person?.personId
   const person = personId && PERSON.test(personId) ? personId : undefined
-  const deviceId = b.context?.System?.device?.deviceId
-  const device = deviceId && PERSON.test(deviceId) ? deviceId : undefined
   // diagnosi (visibile con `wrangler tail`): solo se c'è il riconoscimento vocale, mai l'identificativo né il contenuto della richiesta
   console.log(JSON.stringify({ alexa: name, locale: req.locale, voiceRecognized: !!person, hasPersonObject: b.context?.System?.person !== undefined }))
   if (name === 'AMAZON.StopIntent' || name === 'AMAZON.CancelIntent') return { status: 200, body: sayIt('Ok.') }
@@ -137,16 +133,14 @@ export async function alexaHandle(env: Env, token: string, who: string | undefin
 
   if (name === 'WhoAmIIntent') {
     const spoken = (req.intent?.slots?.member?.value ?? '').trim().slice(0, 60)
-    if (!person && !device) return { status: 200, body: sayIt('Non riesco a identificare né la tua voce né questo dispositivo.') }
+    if (!person) return { status: 200, body: sayIt('Non riconosco la tua voce. Attiva il riconoscimento vocale nell’app Alexa e riprova.') }
     const db = await readHouseDb(env, rec.fileId)
     const members = Array.isArray(db?.members) ? (db!.members as Array<{ id: string; name: string }>) : null
     if (!members) return { status: 200, body: sayIt('Non riesco a leggere i membri della casa: collega la casa al server dalle impostazioni dell’app.') }
     const m = matchMember(members, spoken)
     if (!m) return { status: 200, body: sayIt(`Non trovo un membro che si chiami ${spoken || 'così'}.`, false) }
-    // con il riconoscimento vocale si associa la voce; altrimenti questo Echo (chi lo usa dopo, lo cambia dicendo «sono …»)
-    if (person) await env.SUBS.put(await personKey(rec.fileId, person), m.id)
-    else await env.SUBS.put(await deviceKey(rec.fileId, device!), m.id)
-    return { status: 200, body: sayIt(person ? `Ok ${m.name}, d’ora in poi ti riconosco dalla voce.` : `Ok ${m.name}, d’ora in poi i comandi da questo Echo sono tuoi. Se lo usa un altro, deve dire sono e il suo nome.`) }
+    await env.SUBS.put(await personKey(rec.fileId, person), m.id)
+    return { status: 200, body: sayIt(`Ok ${m.name}, d’ora in poi ti riconosco dalla voce.`) }
   }
 
   if (name === 'SummaryIntent') {
@@ -175,8 +169,8 @@ export async function alexaHandle(env: Env, token: string, who: string | undefin
   let by = who
   let hint = ''
   let byName = ''
-  const mine = person ? await env.SUBS.get(await personKey(rec.fileId, person)) : device ? await env.SUBS.get(await deviceKey(rec.fileId, device)) : null
-  if (person || (device && mine)) {
+  if (person) {
+    const mine = await env.SUBS.get(await personKey(rec.fileId, person))
     by = mine ?? undefined
     if (!mine) hint = ' Non so ancora chi sei: dì «sono» e il tuo nome per associare la tua voce.'
     else if (db && Array.isArray(db.members)) byName = (db.members as Array<{ id: string; name: string }>).find((m) => m.id === mine)?.name ?? ''

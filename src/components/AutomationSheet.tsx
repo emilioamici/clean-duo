@@ -447,7 +447,7 @@ function AlexaForm({ id, onClose }: { id?: string; onClose: () => void }) {
       <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} /></div>
 
       {!existing?.hookToken && <p className="mt-4 rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Salva l’automazione per ottenere l’indirizzo da incollare nella skill di Alexa.')}</p>}
-      <p className="mt-3 px-1 text-xs text-muted">{t('Per le stelle: apri la skill e dì «sono Sara». L’associazione vale per quell’Echo (se Alexa manda anche la voce, vale per la voce): da lì in poi le stelle vanno a Sara. Se due persone usano lo stesso Echo, chi parla dice di nuovo «sono …».')}</p>
+      <p className="mt-3 px-1 text-xs text-muted">{t('Alexa riconosce già le voci: la prima volta apri la skill e dì «sono Sara»; da lì in poi le stelle vanno a chi parla. Serve il permesso della personalizzazione per la skill (guida: worker/README.md, sezione Alexa) e il riconoscimento vocale attivo nell’app Alexa.')}</p>
       {existing?.hookToken && (
         <div className="mt-4 rounded-2xl border border-line bg-bg/60 p-3">
           {dirty && <p className="mb-2 rounded-xl bg-brand/15 p-2 text-xs font-semibold text-brand">{t('Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.')}</p>}
