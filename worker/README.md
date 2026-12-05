@@ -158,7 +158,7 @@ cd worker
 
 Una skill personale ti fa dire «Alexa, dì a Clean Duo ho avviato la lavastoviglie» (anche «ho finito…», «ho fatto…», «metti … da fare») e chiedere «Alexa, chiedi a Clean Duo cosa c'è da fare oggi». I comandi seguono la stessa strada di Shortcuts: il Worker li mette in coda e l'app li applica alla prossima apertura. Per il riepilogo e per riconoscere il nome dell'azione il Worker legge il database con il ponte (serve la casa collegata, vedi «Accesso persistente»); senza ponte i comandi funzionano lo stesso (conta il nome esatto) ma il riepilogo no.
 
-1. In app: **Impostazioni → Automazioni → nuova → Shortcuts**, crea un'automazione (una qualsiasi: serve il suo codice segreto). Salvala e, solo dopo, copia dalla scheda l'«Indirizzo per Alexa» (prima del salvataggio il link è incompleto).
+1. In app: **Impostazioni → Automazioni → Nuova automazione → Comandi vocali con Alexa** (non serve scegliere un'azione: il nome lo dici a voce). Scegli a chi vanno le stelle, salva e, solo dopo, copia l'«Indirizzo per la skill di Alexa». (Le automazioni Shortcuts create prima continuano a funzionare con Alexa, ma il campo «Indirizzo per Alexa» non c'è più: crea una automazione Alexa.)
 2. Su <https://developer.amazon.com/alexa/console/ask> crea una skill **Custom**, lingua **Italiano**, modello «Start from scratch», **Provision your own** come backend.
 3. Nome di invocazione `clean duo`. Apri **JSON Editor** e incolla `worker/alexa/interaction-model-it.json`, poi *Save* e *Build*.
 4. **Endpoint** → *HTTPS*: incolla l'indirizzo per Alexa; tipo di certificato «My development endpoint has a certificate from a trusted certificate authority».

@@ -147,7 +147,7 @@ export async function ackAutomationEvents(fileId: string, token: string, ids: st
 
 /* ------------------------------------------------------------------ inizio e fine di un ciclo (es. Roomba via IFTTT) */
 
-export interface CycleHookPayload { ruleId: string; recipients: string[]; title: string; body: string; regenerate?: boolean; /** `shortcut`: indirizzo per i comandi da Shortcuts invece che per inizio/fine ciclo */ type?: 'shortcut' }
+export interface CycleHookPayload { ruleId: string; recipients: string[]; title: string; body: string; regenerate?: boolean; /** `shortcut`: indirizzo per i comandi da Shortcuts invece che per inizio/fine ciclo */ type?: 'shortcut' | 'alexa' }
 
 /** Crea (o aggiorna) il collegamento sul server e restituisce il codice segreto dell'indirizzo da chiamare. */
 export async function registerCycleHook(fileId: string, token: string, p: CycleHookPayload): Promise<string> {

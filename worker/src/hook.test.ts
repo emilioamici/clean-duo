@@ -112,6 +112,13 @@ describe('comandi da Shortcuts (/do)', () => {
     expect((await t.hook(sc, 'start')).status).toBe(404) // e viceversa
   })
 
+  it('un codice «alexa» vale solo sulla rotta di Alexa: non su /do né su /hook', async () => {
+    const t = await setup(); const al = await t.register({ type: 'alexa', ruleId: 'rule-al' })
+    expect((await doCall(t, al, 'task=x')).status).toBe(404)
+    expect((await t.hook(al, 'start')).status).toBe(404)
+    expect((await t.hook(al, 'finish')).status).toBe(404)
+  })
+
   it('un comando uguale entro un minuto è un doppione: non va in coda due volte', async () => {
     const t = await setup(); const token = await t.register({ type: 'shortcut' })
     await doCall(t, token, 'task=Lettiera&do=todo&who=m1')

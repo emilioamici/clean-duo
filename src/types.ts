@@ -122,8 +122,8 @@ export interface Settings {
 /** Collegamento a un dispositivo (per ora Tuya): quando la condizione si verifica, l'azione collegata va tra le cose da fare. */
 export interface Automation {
   id: string
-  /** `tuya`: quando un dato del dispositivo soddisfa la condizione l'azione va «da fare». `shortcut`: comandi da Shortcuts di iPhone (un indirizzo per casa: avvia, completa, finisci o segna da fare un'azione). `cycle`: l'azione va «in corso» all'inizio del ciclo e si completa alla fine (es. Roomba, via IFTTT) */
-  kind: 'tuya' | 'cycle' | 'shortcut'
+  /** `tuya`: quando un dato del dispositivo soddisfa la condizione l'azione va «da fare». `shortcut`: comandi da Shortcuts di iPhone (un indirizzo per casa: avvia, completa, finisci o segna da fare un'azione). `alexa`: skill di Alexa (senza azione collegata: l'azione si dice a voce). `cycle`: l'azione va «in corso» all'inizio del ciclo e si completa alla fine (es. Roomba, via IFTTT) */
+  kind: 'tuya' | 'cycle' | 'shortcut' | 'alexa'
   name: string
   deviceId: string
   /** codice del dato del dispositivo (es. «fault») */
