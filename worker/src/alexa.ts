@@ -102,7 +102,7 @@ export function summarySpeech(tasks: Task[], now: number, tz?: string): string {
 interface AlexaReq {
   context?: { System?: { application?: { applicationId?: string }; person?: { personId?: string } } }
   session?: { application?: { applicationId?: string } }
-  request?: { type?: string; timestamp?: string; intent?: { name?: string; slots?: Record<string, { value?: string }> } }
+  request?: { type?: string; locale?: string; timestamp?: string; intent?: { name?: string; slots?: Record<string, { value?: string }> } }
 }
 
 export async function alexaHandle(env: Env, token: string, who: string | undefined, body: unknown, now = Date.now()): Promise<{ status: number; body: unknown }> {
@@ -126,6 +126,8 @@ export async function alexaHandle(env: Env, token: string, who: string | undefin
   const name = req.intent?.name ?? ''
   const personId = b.context?.System?.person?.personId
   const person = personId && PERSON.test(personId) ? personId : undefined
+  // diagnosi (visibile con `wrangler tail`): solo se c'è il riconoscimento vocale, mai l'identificativo né il contenuto della richiesta
+  console.log(JSON.stringify({ alexa: name, locale: req.locale, voiceRecognized: !!person, hasPersonObject: b.context?.System?.person !== undefined }))
   if (name === 'AMAZON.StopIntent' || name === 'AMAZON.CancelIntent') return { status: 200, body: sayIt('Ok.') }
   if (name === 'AMAZON.HelpIntent') return { status: 200, body: sayIt('Puoi dire: ho avviato la lavastoviglie, ho finito il bucato, ho fatto il bagno, oppure cosa c’è da fare.', false) }
 
