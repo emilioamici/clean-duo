@@ -154,6 +154,19 @@ cd worker
 - *«Nessun accesso al database»* (403): l'account non ha accesso al file del database.
 - *La prova non arriva*: controlla il permesso notifiche del sito e che l'app sia in background (in primo piano compare la campanella). Log: `npx wrangler tail`.
 
+## Alexa (facoltativo)
+
+Una skill personale ti fa dire «Alexa, dì a Clean Duo ho avviato la lavastoviglie» (anche «ho finito…», «ho fatto…», «metti … da fare») e chiedere «Alexa, chiedi a Clean Duo cosa c'è da fare oggi». I comandi seguono la stessa strada di Shortcuts: il Worker li mette in coda e l'app li applica alla prossima apertura. Per il riepilogo e per riconoscere il nome dell'azione il Worker legge il database con il ponte (serve la casa collegata, vedi «Accesso persistente»); senza ponte i comandi funzionano lo stesso (conta il nome esatto) ma il riepilogo no.
+
+1. In app: **Impostazioni → Automazioni → nuova → Shortcuts**, crea un'automazione (una qualsiasi: serve il suo codice segreto). Nella scheda trovi «Indirizzo per Alexa».
+2. Su <https://developer.amazon.com/alexa/console/ask> crea una skill **Custom**, lingua **Italiano**, modello «Start from scratch», **Provision your own** come backend.
+3. Nome di invocazione `clean duo`. Apri **JSON Editor** e incolla `worker/alexa/interaction-model-it.json`, poi *Save* e *Build*.
+4. **Endpoint** → *HTTPS*: incolla l'indirizzo per Alexa; tipo di certificato «My development endpoint has a certificate from a trusted certificate authority».
+5. Copia lo **Skill ID** (`amzn1.ask.skill…`) e consiglialo al Worker: `npx wrangler secret put ALEXA_SKILL_ID` (scarta le richieste di altre skill). Per un fuso diverso da Europe/Rome aggiungi `ALEXA_TZ` in `[vars]`.
+6. Scheda **Test**: abilita il test in «Development». Funziona sugli Echo con lo stesso account Amazon, senza pubblicare la skill.
+
+Limiti: Alexa non può parlare di sua iniziativa con testo libero (le notifiche di fine azione restano le push dell'app) e non ti riconosce da sola: per dare le stelle a un membro usa l'indirizzo con il suo id (l'app lo mostra). Il Worker non verifica la firma crittografica di Amazon (non richiesta per le skill in sviluppo): la protezione è l'indirizzo segreto più `ALEXA_SKILL_ID`.
+
 ## Limiti
 - La notifica parte solo per le modifiche **fatte dall'app** (non per quelle fatte a mano sul file in Drive).
 - Se sei offline le notifiche restano in coda sul dispositivo (fino a 24 ore, max 100) e partono dopo l'invio dei dati.
