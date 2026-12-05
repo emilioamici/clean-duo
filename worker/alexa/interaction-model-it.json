@@ -28,6 +28,11 @@
           "samples": ["metti {task} da fare", "segna {task} da fare", "{task} è da fare", "c'è da fare {task}"]
         },
         {
+          "name": "WhoAmIIntent",
+          "slots": [{ "name": "member", "type": "AMAZON.SearchQuery" }],
+          "samples": ["sono {member}", "io sono {member}", "mi chiamo {member}", "associa la mia voce a {member}"]
+        },
+        {
           "name": "SummaryIntent",
           "samples": ["cosa c'è da fare", "cosa c'è da fare oggi", "cosa devo fare oggi", "cosa devo fare", "riepilogo", "il riepilogo di oggi", "cosa manca da fare", "che cosa c'è da fare"]
         }

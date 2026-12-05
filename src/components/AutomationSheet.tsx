@@ -438,8 +438,8 @@ function AlexaForm({ id, onClose }: { id?: string; onClose: () => void }) {
       <label className="label">{t('Nome')}</label>
       <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
 
-      <label className="label">{t('Per conto di (a lui vanno le stelle)')}</label>
-      <select className="field" value={who} onChange={(e) => setWho(e.target.value)} aria-label={t('Per conto di (a lui vanno le stelle)')}>
+      <label className="label">{t('Se Alexa non riconosce chi parla (a lui vanno le stelle)')}</label>
+      <select className="field" value={who} onChange={(e) => setWho(e.target.value)} aria-label={t('Se Alexa non riconosce chi parla (a lui vanno le stelle)')}>
         <option value="">{t('Nessuno (si può assegnare dopo)')}</option>
         {db.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
       </select>
@@ -447,6 +447,7 @@ function AlexaForm({ id, onClose }: { id?: string; onClose: () => void }) {
       <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} /></div>
 
       {!existing?.hookToken && <p className="mt-4 rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Salva l’automazione per ottenere l’indirizzo da incollare nella skill di Alexa.')}</p>}
+      <p className="mt-3 px-1 text-xs text-muted">{t('Alexa riconosce già le voci: la prima volta dì «Alexa, dì a Clean Duo sono Sara» e da lì in poi le stelle vanno a chi parla. Serve il riconoscimento vocale attivo nell’app Alexa.')}</p>
       {existing?.hookToken && (
         <div className="mt-4 rounded-2xl border border-line bg-bg/60 p-3">
           {dirty && <p className="mb-2 rounded-xl bg-brand/15 p-2 text-xs font-semibold text-brand">{t('Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.')}</p>}

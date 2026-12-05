@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import worker, { type Env } from './index'
-import { matchTask, norm, summarySpeech } from './alexa'
+import { matchMember, matchTask, norm, summarySpeech } from './alexa'
+import { seal } from './auth'
 
 const FILE = 'FILEID12345'
 const NOW = Date.UTC(2026, 11, 4, 10, 0, 0)
@@ -9,26 +10,35 @@ function task(over: Record<string, unknown>) {
   return { id: 't1', name: 'Lavastoviglie', roomId: 'r', recurrence: { type: 'daily', every: 1 }, stars: 1, completions: 0, createdAt: NOW - 30 * 86_400_000, lastCompletedAt: null, archived: false, ...over }
 }
 
-async function setup(tasks: unknown[] | null, extra: Record<string, unknown> = {}) {
+async function setup(db: { members?: unknown[]; tasks?: unknown[] } | null, extra: Record<string, unknown> = {}) {
   const kv = new Map<string, string>()
   const env = {
     SUBS: {
       get: async (k: string) => kv.get(k) ?? null, put: async (k: string, v: string) => void kv.set(k, v), delete: async (k: string) => void kv.delete(k),
       list: async ({ prefix }: { prefix: string }) => ({ keys: [...kv.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })) }),
     },
-    VAPID_PUBLIC_KEY: 'x', VAPID_PRIVATE_KEY: 'x', ALLOWED_ORIGINS: 'https://utente.github.io', GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 's', SESSION_KEY: 'k', ...extra,
+    VAPID_PUBLIC_KEY: 'x', VAPID_PRIVATE_KEY: 'x', ALLOWED_ORIGINS: 'https://utente.github.io', GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 's', SESSION_KEY: Buffer.from(new Uint8Array(32).fill(7)).toString('base64url'), ...extra,
   } as unknown as Env
   const token = 'abcdefghijklmnopqrstuvwxyz'
   kv.set(`hk:${token}`, JSON.stringify({ type: 'shortcut', fileId: FILE, ruleId: 'rule-sc', recipients: [], title: '', body: '', state: 'idle', since: 0, lastFinish: 0 }))
-  return { env, kv, token, tasks }
+  if (db) {
+    kv.set(`house:${FILE}`, await seal(env, { rt: 'rt1', email: 'owner@example.com' }))
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const u = new URL(String(input))
+      if (u.pathname === '/token') return new Response(JSON.stringify({ access_token: 'tok-house' }))
+      if (u.searchParams.get('alt') === 'media') return new Response(JSON.stringify(db))
+      return new Response('{}', { status: 404 })
+    }) as typeof fetch
+  }
+  return { env, kv, token, db }
 }
 
 // la lettura del DB passa dal ponte (house): si prova con la funzione dedicata sostituita da fetch
-async function call(s: Awaited<ReturnType<typeof setup>>, req: object, path = '', ts = NOW) {
+async function call(s: Awaited<ReturnType<typeof setup>>, req: object, path = '', ts = NOW, person?: string) {
   const realNow = Date.now
   Date.now = () => NOW
   try {
-    const r = await worker.fetch(new Request(`https://w.example/alexa/${s.token}${path}`, { method: 'POST', body: JSON.stringify({ session: { application: { applicationId: 'amzn1.ask.skill.x' } }, request: { timestamp: new Date(ts).toISOString(), ...req } }) }), s.env)
+    const r = await worker.fetch(new Request(`https://w.example/alexa/${s.token}${path}`, { method: 'POST', body: JSON.stringify({ session: { application: { applicationId: 'amzn1.ask.skill.x' } }, ...(person ? { context: { System: { person: { personId: person } } } } : {}), request: { timestamp: new Date(ts).toISOString(), ...req } }) }), s.env)
     return { status: r.status, json: (await r.json()) as any }
   } finally { Date.now = realNow }
 }
@@ -112,5 +122,51 @@ describe('POST /alexa/<codice>', () => {
   it('riepilogo senza ponte: lo dice', async () => {
     const s = await setup(null)
     expect((await call(s, intent('SummaryIntent'))).json.response.outputSpeech.text).toContain('collega la casa')
+  })
+})
+
+
+describe('riconoscimento della voce', () => {
+  const HOUSE = { members: [{ id: 'm-sara', name: 'Sara' }, { id: 'm-luca', name: 'Luca' }], tasks: [task({ id: 'lav', name: 'Lavastoviglie' })] }
+  const SARA = 'amzn1.ask.person.SARAAAAAAAAAAAAA'
+  const LUCA = 'amzn1.ask.person.LUCAAAAAAAAAAAAA'
+  const say = (r: { json: any }) => r.json.response.outputSpeech.text as string
+
+  it('matchMember: nome uguale o unico che inizia così', () => {
+    expect(matchMember(HOUSE.members, 'sara')?.id).toBe('m-sara')
+    expect(matchMember(HOUSE.members, 'Luca')?.id).toBe('m-luca')
+    expect(matchMember(HOUSE.members, 'marco')).toBeUndefined()
+  })
+  it('«sono Sara» associa la voce al membro; i comandi dopo vanno a lui', async () => {
+    const s = await setup(HOUSE)
+    expect(say(await call(s, intent('WhoAmIIntent', undefined), '', NOW, SARA))).toContain('Non trovo') // senza nome detto
+    const r = await call(s, { type: 'IntentRequest', intent: { name: 'WhoAmIIntent', slots: { member: { value: 'Sara' } } } }, '', NOW, SARA)
+    expect(say(r)).toContain('Sara')
+    const c = await call(s, intent('DoneTaskIntent', 'la lavastoviglie'), '', NOW, SARA)
+    expect(say(c)).toContain('Fatto Sara')
+    expect(queued(s.kv)).toEqual([expect.objectContaining({ task: 'lav', do: 'complete', who: 'm-sara' })])
+  })
+  it('due persone, due membri', async () => {
+    const s = await setup(HOUSE)
+    for (const [p, n] of [[SARA, 'Sara'], [LUCA, 'Luca']]) await call(s, { type: 'IntentRequest', intent: { name: 'WhoAmIIntent', slots: { member: { value: n } } } }, '', NOW, p)
+    await call(s, intent('StartTaskIntent', 'lavastoviglie'), '', NOW, LUCA)
+    expect(queued(s.kv).map((e) => e.who)).toEqual(['m-luca'])
+  })
+  it('voce riconosciuta ma non associata: nessun assegnatario e invito a presentarsi', async () => {
+    const s = await setup(HOUSE)
+    const r = await call(s, intent('StartTaskIntent', 'lavastoviglie'), '/m-sara', NOW, LUCA)
+    expect(say(r)).toContain('dì «sono»')
+    expect(queued(s.kv)[0].who).toBeUndefined() // non si usa il membro predefinito dell'indirizzo
+  })
+  it('senza riconoscimento vocale vale il membro dell\'indirizzo', async () => {
+    const s = await setup(HOUSE)
+    await call(s, intent('StartTaskIntent', 'lavastoviglie'), '/m-sara')
+    expect(queued(s.kv)[0].who).toBe('m-sara')
+  })
+  it('«sono …» senza voce riconosciuta lo dice e non salva nulla', async () => {
+    const s = await setup(HOUSE)
+    const r = await call(s, { type: 'IntentRequest', intent: { name: 'WhoAmIIntent', slots: { member: { value: 'Sara' } } } })
+    expect(say(r)).toContain('Non riconosco la tua voce')
+    expect([...s.kv.keys()].some((k) => k.startsWith('ap:'))).toBe(false)
   })
 })

@@ -165,6 +165,8 @@ Una skill personale ti fa dire «Alexa, dì a Clean Duo ho avviato la lavastovig
 5. Copia lo **Skill ID** (`amzn1.ask.skill…`) e consiglialo al Worker: `npx wrangler secret put ALEXA_SKILL_ID` (scarta le richieste di altre skill). Per un fuso diverso da Europe/Rome aggiungi `ALEXA_TZ` in `[vars]`.
 6. Scheda **Test**: abilita il test in «Development». Funziona sugli Echo con lo stesso account Amazon, senza pubblicare la skill.
 
+**Chi parla.** Se nell'app Alexa hai attivato il riconoscimento vocale (Voice ID), ogni richiesta porta un codice anonimo della persona. La prima volta ognuno dice «Alexa, dì a Clean Duo sono Sara»: il Worker associa quella voce al membro (serve la casa collegata al ponte per leggere i nomi) e da lì in poi avviare, finire o completare assegna le stelle a chi parla. Una voce riconosciuta ma non ancora associata non assegna nulla e Alexa ti invita a presentarti; senza riconoscimento vocale vale il membro scelto nell'automazione. Dopo aver aggiornato `worker/alexa/interaction-model-it.json` (nuovo intento «sono …») rifai *Save* e *Build Model*.
+
 Limiti: Alexa non può parlare di sua iniziativa con testo libero (le notifiche di fine azione restano le push dell'app) e non ti riconosce da sola: per dare le stelle a un membro usa l'indirizzo con il suo id (l'app lo mostra). Il Worker non verifica la firma crittografica di Amazon (non richiesta per le skill in sviluppo): la protezione è l'indirizzo segreto più `ALEXA_SKILL_ID`.
 
 ## Limiti

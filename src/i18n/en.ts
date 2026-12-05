@@ -538,4 +538,6 @@ export const EN: Record<string, string> = {
   "Scegli HTTPS, incolla l’indirizzo nel campo «Default Region» e salva l’endpoint.": "Choose HTTPS, paste the address in the “Default Region” field and save the endpoint.",
   "Prova nella scheda Test, poi sull’Echo: «Alexa, dì a Clean Duo ho avviato la lavastoviglie». Guida completa: worker/README.md, sezione Alexa.": "Try it in the Test tab, then on the Echo: “Alexa, tell Clean Duo I started the dishwasher”. Full guide: worker/README.md, Alexa section.",
   "L’indirizzo è segreto: chi lo conosce può dare comandi alla casa. Non condividerlo.": "The address is secret: anyone who knows it can give commands to the house. Don’t share it.",
+  "Se Alexa non riconosce chi parla (a lui vanno le stelle)": "If Alexa does not recognize who is speaking (stars go to them)",
+  "Alexa riconosce già le voci: la prima volta dì «Alexa, dì a Clean Duo sono Sara» e da lì in poi le stelle vanno a chi parla. Serve il riconoscimento vocale attivo nell’app Alexa.": "Alexa already recognizes voices: the first time, say “Alexa, tell Clean Duo I am Sara” and from then on stars go to whoever speaks. Voice recognition must be on in the Alexa app.",
 }
