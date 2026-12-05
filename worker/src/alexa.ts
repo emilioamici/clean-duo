@@ -5,7 +5,7 @@ import { endOfDay, nextDue } from '../../src/lib/due'
 import type { Task } from '../../src/types'
 
 /**
- * Skill di Alexa: «Alexa, dì a Clean Duo ho avviato la lavastoviglie».
+ * Skill di Alexa: «Alexa, apri Casa pulita» e poi «ho avviato la lavastoviglie».
  * POST /alexa/<codice>[/<id del membro>]: il codice è quello di un'automazione «Alexa» (o di una «Shortcuts», come prima: stessa coda di comandi,
  * li applica l'app alla prossima apertura). Il membro, se c'è, riceve le stelle. Il Worker legge il database (se la casa è collegata
  * al ponte) per riconoscere il nome dell'azione e per il riepilogo; senza ponte accoda comunque il nome detto a voce.
@@ -119,7 +119,7 @@ export async function alexaHandle(env: Env, token: string, who: string | undefin
   if (!Number.isFinite(ts) || Math.abs(now - ts) > MAX_AGE_MS) return { status: 400, body: { error: 'Richiesta scaduta' } }
 
   const req = b.request
-  if (req?.type === 'LaunchRequest') return { status: 200, body: sayIt('Dimmi cosa è successo, per esempio: ho avviato la lavastoviglie. Oppure chiedi cosa c’è da fare.', false) }
+  if (req?.type === 'LaunchRequest') return { status: 200, body: sayIt('Dimmi.', false) }
   if (req?.type === 'SessionEndedRequest') return { status: 200, body: { version: '1.0', response: {} } }
   if (req?.type !== 'IntentRequest') return { status: 200, body: sayIt('Non ho capito.') }
 

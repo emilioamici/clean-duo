@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.43', date: '2026-12-05',
+    title: { it: 'Alexa: risposta breve e istruzioni corrette', en: 'Alexa: shorter reply and correct instructions' },
+    items: [
+      { it: 'Quando apri la skill Alexa risponde solo «Dimmi.», non più con la frase lunga (l\'aiuto resta con gli esempi: «Alexa, aiuto»).', en: 'When you open the skill Alexa now just says “Dimmi.” (“Tell me.”) instead of the long sentence (help still gives examples: “Alexa, help”).' },
+      { it: 'Corretti i testi: «Alexa, dì a…» è il comando degli annunci. Si dice «Alexa, apri Casa pulita» e poi il comando. Per riconoscere chi parla serve il permesso della personalizzazione sulla skill (spiegato nella guida).', en: 'Fixed the wording: “Alexa, tell…” is the announcement command. Say “Alexa, open Casa pulita” and then the command. Recognizing who is speaking needs the personalization permission on the skill (explained in the guide).' },
+    ],
+  },
+  {
     version: '1.0.42', date: '2026-12-05',
     title: { it: 'Il logo di Alexa', en: 'The Alexa logo' },
     items: [
