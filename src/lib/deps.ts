@@ -19,6 +19,16 @@ export const initialTodoAt = (t: Pick<Task, 'recurrence' | 'afterTaskId' | 'onEv
 /** Un'azione con scadenza appena creata (o resa tale) non va subito tra le cose da fare: la prima scadenza viene dopo un periodo. */
 export const initialSince = (t: Pick<Task, 'recurrence' | 'afterTaskId' | 'onEvent'>, now: number): number | undefined => (t.recurrence.type !== 'once' && !t.afterTaskId && !t.onEvent ? now : undefined)
 
+/**
+ * Si può togliere dai to-do (senza completarla)? Le azioni «su richiesta» segnate da fare e quelle messe da fare da un'automazione
+ * o dal completamento di un'altra azione. `due` = ha una scadenza ora.
+ */
+export const canClearTodo = (task: Task, due: boolean): boolean => !task.archived && (isOnDemand(task) ? due : isEventDriven(task) && !!task.triggeredAt)
+
+/** Toglie l'azione dai to-do: una «su richiesta» torna non da fare, una a evento torna in attesa del prossimo segnale. */
+export const clearTodo = (task: Task, now: number): Task =>
+  isOnDemand(task) ? { ...task, todoAt: null, updatedAt: now } : isEventDriven(task) ? { ...task, triggeredAt: null, updatedAt: now } : task
+
 export const isWaiting = (task: Task): boolean => isEventDriven(task) && !task.triggeredAt && !task.archived
 
 /**

@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.44', date: '2026-12-07',
+    title: { it: 'Togli dai to-do le azioni messe da automazioni, e meno operazioni sul server', en: 'Remove automation-triggered tasks from your to-do list, and fewer server operations' },
+    items: [
+      { it: 'Le azioni messe da fare da un\'automazione o dal completamento di un\'altra azione hanno ora il pulsante «×» accanto al completamento: le togli dai to-do senza completarle e tornano in attesa del prossimo segnale.', en: 'Tasks put on your to-do list by an automation or by another task being completed now have a “×” button next to the complete button: remove them without completing them and they go back to waiting for the next signal.' },
+      { it: 'Il server delle notifiche usa molto meno l\'archivio KV di Cloudflare (il piano gratuito ammette 1000 elenchi al giorno e li stavamo finendo): il controllo ogni 5 minuti e la richiesta dei comandi da parte dell\'app non fanno più elenchi quando non c\'è nulla da fare. Nessun cambiamento visibile.', en: 'The notification server uses Cloudflare KV much less (the free plan allows 1000 list operations a day and we were running out): the 5-minute check and the app asking for commands no longer list anything when there is nothing to do. Nothing changes visibly.' },
+    ],
+  },
+  {
     version: '1.0.43', date: '2026-12-05',
     title: { it: 'Alexa: risposta breve e istruzioni corrette', en: 'Alexa: shorter reply and correct instructions' },
     items: [

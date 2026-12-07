@@ -3,7 +3,8 @@ import { createDemoDb } from './demo'
 import { changeEvents, diffNotifications, pushTargets } from './notifications'
 import { buildReminders, dueFor } from './reminders'
 import { mergeDb } from './merge'
-import type { AppDatabase } from '../types'
+import type { AppDatabase, Task } from '../types'
+import { nextDue } from './clean'
 
 const base = (): AppDatabase => {
   const d = createDemoDb()
@@ -555,5 +556,35 @@ describe('azione con scadenza appena creata', () => {
     expect(initialSince({ recurrence: { type: 'weekly', every: 1 } }, created)).toBe(created)
     expect(initialSince({ recurrence: { type: 'once', every: 1 } }, created)).toBeUndefined()
     expect(initialSince({ recurrence: { type: 'daily', every: 1 }, afterTaskId: 'x' }, created)).toBeUndefined()
+  })
+})
+
+describe('togliere un\'azione dai to-do', () => {
+  const base = { id: 't', name: 'X', roomId: 'r', recurrence: { type: 'weekly' as const, every: 1 }, stars: 1, completions: 0, createdAt: 1, lastCompletedAt: null, archived: false, updatedAt: 1 } as unknown as Task
+  it('«su richiesta» segnata da fare: todoAt torna null', async () => {
+    const { canClearTodo, clearTodo } = await import('./deps')
+    const t = { ...base, recurrence: { type: 'once' as const, every: 1 }, todoAt: 5 }
+    expect(canClearTodo(t, true)).toBe(true)
+    expect(canClearTodo(t, false)).toBe(false)
+    const out = clearTodo(t, 9)
+    expect(out.todoAt).toBeNull()
+    expect(nextDue(out)).toBeNull()
+  })
+  it('azione messa da fare da un\'automazione (o da un\'altra azione): torna in attesa', async () => {
+    const { canClearTodo, clearTodo, isWaiting } = await import('./deps')
+    for (const link of [{ onEvent: 'a1' }, { afterTaskId: 'dep' }]) {
+      const t = { ...base, ...link, triggeredAt: 100 } as Task
+      expect(canClearTodo(t, true)).toBe(true)
+      const out = clearTodo(t, 9)
+      expect(out.triggeredAt).toBeNull()
+      expect(isWaiting(out)).toBe(true)
+      expect(nextDue(out)).toBeNull()
+      expect(canClearTodo(out, false)).toBe(false) // già in attesa: niente da togliere
+    }
+  })
+  it('un\'azione con scadenza normale non si toglie', async () => {
+    const { canClearTodo, clearTodo } = await import('./deps')
+    expect(canClearTodo(base, true)).toBe(false)
+    expect(clearTodo(base, 9)).toBe(base)
   })
 })

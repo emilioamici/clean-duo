@@ -13,7 +13,7 @@ import { diffNotifications, mergeNotifications, pushTargets, type Notif } from '
 import { DEFAULT_REMINDER_TIME, buildReminders, buildTodoNotices, dueNow, reminderText, validTime } from '../lib/reminders'
 import { t } from '../i18n'
 import { finalizeTimers, finishEarly, isAutoStale, isRunning, startRunning, timerLogId } from '../lib/timers'
-import { initialSince, initialTodoAt, isOnDemand, triggerDependents, unlinkMissing } from '../lib/deps'
+import { clearTodo, initialSince, initialTodoAt, isOnDemand, triggerDependents, unlinkMissing } from '../lib/deps'
 import { applyCompletion, removeRoom, setRooms, taskRooms } from '../lib/rooms'
 import { undoCompletion } from '../lib/history'
 import { clearInvite, inviteLink } from '../services/invite'
@@ -615,7 +615,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const unmarkTodo: Ctx['unmarkTodo'] = (taskId) => mutate((d) => {
     const now = Date.now()
-    return { ...d, tasks: d.tasks.map((x) => (x.id === taskId && isOnDemand(x) ? { ...x, todoAt: null, updatedAt: now } : x)) }
+    return { ...d, tasks: d.tasks.map((x) => (x.id === taskId ? clearTodo(x, now) : x)) }
   })
 
   const setLogContributors: Ctx['setLogContributors'] = (logId, ids) => mutate((d) => ({
