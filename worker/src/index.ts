@@ -199,7 +199,10 @@ async function schedule(env: Env, req: Request): Promise<unknown> {
     .slice(0, MAX_SCHEDULED)
     .map((x) => ({ at: Math.floor(x.at), title: x.title.slice(0, 120), body: typeof x.body === 'string' ? x.body.slice(0, 300) : '', tag: typeof x.tag === 'string' ? x.tag.slice(0, 100) : undefined }))
   if (!items.length) await env.SUBS.delete(rkey(body.fileId, email))
-  else await env.SUBS.put(rkey(body.fileId, email), JSON.stringify(items), { expirationTtl: 11 * 24 * 3600 })
+  else {
+    await env.SUBS.put(rkey(body.fileId, email), JSON.stringify(items), { expirationTtl: 11 * 24 * 3600 })
+    await noteDue(env, Math.min(...items.map((x) => x.at)))
+  }
   return { ok: true, scheduled: items.length }
 }
 
@@ -226,11 +229,23 @@ async function timer(env: Env, req: Request): Promise<unknown> {
   if (at < now - 60_000 || at > now + 25 * 3600 * 1000) throw new HttpError(400, 'Orario non valido')
   const item: TimerItem = { at, title, body: typeof body.body === 'string' ? body.body.slice(0, 300) : '', tag: typeof body.tag === 'string' ? body.tag.slice(0, 100) : undefined, recipients }
   await env.SUBS.put(tkey(body.fileId, body.id), JSON.stringify(item), { expirationTtl: 27 * 3600 })
+  await noteDue(env, at)
   return { ok: true }
 }
 
+/**
+ * Quando scade la prossima notifica programmata (promemoria o timer). Il cron gira ogni 5 minuti: senza questo segno ogni giro faceva due `list`
+ * (576 al giorno su 1000 gratuiti). Ora legge una chiave e si ferma finché non c'è nulla da inviare.
+ */
+const DUE_KEY = 'due:next'
+const NEVER = 8_000_000_000_000_000
+async function noteDue(env: Env, at: number): Promise<void> {
+  const cur = Number(await env.SUBS.get(DUE_KEY))
+  if (!cur || at < cur) await env.SUBS.put(DUE_KEY, String(Math.floor(at)))
+}
+
 /** Cron: invia le notifiche di fine durata arrivate a scadenza. */
-async function runTimers(env: Env, now: number, vapid: VapidKeys): Promise<number> {
+async function runTimers(env: Env, now: number, vapid: VapidKeys, track: { next: number }): Promise<number> {
   const { keys } = await env.SUBS.list({ prefix: 'm:', limit: 1000 })
   let sent = 0
   for (const { name } of keys) {
@@ -238,7 +253,7 @@ async function runTimers(env: Env, now: number, vapid: VapidKeys): Promise<numbe
     let item: TimerItem | null = null
     try { item = JSON.parse((await env.SUBS.get(name)) ?? 'null') as TimerItem | null } catch { item = null }
     if (!item) { await env.SUBS.delete(name); continue }
-    if (item.at > now) continue
+    if (item.at > now) { track.next = Math.min(track.next, item.at); continue }
     await env.SUBS.delete(name) // prima di inviare: se il cron si sovrappone non si duplica
     for (const email of item.recipients) {
       const list = await loadSubs(env, fileId, email)
@@ -256,15 +271,19 @@ async function runTimers(env: Env, now: number, vapid: VapidKeys): Promise<numbe
 /** Cron: invia i promemoria arrivati a scadenza. */
 export async function runScheduled(env: Env, now = Date.now()): Promise<{ sent: number }> {
   const vapid: VapidKeys = { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT || 'https://example.invalid/' }
+  const nextDue = Number(await env.SUBS.get(DUE_KEY))
+  if (nextDue && nextDue > now) return { sent: 0 } // niente da inviare prima di allora: nessun `list`
+  const track = { next: NEVER }
   const { keys } = await env.SUBS.list({ prefix: 'r:', limit: 1000 })
-  let sent = await runTimers(env, now, vapid)
+  let sent = await runTimers(env, now, vapid, track)
   for (const { name } of keys) {
     const [, fileId, email] = name.split(':')
     let items: ScheduledItem[] = []
     try { items = JSON.parse((await env.SUBS.get(name)) ?? '[]') as ScheduledItem[] } catch { items = [] }
     const due = items.filter((x) => x.at <= now)
-    if (!due.length) continue
     const rest = items.filter((x) => x.at > now)
+    for (const x of rest) track.next = Math.min(track.next, x.at)
+    if (!due.length) continue
     // un solo promemoria per volta (il più recente): se il cron è rimasto fermo non si inviano raffiche
     const last = due[due.length - 1]
     for (const s of await loadSubs(env, fileId, email)) {
@@ -274,6 +293,7 @@ export async function runScheduled(env: Env, now = Date.now()): Promise<{ sent: 
     if (rest.length) await env.SUBS.put(name, JSON.stringify(rest), { expirationTtl: 11 * 24 * 3600 })
     else await env.SUBS.delete(name)
   }
+  await env.SUBS.put(DUE_KEY, String(track.next))
   return { sent }
 }
 
@@ -297,6 +317,8 @@ const rulekey = (fileId: string, ruleId: string) => `tu:${fileId}:${ruleId}`
 export const evKey = (fileId: string) => `ev:${fileId}` // vecchia coda (un solo elemento con tutta la lista): si legge ancora, ma non ci si scrive più
 const evItemKey = (fileId: string, id: string) => `evq:${fileId}:${id}`
 const EV_TTL = 14 * 24 * 3600
+/** Segno «ci sono eventi in coda» per una casa: l'app chiede gli eventi ogni minuto e un `list` a vuoto consuma il limite giornaliero gratuito di KV (1000). */
+const evMarker = (fileId: string) => `evm:${fileId}`
 const EV_MAX = 50
 
 /**
@@ -305,12 +327,14 @@ const EV_MAX = 50
  */
 export async function pushEvent(env: Env, fileId: string, ev: AutomationEventItem): Promise<void> {
   await env.SUBS.put(evItemKey(fileId, ev.id), JSON.stringify(ev), { expirationTtl: EV_TTL })
+  await env.SUBS.put(evMarker(fileId), String(ev.at), { expirationTtl: EV_TTL }) // «c'è qualcosa in coda»: le letture a coda vuota non fanno `list`
 }
 
 /** Eventi in attesa per una casa (quelli della vecchia lista più quelli per chiave), in ordine di tempo. */
 async function readEvents(env: Env, fileId: string): Promise<AutomationEventItem[]> {
   let out: AutomationEventItem[] = []
   try { out = JSON.parse((await env.SUBS.get(evKey(fileId))) ?? '[]') as AutomationEventItem[] } catch { out = [] }
+  if (out.length === 0 && !(await env.SUBS.get(evMarker(fileId)))) return [] // coda vuota: nessun `list`
   const { keys } = await env.SUBS.list({ prefix: `evq:${fileId}:`, limit: 100 })
   for (const { name } of keys) {
     try { const e = JSON.parse((await env.SUBS.get(name)) ?? 'null') as AutomationEventItem | null; if (e && !out.some((x) => x.id === e.id)) out.push(e) } catch { /* evento illeggibile: si ignora */ }
@@ -415,6 +439,11 @@ async function automationAck(env: Env, req: Request): Promise<unknown> {
   const rest = list.filter((e) => !ids.has(e.id))
   if (rest.length === 0 && list.length) await env.SUBS.delete(evKey(body.fileId))
   else if (rest.length !== list.length) await env.SUBS.put(evKey(body.fileId), JSON.stringify(rest), { expirationTtl: EV_TTL })
+  // coda svuotata: si toglie il segno (e si ricontrolla, nel caso un evento sia arrivato proprio ora)
+  if (rest.length === 0 && (await env.SUBS.list({ prefix: `evq:${body.fileId}:`, limit: 1 })).keys.length === 0) {
+    await env.SUBS.delete(evMarker(body.fileId))
+    if ((await env.SUBS.list({ prefix: `evq:${body.fileId}:`, limit: 1 })).keys.length > 0) await env.SUBS.put(evMarker(body.fileId), String(Date.now()), { expirationTtl: EV_TTL })
+  }
   return { ok: true }
 }
 

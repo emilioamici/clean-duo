@@ -171,6 +171,10 @@ Una skill personale ti fa dire «Alexa, apri Casa pulita» e poi «ho avviato la
 
 Limiti: Alexa non può parlare di sua iniziativa con testo libero (le notifiche di fine azione restano le push dell'app) e non ti riconosce da sola: per dare le stelle a un membro usa l'indirizzo con il suo id (l'app lo mostra). Il Worker non verifica la firma crittografica di Amazon (non richiesta per le skill in sviluppo): la protezione è l'indirizzo segreto più `ALEXA_SKILL_ID`.
 
+## Limiti di Cloudflare KV (piano gratuito)
+
+Ogni giorno il piano gratuito ammette 100.000 letture e **1.000** scritture, cancellazioni ed elenchi (`list`). Per restare sotto: il cron ogni 5 minuti legge solo una chiave (`due:next`) e fa gli elenchi solo quando c'è un promemoria o un timer da inviare; gli eventi in coda hanno un segno (`evm:<casa>`), così l'app che li chiede ogni minuto non fa elenchi a coda vuota. Se arriva comunque la mail «KV operations are nearing the daily cap», guarda *Workers & Pages → KV → Metrics* per vedere quale operazione cresce.
+
 ## Limiti
 - La notifica parte solo per le modifiche **fatte dall'app** (non per quelle fatte a mano sul file in Drive).
 - Se sei offline le notifiche restano in coda sul dispositivo (fino a 24 ore, max 100) e partono dopo l'invio dei dati.

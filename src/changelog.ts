@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.44', date: '2026-12-07',
+    title: { it: 'Meno operazioni sul server', en: 'Fewer server operations' },
+    items: [
+      { it: 'Il server delle notifiche usa molto meno l\'archivio KV di Cloudflare (il piano gratuito ammette 1000 elenchi al giorno e li stavamo finendo): il controllo ogni 5 minuti e la richiesta dei comandi da parte dell\'app non fanno più elenchi quando non c\'è nulla da fare. Nessun cambiamento visibile.', en: 'The notification server uses Cloudflare KV much less (the free plan allows 1000 list operations a day and we were running out): the 5-minute check and the app asking for commands no longer list anything when there is nothing to do. Nothing changes visibly.' },
+    ],
+  },
+  {
     version: '1.0.43', date: '2026-12-05',
     title: { it: 'Alexa: risposta breve e istruzioni corrette', en: 'Alexa: shorter reply and correct instructions' },
     items: [
