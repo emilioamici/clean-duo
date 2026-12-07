@@ -4,7 +4,7 @@ import { useState } from 'react'
 import type { Task } from '../types'
 import { currentAssignee, dueLabel, nextDue, recurrenceLabel, urgencyOf, type Urgency } from '../lib/clean'
 import { t } from '../i18n'
-import { isOnDemand, isWaiting } from '../lib/deps'
+import { canClearTodo, isOnDemand, isWaiting } from '../lib/deps'
 import { taskRooms } from '../lib/rooms'
 import { durationLabel, isAutoRunning, isRunning, remainingLabel, remainingMs, timeOfDay } from '../lib/timers'
 import { useNow } from '../lib/useNow'
@@ -137,7 +137,7 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
             <ClipboardList size={18} />
           </motion.button>
         )}
-        {isOnDemand(task) && nextDue(task, roomId) !== null && (
+        {canClearTodo(task, nextDue(task, roomId) !== null) && (
           <motion.button
             whileTap={{ scale: 0.85 }}
             onClick={() => { unmarkTodo(task.id); try { navigator.vibrate?.(15) } catch { /* non supportato (iOS) */ } }}
