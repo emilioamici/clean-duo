@@ -54,7 +54,9 @@ export function nextDue(task: Task, roomId?: string): number | null {
   }
   const { type, every, weekdays } = task.recurrence
   // mai fatta: se ha `since` (azione nuova) conta da lì, come se fosse appena stata fatta; senza, è da fare dal giorno di creazione
-  const last = lastFor(task, roomId ?? rooms[0]) ?? (type !== 'once' ? task.since ?? null : null)
+  const done = lastFor(task, roomId ?? rooms[0]) ?? (type !== 'once' ? task.since ?? null : null)
+  // saltata: vale come un completamento (senza stelle né cronologia) se è più recente dell'ultimo
+  const last = type !== 'once' && task.skippedAt && task.skippedAt > (done ?? 0) ? task.skippedAt : done
   const n = Math.max(1, every || 1)
   const ref = last ?? task.createdAt
 

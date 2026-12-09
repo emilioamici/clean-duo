@@ -582,9 +582,43 @@ describe('togliere un\'azione dai to-do', () => {
       expect(canClearTodo(out, false)).toBe(false) // già in attesa: niente da togliere
     }
   })
-  it('un\'azione con scadenza normale non si toglie', async () => {
+  it('un\'azione con scadenza si salta: si toglie solo se è da fare ora', async () => {
     const { canClearTodo, clearTodo } = await import('./deps')
-    expect(canClearTodo(base, true)).toBe(false)
-    expect(clearTodo(base, 9)).toBe(base)
+    expect(canClearTodo(base, true)).toBe(true)
+    expect(canClearTodo(base, false)).toBe(false)
+    expect(canClearTodo({ ...base, archived: true }, true)).toBe(false)
+    expect(clearTodo(base, 9)).toMatchObject({ skippedAt: 9, updatedAt: 9 })
+  })
+})
+
+describe('azione saltata', () => {
+  const day = (y: number, m: number, d: number) => new Date(y, m, d, 12).getTime()
+  const mk = (rec: Task['recurrence'], over: Partial<Task> = {}) => ({ id: 't', name: 'X', roomId: 'r', recurrence: rec, stars: 1, completions: 0, createdAt: day(2026, 10, 1), lastCompletedAt: null, archived: false, updatedAt: 1, ...over }) as Task
+  it('giornaliera scaduta: saltata oggi torna domani', () => {
+    const t0 = mk({ type: 'daily', every: 1 }, { lastCompletedAt: day(2026, 11, 1) })
+    expect(nextDue(t0)).toBe(new Date(2026, 11, 2).getTime()) // scaduta
+    const skipped = { ...t0, skippedAt: day(2026, 11, 9) }
+    expect(nextDue(skipped)).toBe(new Date(2026, 11, 10).getTime())
+  })
+  it('settimanale: dopo la salto la prossima scadenza è tra una settimana', () => {
+    const t0 = mk({ type: 'weekly', every: 1 }, { lastCompletedAt: day(2026, 10, 25), skippedAt: day(2026, 11, 9) })
+    expect(nextDue(t0)).toBe(new Date(2026, 11, 16).getTime())
+  })
+  it('settimanale a giorni fissi: il giorno dopo la salto', () => {
+    const t0 = mk({ type: 'weekly', every: 1, weekdays: [1, 4] }, { lastCompletedAt: day(2026, 11, 1), skippedAt: day(2026, 11, 7) }) // saltata domenica 6? 7 dic = lunedì
+    expect(new Date(nextDue(t0)!).getDay()).toBe(4) // giovedì
+  })
+  it('mensile', () => {
+    const t0 = mk({ type: 'monthly', every: 1 }, { lastCompletedAt: day(2026, 9, 5), skippedAt: day(2026, 11, 9) })
+    expect(nextDue(t0)).toBe(new Date(2027, 0, 9).getTime())
+  })
+  it('un completamento più recente della salto vince; una salto più vecchia del completamento non conta', () => {
+    const done = day(2026, 11, 12)
+    expect(nextDue(mk({ type: 'daily', every: 1 }, { lastCompletedAt: done, skippedAt: day(2026, 11, 9) }))).toBe(new Date(2026, 11, 13).getTime())
+    expect(nextDue(mk({ type: 'daily', every: 1 }, { lastCompletedAt: day(2026, 11, 9), skippedAt: day(2026, 11, 12) }))).toBe(new Date(2026, 11, 13).getTime())
+  })
+  it('non cambia le azioni su richiesta', () => {
+    const once = mk({ type: 'once', every: 1 }, { todoAt: day(2026, 11, 5) })
+    expect(nextDue({ ...once, skippedAt: day(2026, 11, 9) })).toBe(nextDue(once))
   })
 })

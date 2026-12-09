@@ -546,4 +546,7 @@ export const EN: Record<string, string> = {
   "{names} ha vinto {month}!": "{names} won {month}!",
   "{names} hanno vinto {month} a pari merito!": "{names} tied for {month}!",
   "Premio:": "Prize:",
+  "Salta «{name}» questa volta": "Skip “{name}” this time",
+  "Salta questa volta": "Skip this time",
+  "«{task}» saltata. Prossima scadenza: {when}": "“{task}” skipped. Next due: {when}",
 }
