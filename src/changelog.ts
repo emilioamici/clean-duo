@@ -13,7 +13,7 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
-    version: '1.0.45', date: '2026-12-09',
+    version: '1.0.46', date: '2026-12-09',
     title: { it: 'Sfida per mese e per anno, e il vincitore del mese', en: 'Challenge by month and year, and the month\'s winner' },
     items: [
       { it: 'Nella Sfida si vedono il mese in corso e l\'anno (non più la settimana); al posto delle ultime 6 settimane c\'è l\'andamento dell\'anno mese per mese.', en: 'The Challenge shows the current month and the year (no longer the week); instead of the last 6 weeks there is the year month by month.' },
