@@ -1,4 +1,4 @@
-import { BellRing, Zap, Cloud, CloudOff, Database, LogOut, Palette, RefreshCw, RotateCcw, ShieldCheck, UserRound, Users } from 'lucide-react'
+import { BellRing, Zap, Cloud, CloudOff, Database, Info, LogOut, Megaphone, Palette, RefreshCw, RotateCcw, ShieldCheck, UserRound, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { brokerAvailable } from '../services/broker'
 import { pushConfigured } from '../services/push'
@@ -14,9 +14,13 @@ import { NotificationsCard } from './NotificationsCard'
 import { openWhatsNew } from './WhatsNew'
 import { APP_VERSION } from '../changelog'
 import { AutomationsCard } from './AutomationsCard'
+import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
+import { InstagramOutline, LinkedinFilled } from './BrandIcons'
 import { Accordion, PageHeader } from './ui'
 
-type SectionId = 'look' | 'house' | 'drive' | 'notif' | 'auto' | 'data'
+const ABOUT_ICONS: Record<AboutLinkId, typeof LinkedinFilled> = { linkedin: LinkedinFilled, instagram: InstagramOutline }
+
+type SectionId = 'look' | 'house' | 'drive' | 'notif' | 'auto' | 'data' | 'about'
 const OPEN_KEY = 'cleanduo:settingsOpen'
 const loadOpen = (): Partial<Record<SectionId, boolean>> => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}') } catch { return {} } }
 
@@ -78,10 +82,47 @@ export function SettingsView() {
               <RotateCcw size={16} /> {t('Ripristina dati demo')}
             </button>
           </Accordion>
+
+          <Accordion title={t('Info sull’app')} icon={<Info size={20} />} open={!!open.about} onToggle={() => flip('about')} summary={t('Versione {v}', { v: APP_VERSION })}>
+            <div className="flex items-center gap-3">
+              <img src={`${import.meta.env.BASE_URL}app-icon.png`} alt="" draggable={false} className="h-14 w-14 shrink-0 rounded-2xl" />
+              <div className="min-w-0">
+                <p className="text-lg font-extrabold leading-tight">Clean Duo</p>
+                <p className="text-xs font-semibold text-brand">{t('Versione {v}', { v: APP_VERSION })}</p>
+                <p className="text-xs text-muted">{t('Le faccende di casa, a punti')}</p>
+              </div>
+            </div>
+            <button type="button" className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-bg/60 p-3 text-left active:scale-[0.99]" onClick={openWhatsNew}>
+              <span className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand"><Megaphone size={17} /></span>
+                <span>
+                  <span className="block text-sm font-bold">{t('Novità')}</span>
+                  <span className="block text-xs text-muted">{t('Cosa è cambiato negli ultimi aggiornamenti')}</span>
+                </span>
+              </span>
+              <span className="glass-btn !px-3 !py-1.5 !text-xs">{t('Apri')}</span>
+            </button>
+            <div className="mt-3 space-y-2.5 rounded-2xl border border-line bg-bg/60 p-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t('Creata da')}</p>
+                <p className="font-bold">{ABOUT.author}</p>
+              </div>
+              <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+                {aboutLinks().map((l) => {
+                  const Icon = ABOUT_ICONS[l.id]
+                  return (
+                    <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" aria-label={`${l.label} · ${ABOUT.author}`} className="glass-btn !px-3">
+                      <Icon size={16} className="shrink-0" />{l.label}
+                    </a>
+                  )
+                })}
+              </div>
+            </div>
+          </Accordion>
         </div>
       </div>
 
-      <p className="mt-6 flex gap-2 px-1 pb-4 text-xs text-muted"><ShieldCheck size={16} className="shrink-0" />{t('I dati restano nel tuo Google Drive e su questo dispositivo. Il server della casa (il tuo Cloudflare Worker) li fa solo transitare per gli invitati e non li conserva.')} · <button type="button" className="font-semibold text-brand" onClick={openWhatsNew}>Clean Duo v{APP_VERSION}</button> · <a className="font-semibold text-brand" href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t('Privacy')}</a></p>
+      <p className="mt-6 flex gap-2 px-1 pb-4 text-xs text-muted"><ShieldCheck size={16} className="shrink-0" /><span>{t('I dati restano nel tuo Google Drive e su questo dispositivo. Il server della casa (il tuo Cloudflare Worker) li fa solo transitare per gli invitati e non li conserva.')}{' '}<a className="font-semibold text-brand underline" href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t('Privacy')}</a></span></p>
     </div>
   )
 }

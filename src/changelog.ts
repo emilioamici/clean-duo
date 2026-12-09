@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.49', date: '2026-12-10',
+    title: { it: 'Info sull\'app nelle Impostazioni', en: 'About the app in Settings' },
+    items: [
+      { it: 'Nelle Impostazioni c\'è la scheda «Info sull\'app»: logo, versione, il pulsante «Novità» per rivedere gli aggiornamenti e chi ha creato l\'app, con i link a LinkedIn e Instagram. Come in Trainer Team.', en: 'Settings now has an “About the app” card: logo, version, the “What\'s new” button to review updates, and who made the app, with LinkedIn and Instagram links. Like in Trainer Team.' },
+    ],
+  },
+  {
     version: '1.0.48', date: '2026-12-10',
     title: { it: 'Avviso di aggiornamento con il tasto «Aggiorna»', en: 'Update notice with an “Update” button' },
     items: [
