@@ -9,6 +9,11 @@ export function undoCompletion(d: AppDatabase, logId: string, now = Date.now()):
   const log = d.logs.find((l) => l.id === logId)
   if (!log) return d
   const logs = d.logs.filter((l) => l.id !== logId)
+  if (log.skipped) {
+    // salto annullata: l'azione torna com'era (solo se non è stata saltata di nuovo dopo)
+    const tasks = d.tasks.map((x) => (x.id === log.taskId && x.skippedAt === log.at ? { ...x, skippedAt: log.prevSkip ?? undefined, updatedAt: now } : x))
+    return { ...d, tasks, logs, tombstones: { ...d.tombstones, [logId]: now } }
+  }
   const tasks = d.tasks.map((x) => {
     if (x.id === log.taskId && x.lastCompletedAt === log.at) {
       // era l'ultimo completamento: si torna al precedente (o a «mai fatta»)

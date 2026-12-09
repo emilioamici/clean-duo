@@ -71,7 +71,7 @@ export function withPrize(settings: Settings, change: Partial<Pick<Settings, 'pr
  * ha le stelle nuove. I mesi passati restano com'erano. Il segno `updatedAt` fa vincere la modifica nel merge.
  */
 export function restarLogs(logs: ActivityLog[], taskId: string, stars: number, from: number, now: number): ActivityLog[] {
-  return logs.map((l) => (l.taskId === taskId && l.at >= from && !l.auto && l.stars !== stars ? { ...l, stars, updatedAt: now } : l))
+  return logs.map((l) => (l.taskId === taskId && l.at >= from && !l.auto && !l.skipped && l.stars !== stars ? { ...l, stars, updatedAt: now } : l))
 }
 
 /** Stelle per membro nelle ultime n settimane (la più vecchia per prima). */

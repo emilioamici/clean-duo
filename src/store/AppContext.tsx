@@ -617,9 +617,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const unmarkTodo: Ctx['unmarkTodo'] = (taskId) => {
     const now = Date.now()
     const old = dbRef.current.tasks.find((x) => x.id === taskId)
-    mutate((d) => ({ ...d, tasks: d.tasks.map((x) => (x.id === taskId ? clearTodo(x, now) : x)) }))
+    const skip = !!old && !isOnDemand(old) && !isEventDriven(old)
+    mutate((d) => ({
+      ...d,
+      tasks: d.tasks.map((x) => (x.id === taskId ? clearTodo(x, now) : x)),
+      // una salto lascia traccia nella cronologia, così si può annullare da lì
+      logs: skip && old ? [{ id: uid('l'), taskId, taskName: old.name, roomId: old.roomId, memberId: meRef.current?.id ?? '', stars: 0, at: now, skipped: true, prevSkip: old.skippedAt ?? null, updatedAt: now }, ...d.logs].slice(0, 2000) : d.logs,
+    }))
     // un'azione con scadenza si salta: si dice quando torna
-    if (old && !isOnDemand(old) && !isEventDriven(old)) notify(t('«{task}» saltata. Prossima scadenza: {when}', { task: old.name, when: dueLabel(clearTodo(old, now), now) }))
+    if (skip && old) notify(t('«{task}» saltata. Prossima scadenza: {when}', { task: old.name, when: dueLabel(clearTodo(old, now), now) }))
   }
 
   const setLogContributors: Ctx['setLogContributors'] = (logId, ids) => mutate((d) => ({

@@ -99,6 +99,10 @@ export interface ActivityLog {
   memberId: string
   stars: number
   at: number
+  /** azione con scadenza saltata (tolta dai to-do senza farla): nessuna stella; non è un completamento. Si annulla dalla cronologia */
+  skipped?: boolean
+  /** `skipped`: valore di `skippedAt` dell'azione prima di questa salto, per annullarla esattamente */
+  prevSkip?: number | null
   /** completata da sola alla fine della durata */
   timer?: boolean
   /** completata prima della fine della durata, con «Completa ora» */

@@ -186,16 +186,17 @@ export function RankingView() {
                 const r = logRooms[0]
                 return (
                   <div key={l.id} className="flex items-center gap-3 px-4 py-3">
-                    {l.auto ? <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand"><Zap size={16} /></span> : <button type="button" className="shrink-0" onClick={() => setEditLog(l.id)} aria-label={t('Chi ha contribuito a «{task}»?', { task: l.taskName })}><Avatar member={m} size={34} /></button>}
+                    {l.skipped ? <span className="shrink-0 opacity-70"><Avatar member={m} size={34} /></span> : l.auto ? <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand"><Zap size={16} /></span> : <button type="button" className="shrink-0" onClick={() => setEditLog(l.id)} aria-label={t('Chi ha contribuito a «{task}»?', { task: l.taskName })}><Avatar member={m} size={34} /></button>}
                     <div className="min-w-0 flex-1">
-                      {l.auto || !l.memberId ? <p className="truncate text-sm">{l.auto ? t('{task} completata in automatico', { task: l.taskName }) : t('{who} ha completato {task}', { who: m?.name ?? t('Ex membro'), task: l.taskName })}</p>
+                      {l.skipped ? <p className="truncate text-sm text-muted">{t('{who} ha saltato {task}', { who: m?.name ?? t('Un membro'), task: l.taskName })}</p>
+                        : l.auto || !l.memberId ? <p className="truncate text-sm">{l.auto ? t('{task} completata in automatico', { task: l.taskName }) : t('{who} ha completato {task}', { who: m?.name ?? t('Ex membro'), task: l.taskName })}</p>
                         : <button type="button" className="block w-full truncate text-left text-sm" onClick={() => setEditLog(l.id)} aria-label={t('Chi ha contribuito a «{task}»?', { task: l.taskName })}>{t('{who} ha completato {task}', { who: m?.name ?? t('Ex membro'), task: l.taskName })}</button>}
                       <p className="flex items-center gap-1 text-xs text-muted">{r && <RoomIcon name={r.icon} size={11} />}{logRooms.length ? logRooms.map((x) => x.name).join(', ') : t('Stanza rimossa')} · {timeAgo(l.at)}
                         {l.with && l.with.length > 0 && <span className="truncate">· {t('con {names}', { names: l.with.map((id) => db.members.find((x) => x.id === id)?.name).filter(Boolean).join(', ') })}</span>}</p>
                     </div>
-                    {!l.auto && <span className="flex shrink-0 items-center gap-0.5 text-sm font-bold">+{round1(starShares(l)[0]?.[1] ?? l.stars)}<Star size={13} className="fill-brand text-brand" /></span>}
-                    <button className="glass-btn !p-2 text-muted" aria-label={t('Annulla il completamento di {task}', { task: l.taskName })}
-                      onClick={() => { if (window.confirm(t('Annullare il completamento di «{task}»? Le stelle si tolgono e l’azione torna da fare.', { task: l.taskName }))) deleteLog(l.id) }}>
+                    {!l.auto && !l.skipped && <span className="flex shrink-0 items-center gap-0.5 text-sm font-bold">+{round1(starShares(l)[0]?.[1] ?? l.stars)}<Star size={13} className="fill-brand text-brand" /></span>}
+                    <button className="glass-btn !p-2 text-muted" aria-label={l.skipped ? t('Annulla il salto di {task}', { task: l.taskName }) : t('Annulla il completamento di {task}', { task: l.taskName })}
+                      onClick={() => { if (window.confirm(l.skipped ? t('Annullare il salto di «{task}»? L’azione torna com’era, con la sua scadenza di prima.', { task: l.taskName }) : t('Annullare il completamento di «{task}»? Le stelle si tolgono e l’azione torna da fare.', { task: l.taskName }))) deleteLog(l.id) }}>
                       <Undo2 size={15} />
                     </button>
                   </div>
