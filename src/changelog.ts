@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.48', date: '2026-12-10',
+    title: { it: 'Avviso di aggiornamento con il tasto «Aggiorna»', en: 'Update notice with an “Update” button' },
+    items: [
+      { it: 'Quando c\'è una versione nuova compare in alto «Nuova versione disponibile» con «Aggiorna» e «Più tardi»: l\'app non si ricarica più da sola e non serve più chiuderla e riaprirla. Cerca gli aggiornamenti ogni ora e quando torni nell\'app.', en: 'When a new version is available, “New version available” appears at the top with “Update” and “Later”: the app no longer reloads by itself and you no longer have to close and reopen it. It checks for updates every hour and when you come back to the app.' },
+    ],
+  },
+  {
     version: '1.0.47', date: '2026-12-09',
     title: { it: 'Salta le azioni con scadenza (e annulla dalla cronologia)', en: 'Skip scheduled tasks (and undo from history)' },
     items: [

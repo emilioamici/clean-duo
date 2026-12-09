@@ -29,6 +29,8 @@ L'app ha una versione `1.0.N`, dove **N è il numero della pull request** (si re
 
 Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci successive all'ultima versione vista (chi installa l'app per la prima volta non la vede); dalle Impostazioni, toccando la versione, si riapre tutta la cronologia.
 
+**Aggiornamenti dell'app**: quando c'è una versione nuova compare in alto l'avviso «Nuova versione disponibile» con «Aggiorna» e «Più tardi» (`src/components/UpdatePrompt.tsx`): l'app non si ricarica da sola. Cerca aggiornamenti ogni ora e a ogni ritorno in primo piano; l'avviso non compare se c'è un foglio aperto. Dopo l'aggiornamento si apre la finestra «Novità».
+
 **Release automatiche**: a ogni merge su `main`, `.github/workflows/release.yml` crea (se manca) il tag `v1.0.N` e la GitHub Release con il testo della voce in cima al changelog (`scripts/release-notes.mjs`).
 
 **Controlli e dipendenze**: su ogni PR la CI (`.github/workflows/ci.yml`) esegue test, build e `npm audit` (solo avviso); Dependabot (`.github/dependabot.yml`) apre ogni settimana una PR raggruppata con gli aggiornamenti minori e patch, e a parte quelli di sicurezza.

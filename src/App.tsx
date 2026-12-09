@@ -7,6 +7,7 @@ import { RoomsView } from './components/RoomsView'
 import { SettingsView } from './components/SettingsView'
 import { MemberSheet, MemberSwitcher, RoomSheet, TaskSheet } from './components/Sheets'
 import { AutomationSheet } from './components/AutomationSheet'
+import { UpdatePrompt } from './components/UpdatePrompt'
 import { WhatsNew } from './components/WhatsNew'
 import { TodayView } from './components/TodayView'
 import { Gate } from './components/Gate'
@@ -77,6 +78,7 @@ export default function App() {
         </div>
       )}
       <Celebration />
+      <UpdatePrompt />
     </>
   )
 }
