@@ -555,4 +555,10 @@ export const EN: Record<string, string> = {
   "Nuova versione disponibile": "New version available",
   "Più tardi": "Later",
   "Aggiorna": "Update",
+  "Info sull’app": "About the app",
+  "Versione {v}": "Version {v}",
+  "Creata da": "Created by",
+  "Le faccende di casa, a punti": "Household chores, with points",
+  "Cosa è cambiato negli ultimi aggiornamenti": "What changed in recent updates",
+  "Apri": "Open",
 }
