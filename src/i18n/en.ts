@@ -552,4 +552,7 @@ export const EN: Record<string, string> = {
   "{who} ha saltato {task}": "{who} skipped {task}",
   "Annulla il salto di {task}": "Undo the skip of {task}",
   "Annullare il salto di «{task}»? L’azione torna com’era, con la sua scadenza di prima.": "Undo the skip of “{task}”? The task goes back to how it was, with its previous due date.",
+  "Nuova versione disponibile": "New version available",
+  "Più tardi": "Later",
+  "Aggiorna": "Update",
 }
