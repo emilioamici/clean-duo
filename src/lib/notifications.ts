@@ -49,7 +49,7 @@ export function changeEvents(prev: AppDatabase, next: AppDatabase): ChangeEvent[
   const out: ChangeEvent[] = []
 
   const prevLogs = new Set(prev.logs.map((l) => l.id))
-  const logs = next.logs.filter((l) => !prevLogs.has(l.id))
+  const logs = next.logs.filter((l) => !prevLogs.has(l.id) && !l.skipped)
   if (logs.length <= MASS_LIMIT) {
     for (const l of logs) {
       out.push({

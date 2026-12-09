@@ -39,6 +39,10 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
   const roomNames = rooms.length > 2 ? t('{n} stanze', { n: rooms.length }) : rooms.map((r) => r.name).join(', ')
   const assignee = db.members.find((m) => m.id === currentAssignee(task))
   const u = urgencyOf(task, now, roomId)
+  // da fare ora: scaduta o di oggi (una «su richiesta» o a evento già attiva ha una scadenza nel passato o oggi)
+  const dueNow = nextDue(task, roomId)
+  const inTodo = dueNow !== null && (u === 'overdue' || u === 'today')
+  const skip = !isOnDemand(task) && !task.afterTaskId && !task.onEvent // con scadenza: si salta
   // «in corso» senza assegnatario (avviata da un'automazione): si prende con «Assegna a me»; «Completa ora» passa allo swipe
   const unassigned = running && !db.members.some((m) => m.id === task.runningBy)
   const holder = running ? db.members.find((m) => m.id === task.runningBy) : undefined
@@ -137,13 +141,13 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
             <ClipboardList size={18} />
           </motion.button>
         )}
-        {canClearTodo(task, nextDue(task, roomId) !== null) && (
+        {canClearTodo(task, inTodo) && (
           <motion.button
             whileTap={{ scale: 0.85 }}
             onClick={() => { unmarkTodo(task.id); try { navigator.vibrate?.(15) } catch { /* non supportato (iOS) */ } }}
             className="glass-btn !h-10 !w-10 shrink-0 !p-0 text-muted"
-            aria-label={t('Togli «{name}» dai to-do', { name: task.name })}
-            title={t('Togli dai to-do')}
+            aria-label={skip ? t('Salta «{name}» questa volta', { name: task.name }) : t('Togli «{name}» dai to-do', { name: task.name })}
+            title={skip ? t('Salta questa volta') : t('Togli dai to-do')}
           >
             <X size={18} strokeWidth={2.6} />
           </motion.button>

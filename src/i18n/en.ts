@@ -546,4 +546,10 @@ export const EN: Record<string, string> = {
   "{names} ha vinto {month}!": "{names} won {month}!",
   "{names} hanno vinto {month} a pari merito!": "{names} tied for {month}!",
   "Premio:": "Prize:",
+  "Salta «{name}» questa volta": "Skip “{name}” this time",
+  "Salta questa volta": "Skip this time",
+  "«{task}» saltata. Prossima scadenza: {when}": "“{task}” skipped. Next due: {when}",
+  "{who} ha saltato {task}": "{who} skipped {task}",
+  "Annulla il salto di {task}": "Undo the skip of {task}",
+  "Annullare il salto di «{task}»? L’azione torna com’era, con la sua scadenza di prima.": "Undo the skip of “{task}”? The task goes back to how it was, with its previous due date.",
 }

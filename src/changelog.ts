@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.47', date: '2026-12-09',
+    title: { it: 'Salta le azioni con scadenza (e annulla dalla cronologia)', en: 'Skip scheduled tasks (and undo from history)' },
+    items: [
+      { it: 'Anche le azioni con scadenza (giornaliere, settimanali, mensili) che sono da fare o in ritardo hanno ora il pulsante «×»: tocca per saltarle. Escono dai to-do, non danno stelle, e la prossima scadenza si conta da ora come dopo un completamento. Un avviso dice quando tornano.', en: 'Scheduled tasks (daily, weekly, monthly) that are due or overdue now have the “×” button too: tap to skip them. They leave your to-do list, give no stars, and the next due date counts from now like after a completion. A message tells you when they come back.' },
+      { it: 'Le salti compaiono in «Attività recenti» e si annullano da lì: l\'azione torna com\'era, con la scadenza di prima.', en: 'Skips appear in “Recent activity” and can be undone from there: the task goes back to how it was, with its previous due date.' },
+    ],
+  },
+  {
     version: '1.0.46', date: '2026-12-09',
     title: { it: 'Sfida per mese e per anno, e il vincitore del mese', en: 'Challenge by month and year, and the month\'s winner' },
     items: [

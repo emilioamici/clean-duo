@@ -66,6 +66,8 @@ export interface Task {
   todoAt?: number | null
   /** Azioni con scadenza: da quando contano, come se fossero appena state fatte (così una nuova azione non va subito tra le cose da fare). Assente = come prima: da fare dal giorno di creazione */
   since?: number
+  /** Azioni con scadenza: «saltata» (tolta dai to-do senza farla) a quest'ora. Conta come un completamento senza stelle per calcolare la prossima scadenza. */
+  skippedAt?: number
   /** Quando l'azione precedente è stata completata: da allora questa è «da fare». Vuoto = in attesa */
   triggeredAt?: number | null
   /** Durata in minuti: il tap avvia l'azione, che resta «in corso» e si completa da sola alla fine (es. asciugatrice) */
@@ -97,6 +99,10 @@ export interface ActivityLog {
   memberId: string
   stars: number
   at: number
+  /** azione con scadenza saltata (tolta dai to-do senza farla): nessuna stella; non è un completamento. Si annulla dalla cronologia */
+  skipped?: boolean
+  /** `skipped`: valore di `skippedAt` dell'azione prima di questa salto, per annullarla esattamente */
+  prevSkip?: number | null
   /** completata da sola alla fine della durata */
   timer?: boolean
   /** completata prima della fine della durata, con «Completa ora» */

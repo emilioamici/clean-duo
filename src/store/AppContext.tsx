@@ -3,7 +3,7 @@ import type { AppDatabase, Automation, Member, Room, Settings, Task } from '../t
 import { applyAutomationEvents, completeBy } from '../lib/automations'
 import { applyTheme, getTheme, setTheme as setStoredTheme, type Theme } from '../lib/theme'
 import { createDemoDb, createEmptyDb } from '../lib/demo'
-import { startOfMonth, uid } from '../lib/clean'
+import { dueLabel, startOfMonth, uid } from '../lib/clean'
 import { restarLogs, withPrize } from '../lib/stats'
 import { mergeDb, sameContent } from '../lib/merge'
 import * as drive from '../services/googleDriveService'
@@ -14,7 +14,7 @@ import { diffNotifications, mergeNotifications, pushTargets, type Notif } from '
 import { DEFAULT_REMINDER_TIME, buildReminders, buildTodoNotices, dueNow, reminderText, validTime } from '../lib/reminders'
 import { t } from '../i18n'
 import { finalizeTimers, finishEarly, isAutoStale, isRunning, startRunning, timerLogId } from '../lib/timers'
-import { clearTodo, initialSince, initialTodoAt, isOnDemand, triggerDependents, unlinkMissing } from '../lib/deps'
+import { clearTodo, initialSince, initialTodoAt, isEventDriven, isOnDemand, triggerDependents, unlinkMissing } from '../lib/deps'
 import { applyCompletion, removeRoom, setRooms, taskRooms } from '../lib/rooms'
 import { undoCompletion } from '../lib/history'
 import { clearInvite, inviteLink } from '../services/invite'
@@ -614,10 +614,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return { ...d, tasks: d.tasks.map((x) => (x.id === taskId && isOnDemand(x) ? { ...x, todoAt: now, updatedAt: now } : x)) }
   })
 
-  const unmarkTodo: Ctx['unmarkTodo'] = (taskId) => mutate((d) => {
+  const unmarkTodo: Ctx['unmarkTodo'] = (taskId) => {
     const now = Date.now()
-    return { ...d, tasks: d.tasks.map((x) => (x.id === taskId ? clearTodo(x, now) : x)) }
-  })
+    const old = dbRef.current.tasks.find((x) => x.id === taskId)
+    const skip = !!old && !isOnDemand(old) && !isEventDriven(old)
+    mutate((d) => ({
+      ...d,
+      tasks: d.tasks.map((x) => (x.id === taskId ? clearTodo(x, now) : x)),
+      // una salto lascia traccia nella cronologia, così si può annullare da lì
+      logs: skip && old ? [{ id: uid('l'), taskId, taskName: old.name, roomId: old.roomId, memberId: meRef.current?.id ?? '', stars: 0, at: now, skipped: true, prevSkip: old.skippedAt ?? null, updatedAt: now }, ...d.logs].slice(0, 2000) : d.logs,
+    }))
+    // un'azione con scadenza si salta: si dice quando torna
+    if (skip && old) notify(t('«{task}» saltata. Prossima scadenza: {when}', { task: old.name, when: dueLabel(clearTodo(old, now), now) }))
+  }
 
   const setLogContributors: Ctx['setLogContributors'] = (logId, ids) => mutate((d) => ({
     ...d,
