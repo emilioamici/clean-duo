@@ -13,6 +13,7 @@ import { MascotImg, MascotPeek } from './Mascots'
 import { RoomIcon } from './icons'
 import { TaskRow } from './TaskRow'
 import type { Task } from '../types'
+import { MonthWinnerBanner } from './MonthWinner'
 import { CleanBar, PageHeader, Segmented } from './ui'
 
 type Filter = 'todo' | 'next' | 'all'
@@ -118,6 +119,8 @@ export function TodayView() {
           </div>
         }
       />
+
+      <MonthWinnerBanner />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 lg:gap-8 items-start">
         {/* Colonna Principale: Filtri e Azioni */}

@@ -1,7 +1,7 @@
 import { BarChart3, Check, Crown, Gift, History, Star, Target, Undo2, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { DAY } from '../lib/clean'
-import { monthStart, round1, starShares, starsSince, timeAgo, weekStart, weeklySeries } from '../lib/stats'
+import { monthStart, monthlySeries, round1, starShares, starsSince, timeAgo, weekStart, yearStart } from '../lib/stats'
 import type { ActivityLog } from '../types'
 import { locale, t } from '../i18n'
 import { useApp } from '../store/AppContext'
@@ -11,8 +11,8 @@ import { MascotPeek } from './Mascots'
 import { RoomIcon } from './icons'
 import { Accordion, Avatar, CleanBar, PageHeader, Segmented, Sheet } from './ui'
 
-type Period = 'week' | 'month'
-type Section = 'goal' | 'weeks' | 'history'
+type Period = 'month' | 'year'
+type Section = 'goal' | 'year' | 'history'
 const OPEN_KEY = 'cleanduo:rankingOpen'
 const loadOpen = (): Partial<Record<Section, boolean>> => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{"goal":true}') } catch { return {} } }
 
@@ -53,11 +53,11 @@ function ContributorsForm({ log, onClose }: { log: ActivityLog; onClose: () => v
 export function RankingView() {
   const { db, deleteLog, updateSettings } = useApp()
   const [editLog, setEditLog] = useState<string | null>(null)
-  const [period, setPeriod] = useState<Period>('week')
+  const [period, setPeriod] = useState<Period>('month')
   const [open, setOpen] = useState(loadOpen)
   const flip = (k: Section) => setOpen((o) => { const n = { ...o, [k]: !o[k] }; try { localStorage.setItem(OPEN_KEY, JSON.stringify(n)) } catch { /* noop */ } return n })
 
-  const since = period === 'week' ? weekStart() : monthStart()
+  const since = period === 'month' ? monthStart() : yearStart()
   const stars = useMemo(() => starsSince(db.logs, since), [db.logs, since])
   const weekStars = useMemo(() => starsSince(db.logs, weekStart()), [db.logs])
   const monthStars = useMemo(() => starsSince(db.logs, monthStart()), [db.logs])
@@ -72,7 +72,8 @@ export function RankingView() {
   const monthLeaderStars = monthLeader ? monthStars[monthLeader.id] ?? 0 : 0
   const daysLeft = Math.ceil((new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).getTime() - Date.now()) / DAY)
 
-  const series = useMemo(() => weeklySeries(db, 6), [db])
+  const series = useMemo(() => monthlySeries(db), [db])
+  const thisMonth = monthStart()
   const seriesMax = Math.max(1, ...series.flatMap((w) => Object.values(w.per)))
 
   return (
@@ -90,7 +91,7 @@ export function RankingView() {
       <div className="grid grid-cols-1 lg:grid-cols-12 lg:gap-8 items-start">
         {/* Colonna Sinistra: Classifica e Premio */}
         <div className="lg:col-span-7 xl:col-span-7 space-y-4">
-          <Segmented<Period> value={period} onChange={setPeriod} options={[{ id: 'week', label: t('Questa settimana') }, { id: 'month', label: t('Questo mese') }]} />
+          <Segmented<Period> value={period} onChange={setPeriod} options={[{ id: 'month', label: t('Questo mese') }, { id: 'year', label: t('Quest’anno') }]} />
 
           <MascotPeek kind="zenitsu" side="left">
             <div className="card space-y-4 p-4">
@@ -159,16 +160,16 @@ export function RankingView() {
             </div>
           </Accordion>
 
-          <Accordion title={t('Ultime 6 settimane')} icon={<BarChart3 size={20} />} open={!!open.weeks} onToggle={() => flip('weeks')} summary={t('Confronto tra i membri')}>
+          <Accordion title={t('Quest’anno, mese per mese')} icon={<BarChart3 size={20} />} open={!!open.year} onToggle={() => flip('year')} summary={t('Confronto tra i membri')}>
             <div className="flex h-32 items-end justify-between gap-2">
-              {series.map((w, i) => (
+              {series.map((w) => (
                 <div key={w.start} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
                   <div className="flex h-full w-full items-end justify-center gap-0.5">
                     {db.members.map((m) => (
                       <div key={m.id} className="w-full max-w-3 rounded-t-md transition-all duration-700" style={{ height: `${Math.max(((w.per[m.id] ?? 0) / seriesMax) * 100, w.per[m.id] ? 4 : 0)}%`, background: m.color }} title={`${m.name}: ${w.per[m.id] ?? 0}`} />
                     ))}
                   </div>
-                  <span className="text-[10px] text-muted">{i === series.length - 1 ? t('ora') : new Date(w.start).toLocaleDateString(locale(), { day: 'numeric', month: 'numeric' })}</span>
+                  <span className={`text-[10px] ${w.start === thisMonth ? 'font-bold text-brand' : 'text-muted'}`}>{new Date(w.start).toLocaleDateString(locale(), { month: 'narrow' })}</span>
                 </div>
               ))}
             </div>

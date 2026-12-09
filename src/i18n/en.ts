@@ -540,4 +540,10 @@ export const EN: Record<string, string> = {
   "L’indirizzo è segreto: chi lo conosce può dare comandi alla casa. Non condividerlo.": "The address is secret: anyone who knows it can give commands to the house. Don’t share it.",
   "Se Alexa non riconosce chi parla (a lui vanno le stelle)": "If Alexa does not recognize who is speaking (stars go to them)",
   "Alexa riconosce già le voci: la prima volta apri la skill e dì «sono Sara»; da lì in poi le stelle vanno a chi parla. Serve il permesso della personalizzazione per la skill (guida: worker/README.md, sezione Alexa) e il riconoscimento vocale attivo nell’app Alexa.": "Alexa already recognizes voices: the first time, open the skill and say “I am Sara”; from then on stars go to whoever speaks. The skill needs the personalization permission (guide: worker/README.md, Alexa section) and voice recognition on in the Alexa app.",
+  "Quest’anno": "This year",
+  "Quest’anno, mese per mese": "This year, month by month",
+  "e": "and",
+  "{names} ha vinto {month}!": "{names} won {month}!",
+  "{names} hanno vinto {month} a pari merito!": "{names} tied for {month}!",
+  "Premio:": "Prize:",
 }

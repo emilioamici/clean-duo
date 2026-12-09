@@ -13,6 +13,15 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.46', date: '2026-12-09',
+    title: { it: 'Sfida per mese e per anno, e il vincitore del mese', en: 'Challenge by month and year, and the month\'s winner' },
+    items: [
+      { it: 'Nella Sfida si vedono il mese in corso e l\'anno (non più la settimana); al posto delle ultime 6 settimane c\'è l\'andamento dell\'anno mese per mese.', en: 'The Challenge shows the current month and the year (no longer the week); instead of the last 6 weeks there is the year month by month.' },
+      { it: 'Se cambi le stelle di un\'azione, i completamenti di questo mese si aggiornano: anche chi l\'ha fatta ha le stelle nuove. I mesi passati restano come erano.', en: 'If you change a task\'s stars, this month\'s completions update too: whoever did it gets the new stars. Past months stay as they were.' },
+      { it: 'Dal primo del mese, sotto «Ciao …», un avviso dice chi ha vinto il mese appena finito (anche a pari merito) e il premio. Resta finché non lo chiudi.', en: 'From the 1st of the month, under “Hi …”, a banner says who won the month that just ended (ties included) and the prize. It stays until you close it.' },
+    ],
+  },
+  {
     version: '1.0.44', date: '2026-12-07',
     title: { it: 'Togli dai to-do le azioni messe da automazioni, e meno operazioni sul server', en: 'Remove automation-triggered tasks from your to-do list, and fewer server operations' },
     items: [
