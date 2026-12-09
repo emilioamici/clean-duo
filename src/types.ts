@@ -117,6 +117,11 @@ export interface Settings {
   weeklyGoal: number
   prize: string
   prizeEmoji: string
+  /**
+   * Storico del premio, per mese («AAAA-MM» → premio in vigore da quel mese): serve a dire quale premio ha vinto chi ha vinto un mese passato,
+   * anche se poi il premio è cambiato. La chiave «0000-00» è il premio di prima della prima modifica.
+   */
+  prizes?: Record<string, { prize: string; prizeEmoji: string }>
 }
 
 /** Collegamento a un dispositivo (per ora Tuya): quando la condizione si verifica, l'azione collegata va tra le cose da fare. */

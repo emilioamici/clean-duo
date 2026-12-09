@@ -3,7 +3,8 @@ import type { AppDatabase, Automation, Member, Room, Settings, Task } from '../t
 import { applyAutomationEvents, completeBy } from '../lib/automations'
 import { applyTheme, getTheme, setTheme as setStoredTheme, type Theme } from '../lib/theme'
 import { createDemoDb, createEmptyDb } from '../lib/demo'
-import { uid } from '../lib/clean'
+import { startOfMonth, uid } from '../lib/clean'
+import { restarLogs, withPrize } from '../lib/stats'
 import { mergeDb, sameContent } from '../lib/merge'
 import * as drive from '../services/googleDriveService'
 import { hasSession } from '../services/broker'
@@ -524,7 +525,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // e un'azione resa «con scadenza» e mai fatta conta da ora, non dal giorno in cui era stata creata
         if (x.recurrence.type === 'once' && merged.recurrence.type !== 'once' && !merged.lastCompletedAt && merged.since === undefined) merged.since = initialSince(merged, now)
         return setRooms(merged, t.roomIds && t.roomIds.length > 0 ? t.roomIds : [t.roomId])
-      }) }
+      }), logs: restarLogs(d.logs, t.id, t.stars, startOfMonth(now), now) }
     }
     const task: Task = { ...t, id: t.id ?? uid('t'), createdAt: now, createdBy: meRef.current?.id, lastCompletedAt: null, completions: 0, archived: false, updatedAt: now }
     const todoAt = initialTodoAt(task)
@@ -664,8 +665,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }))
 
   const updateSettings: Ctx['updateSettings'] = (s) => mutate((d) => {
-    const { houseName, ...rest } = s
-    return { ...d, houseName: houseName ?? d.houseName, settings: { ...d.settings, ...rest }, settingsUpdatedAt: Date.now() }
+    const { houseName, prize, prizeEmoji, ...rest } = s
+    const settings = withPrize({ ...d.settings, ...rest }, { ...(prize !== undefined ? { prize } : {}), ...(prizeEmoji !== undefined ? { prizeEmoji } : {}) })
+    return { ...d, houseName: houseName ?? d.houseName, settings, settingsUpdatedAt: Date.now() }
   })
 
   /* ---------- Drive: connessione / casa ---------- */
