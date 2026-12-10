@@ -157,6 +157,23 @@ export interface Automation {
   updatedAt: number
 }
 
+/** Un task personale (stile Todoist): lo vede solo chi lo ha creato. Non dà stelle. */
+export interface PersonalTask {
+  id: string
+  /** a chi appartiene: nell'app lo vede solo lui (il file su Drive è comunque condiviso con la casa) */
+  memberId: string
+  title: string
+  notes?: string
+  /** scadenza: inizio del giorno (ms); assente = senza data */
+  dueAt?: number | null
+  /** 1 = urgente … 4 = nessuna priorità (come Todoist) */
+  priority: 1 | 2 | 3 | 4
+  /** quando è stato completato; assente o null = da fare */
+  doneAt?: number | null
+  createdAt: number
+  updatedAt: number
+}
+
 export interface AppDatabase {
   schema: 1
   houseName: string
@@ -165,6 +182,8 @@ export interface AppDatabase {
   tasks: Task[]
   /** Automazioni con i dispositivi */
   automations?: Automation[]
+  /** Task personali di ogni membro */
+  personalTasks?: PersonalTask[]
   logs: ActivityLog[]
   settings: Settings
   settingsUpdatedAt: number
@@ -173,4 +192,4 @@ export interface AppDatabase {
   lastUpdated: number
 }
 
-export type TabId = 'today' | 'rooms' | 'ranking' | 'settings'
+export type TabId = 'today' | 'rooms' | 'personal' | 'ranking' | 'settings'

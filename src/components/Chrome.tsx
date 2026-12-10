@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, BellRing, CheckCheck, ClipboardPlus, Cloud, CloudCheck, CloudOff, LayoutGrid, ListChecks, Loader2, Plus, RefreshCw, Settings, Star, TriangleAlert, Trophy, UserPlus, X } from 'lucide-react'
+import { Bell, BellRing, CheckCheck, ClipboardPlus, Cloud, CloudCheck, CloudOff, LayoutGrid, ListChecks, Loader2, Plus, RefreshCw, Settings, SquareCheckBig, Star, TriangleAlert, Trophy, UserPlus, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { TabId } from '../types'
@@ -48,6 +48,7 @@ export function BottomNav() {
   const TABS: { id: TabId; label: string; icon: typeof ListChecks }[] = [
     { id: 'today', label: t('Oggi'), icon: ListChecks },
     { id: 'rooms', label: t('Stanze'), icon: LayoutGrid },
+    { id: 'personal', label: t('Task personali'), icon: SquareCheckBig },
     { id: 'ranking', label: t('Sfida'), icon: Trophy },
     { id: 'settings', label: t('Impostazioni'), icon: Settings },
   ]
@@ -83,6 +84,7 @@ export function SidebarNav() {
   const TABS: { id: TabId; label: string; icon: typeof ListChecks }[] = [
     { id: 'today', label: t('Oggi'), icon: ListChecks },
     { id: 'rooms', label: t('Stanze'), icon: LayoutGrid },
+    { id: 'personal', label: t('Task personali'), icon: SquareCheckBig },
     { id: 'ranking', label: t('Sfida'), icon: Trophy },
     { id: 'settings', label: t('Impostazioni'), icon: Settings },
   ]
@@ -182,13 +184,13 @@ export function SyncPill() {
   )
 }
 
+/** Chi sta usando l'app. Non è un pulsante: il profilo non si cambia da qui (lo decide l'accesso con Google o «Sono io» in Impostazioni). */
 export function MeChip() {
   const { me } = useApp()
-  const { openSwitcher } = useUi()
   return (
-    <button onClick={() => openSwitcher(true)} className="glass-btn !p-1" aria-label={t('Cambia utente')}>
+    <span className="glass-btn !p-1" role="img" aria-label={me ? t('Profilo: {name}', { name: me.name }) : t('Profilo')}>
       <Avatar member={me} size={30} />
-    </button>
+    </span>
   )
 }
 

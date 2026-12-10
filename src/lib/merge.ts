@@ -98,6 +98,7 @@ export function mergeDb(local: AppDatabase, remote: AppDatabase): AppDatabase {
 
   const logs = mergeLogs(local.logs, remote.logs, tombstones)
   const automations = mergeList(local.automations ?? [], remote.automations ?? [], tombstones)
+  const personalTasks = mergeList(local.personalTasks ?? [], remote.personalTasks ?? [], tombstones)
   return {
     schema: 1,
     houseName: base.houseName,
@@ -107,6 +108,7 @@ export function mergeDb(local: AppDatabase, remote: AppDatabase): AppDatabase {
     rooms: mergeList(local.rooms, remote.rooms, tombstones),
     tasks: unlinkMissingAutomations(unlinkMissing(reconcileWithLogs(mergeList(local.tasks, remote.tasks, tombstones, combineTask), logs)), automations).map(reviveOnDemand),
     automations,
+    personalTasks,
     logs,
     tombstones,
     lastUpdated: Math.max(local.lastUpdated, remote.lastUpdated),
@@ -132,6 +134,7 @@ export function parseDb(raw: unknown): AppDatabase {
     rooms: d.rooms,
     tasks: d.tasks.map(reviveOnDemand),
     automations: d.automations ?? [],
+    personalTasks: d.personalTasks ?? [],
     logs: d.logs ?? [],
     settings: d.settings ?? { weeklyGoal: 10, prize: '', prizeEmoji: '🏆' },
     settingsUpdatedAt: d.settingsUpdatedAt ?? 0,

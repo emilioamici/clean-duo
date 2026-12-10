@@ -16,20 +16,41 @@ type Section = 'prize' | 'history'
 const OPEN_KEY = 'cleanduo:rankingOpen'
 const loadOpen = (): Partial<Record<Section, boolean>> => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}') } catch { return {} } }
 
-/** Chi ha dato una mano a un completamento: le stelle si dividono in parti uguali tra chi l'ha fatto e gli altri selezionati. */
+/**
+ * Chi ha fatto un completamento e chi ha dato una mano. Si può riassegnare del tutto a un altro membro (le stelle vanno a lui);
+ * le stelle si dividono in parti uguali tra chi l'ha fatto e gli altri selezionati.
+ */
 function ContributorsForm({ log, onClose }: { log: ActivityLog; onClose: () => void }) {
-  const { db, setLogContributors } = useApp()
-  const who = db.members.find((m) => m.id === log.memberId)
-  const others = db.members.filter((m) => m.id !== log.memberId)
-  const [picked, setPicked] = useState<string[]>((log.with ?? []).filter((id) => others.some((m) => m.id === id)))
-  const each = round1(log.stars / (1 + picked.length))
+  const { db, setLogContributors, reassignLog } = useApp()
+  const [owner, setOwner] = useState(log.memberId)
+  const who = db.members.find((m) => m.id === owner)
+  const others = db.members.filter((m) => m.id !== owner)
+  const [picked, setPicked] = useState<string[]>((log.with ?? []).filter((id) => id !== log.memberId))
+  const shown = picked.filter((id) => others.some((m) => m.id === id))
+  const stars = log.auto || !log.memberId ? (db.tasks.find((x) => x.id === log.taskId)?.stars ?? log.stars) : log.stars
+  const each = round1(stars / (1 + shown.length))
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
+  const save = () => {
+    if (owner && (owner !== log.memberId || log.auto)) reassignLog(log.id, owner)
+    setLogContributors(log.id, shown)
+    onClose()
+  }
   return (
     <div>
-      <p className="text-sm text-muted">{t('{who} ha completato «{task}». Seleziona chi ha dato una mano: le stelle ({n} ⭐) si dividono in parti uguali.', { who: who?.name ?? t('Ex membro'), task: log.taskName, n: log.stars })}</p>
-      <ul className="mt-3 space-y-2">
+      <p className="text-sm text-muted">{t('«{task}»: chi l’ha fatta e chi ha dato una mano. Le stelle ({n} ⭐) si dividono in parti uguali.', { task: log.taskName, n: stars })}</p>
+      <p className="label">{t('Fatta da')}</p>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('Fatta da')}>
+        {db.members.map((m) => (
+          <button key={m.id} type="button" role="radio" aria-checked={owner === m.id} onClick={() => setOwner(m.id)}
+            className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm font-semibold transition active:scale-95 ${owner === m.id ? 'border-brand bg-brand/10' : 'border-line bg-bg/60'}`}>
+            <Avatar member={m} size={28} />{m.name}
+          </button>
+        ))}
+      </div>
+      <p className="label">{t('Hanno dato una mano')}</p>
+      <ul className="space-y-2">
         {others.map((m) => {
-          const on = picked.includes(m.id)
+          const on = shown.includes(m.id)
           return (
             <li key={m.id}>
               <button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(m.id)}
@@ -43,9 +64,9 @@ function ContributorsForm({ log, onClose }: { log: ActivityLog; onClose: () => v
         {others.length === 0 && <li className="text-sm text-muted">{t('Non ci sono altri membri.')}</li>}
       </ul>
       <p className="mt-3 rounded-xl bg-brand/10 p-3 text-sm font-semibold text-brand">
-        {picked.length === 0 ? t('Le stelle vanno tutte a {who}.', { who: who?.name ?? t('Ex membro') }) : t('Ognuno prende {n} ⭐ ({count} persone).', { n: each, count: 1 + picked.length })}
+        {shown.length === 0 ? t('Le stelle vanno tutte a {who}.', { who: who?.name ?? t('Ex membro') }) : t('Ognuno prende {n} ⭐ ({count} persone).', { n: each, count: 1 + shown.length })}
       </p>
-      <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" onClick={() => { setLogContributors(log.id, picked); onClose() }}>{t('Salva')}</button>
+      <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={!owner} onClick={save}>{t('Salva')}</button>
     </div>
   )
 }
@@ -170,7 +191,7 @@ export function RankingView() {
                 const r = logRooms[0]
                 return (
                   <div key={l.id} className="flex items-center gap-3 px-4 py-3">
-                    {l.skipped ? <span className="shrink-0 opacity-70"><Avatar member={m} size={34} /></span> : l.auto ? <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand"><Zap size={16} /></span> : <button type="button" className="shrink-0" onClick={() => setEditLog(l.id)} aria-label={t('Chi ha contribuito a «{task}»?', { task: l.taskName })}><Avatar member={m} size={34} /></button>}
+                    {l.skipped ? <span className="shrink-0 opacity-70"><Avatar member={m} size={34} /></span> : l.auto ? <button type="button" className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand" onClick={() => setEditLog(l.id)} aria-label={t('Assegna «{task}» a un membro', { task: l.taskName })}><Zap size={16} /></button> : <button type="button" className="shrink-0" onClick={() => setEditLog(l.id)} aria-label={t('Chi ha contribuito a «{task}»?', { task: l.taskName })}><Avatar member={m} size={34} /></button>}
                     <div className="min-w-0 flex-1">
                       {l.skipped ? <p className="truncate text-sm text-muted">{t('{who} ha saltato {task}', { who: m?.name ?? t('Un membro'), task: l.taskName })}</p>
                         : l.auto || !l.memberId ? <p className="truncate text-sm">{l.auto ? t('{task} completata in automatico', { task: l.taskName }) : t('{who} ha completato {task}', { who: m?.name ?? t('Ex membro'), task: l.taskName })}</p>
