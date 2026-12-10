@@ -561,4 +561,5 @@ export const EN: Record<string, string> = {
   "Le faccende di casa, a punti": "Household chores, with points",
   "Cosa è cambiato negli ultimi aggiornamenti": "What changed in recent updates",
   "Apri": "Open",
+  "Scegli il premio per il vincitore": "Choose the prize for the winner",
 }

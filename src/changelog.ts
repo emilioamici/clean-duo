@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.50', date: '2026-12-10',
+    title: { it: 'Sfida più ordinata', en: 'A tidier Challenge page' },
+    items: [
+      { it: 'Il premio del mese è una sola scheda: mostra il premio e chi è in testa, e si apre per scegliere emoji e nome (si apre da sola finché non hai scelto un premio).', en: 'The monthly prize is a single card: it shows the prize and who is leading, and opens to choose the emoji and name (it opens by itself until you have chosen a prize).' },
+      { it: 'L\'andamento mese per mese sta in cima, solo nella vista «Quest\'anno». Tolto l\'obiettivo settimanale dalla Sfida.', en: 'The month-by-month trend is at the top, only in the “This year” view. Removed the weekly goal from the Challenge page.' },
+    ],
+  },
+  {
     version: '1.0.49', date: '2026-12-10',
     title: { it: 'Info sull\'app nelle Impostazioni', en: 'About the app in Settings' },
     items: [
