@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { AppDatabase, Automation, Member, Room, Settings, Task } from '../types'
+import type { AppDatabase, Automation, Member, PersonalTask, Room, Settings, Task } from '../types'
 import { applyAutomationEvents, completeBy } from '../lib/automations'
 import { applyTheme, getTheme, setTheme as setStoredTheme, type Theme } from '../lib/theme'
 import { createDemoDb, createEmptyDb } from '../lib/demo'
@@ -16,7 +16,7 @@ import { t } from '../i18n'
 import { finalizeTimers, finishEarly, isAutoStale, isRunning, startRunning, timerLogId } from '../lib/timers'
 import { clearTodo, initialSince, initialTodoAt, isEventDriven, isOnDemand, triggerDependents, unlinkMissing } from '../lib/deps'
 import { applyCompletion, removeRoom, setRooms, taskRooms } from '../lib/rooms'
-import { undoCompletion } from '../lib/history'
+import { reassignCompletion, undoCompletion } from '../lib/history'
 import { clearInvite, inviteLink } from '../services/invite'
 import { registerHouse } from '../services/bridge'
 import { AVATARS, MEMBER_COLORS } from '../lib/demo'
@@ -128,6 +128,12 @@ interface Ctx {
   completeTask: (taskId: string, memberId: string, roomIds?: string[]) => number
   /** Annulla un completamento dalla cronologia: le stelle si tolgono e l'azione torna da fare. */
   deleteLog: (logId: string) => void
+  /** Riassegna del tutto un completamento a un altro membro (le stelle vanno a lui; chi aveva aiutato resta, tranne lui). */
+  reassignLog: (logId: string, memberId: string) => void
+  /** Task personali: crea (senza `id`) o modifica; restituisce l'id. Appartengono al membro corrente. */
+  savePersonalTask: (t: Partial<PersonalTask> & { title: string }) => string | null
+  togglePersonalTask: (id: string) => void
+  deletePersonalTask: (id: string) => void
   /** Un'azione «in corso» senza assegnatario (avviata da un'automazione) la prende chi preme: a lui vanno le stelle a fine corsa. */
   assignRunning: (taskId: string) => void
   /** Indica chi, oltre a chi ha completato, ha contribuito: le stelle si dividono in parti uguali. */
@@ -638,6 +644,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }))
 
   const deleteLog: Ctx['deleteLog'] = (logId) => mutate((d) => undoCompletion(d, logId))
+  const reassignLog: Ctx['reassignLog'] = (logId, memberId) => mutate((d) => reassignCompletion(d, logId, memberId))
+
+  const savePersonalTask: Ctx['savePersonalTask'] = (p) => {
+    const owner = meRef.current?.id
+    const now = Date.now()
+    const title = p.title.trim()
+    if (!title) return null
+    if (p.id && dbRef.current.personalTasks?.some((x) => x.id === p.id)) {
+      mutate((d) => ({ ...d, personalTasks: (d.personalTasks ?? []).map((x) => (x.id === p.id ? { ...x, ...p, title, id: x.id, memberId: x.memberId, updatedAt: now } : x)) }))
+      return p.id
+    }
+    if (!owner) return null
+    const id = p.id ?? uid('p')
+    const task: PersonalTask = { priority: 4, ...p, id, title, memberId: owner, doneAt: null, createdAt: now, updatedAt: now }
+    mutate((d) => ({ ...d, personalTasks: [...(d.personalTasks ?? []), task] }))
+    return id
+  }
+  const togglePersonalTask: Ctx['togglePersonalTask'] = (id) => mutate((d) => {
+    const now = Date.now()
+    return { ...d, personalTasks: (d.personalTasks ?? []).map((x) => (x.id === id ? { ...x, doneAt: x.doneAt ? null : now, updatedAt: now } : x)) }
+  })
+  const deletePersonalTask: Ctx['deletePersonalTask'] = (id) => mutate((d) => ({ ...d, personalTasks: (d.personalTasks ?? []).filter((x) => x.id !== id), tombstones: tomb(d, [id]) }))
 
   const upsertMember: Ctx['upsertMember'] = (m) => {
     const id = m.id ?? uid('m')
@@ -908,7 +936,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     user, config, setConfig, theme, setTheme, meId, me, setMeId, toast, notify,
     persistent, prefs, setPrefs, notifications, unread, markRead, markAllRead, clearNotifications, toastNotif, dismissToastNotif, centerOpen, setCenterOpen,
     enableNotifications, disableNotifications, sendTestPush,
-    upsertRoom, deleteRoom, upsertTask, deleteTask, completeTask, markTodo, unmarkTodo, assignRunning, setLogContributors, deleteLog, saveAutomation, deleteAutomation, pullEvents, startTimer, cancelTimer: cancelTimerFn, finishTimer, upsertMember, deleteMember, updateSettings,
+    upsertRoom, deleteRoom, upsertTask, deleteTask, completeTask, markTodo, unmarkTodo, assignRunning, setLogContributors, deleteLog, reassignLog, savePersonalTask, togglePersonalTask, deletePersonalTask, saveAutomation, deleteAutomation, pullEvents, startTimer, cancelTimer: cancelTimerFn, finishTimer, upsertMember, deleteMember, updateSettings,
     demoSkipped, setDemoSkipped, offlineSkipped, setOfflineSkipped,
     syncNow, connect, reconnect, createHouse, joinHouse, shareWith, disconnect, resetDemo,
   }

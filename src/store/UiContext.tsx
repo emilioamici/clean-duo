@@ -21,6 +21,9 @@ interface UiCtx {
   automationSheet: { id?: string; kind?: 'cycle' | 'shortcut' | 'alexa' } | null
   openAutomationSheet: (s: { id?: string; kind?: 'cycle' | 'shortcut' | 'alexa' } | null) => void
   switcherOpen: boolean
+  /** foglio «Nuovo task personale» (dal «+») */
+  personalSheet: boolean
+  openPersonalSheet: (o: boolean) => void
   openSwitcher: (o: boolean) => void
   celebration: CelebrationState
   /** Completa una task come membro corrente, con feedback aptico + animazione. */
@@ -46,6 +49,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [memberSheet, openMemberSheet] = useState<{ id?: string } | null>(null)
   const [automationSheet, openAutomationSheet] = useState<{ id?: string } | null>(null)
   const [switcherOpen, openSwitcher] = useState(false)
+  const [personalSheet, openPersonalSheet] = useState(false)
   const [celebration, setCelebration] = useState<CelebrationState>(null)
   const pending = useRef<{ taskId: string; origin?: { x: number; y: number }; roomId?: string } | null>(null)
 
@@ -95,7 +99,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
   }, [doComplete])
 
   return (
-    <Ctx.Provider value={{ tab, setTab, roomId, openRoom, taskSheet, openTaskSheet, roomSheet, openRoomSheet, memberSheet, openMemberSheet, automationSheet, openAutomationSheet, switcherOpen, openSwitcher, celebration, complete, finish, resumePending }}>
+    <Ctx.Provider value={{ tab, setTab, roomId, openRoom, taskSheet, openTaskSheet, roomSheet, openRoomSheet, memberSheet, openMemberSheet, automationSheet, openAutomationSheet, switcherOpen, openSwitcher, personalSheet, openPersonalSheet, celebration, complete, finish, resumePending }}>
       {children}
     </Ctx.Provider>
   )

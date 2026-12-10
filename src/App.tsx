@@ -7,6 +7,7 @@ import { RoomsView } from './components/RoomsView'
 import { SettingsView } from './components/SettingsView'
 import { MemberSheet, MemberSwitcher, RoomSheet, TaskSheet } from './components/Sheets'
 import { AutomationSheet } from './components/AutomationSheet'
+import { PersonalAddSheet, PersonalView } from './components/PersonalView'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { WhatsNew } from './components/WhatsNew'
 import { TodayView } from './components/TodayView'
@@ -57,6 +58,7 @@ export default function App() {
                 >
                   {tab === 'today' && <TodayView />}
                   {tab === 'rooms' && <RoomsView />}
+                  {tab === 'personal' && <PersonalView />}
                   {tab === 'ranking' && <RankingView />}
                   {tab === 'settings' && <SettingsView />}
                 </motion.div>
@@ -69,6 +71,7 @@ export default function App() {
             <RoomSheet />
             <MemberSheet />
             <AutomationSheet />
+            <PersonalAddSheet />
             <WhatsNew />
             <MemberSwitcher />
             <NotificationCenter />

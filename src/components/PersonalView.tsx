@@ -1,0 +1,210 @@
+import { motion } from 'framer-motion'
+import { Check, ChevronDown, Flag, Plus, Trash2 } from 'lucide-react'
+import { useMemo, useState, type FormEvent } from 'react'
+import { startOfDay } from '../lib/due'
+import { groupPersonal, personalDueLabel, personalTodayCount, quickDue, type PersonalPriority, type QuickDue } from '../lib/personal'
+import { t } from '../i18n'
+import { useApp } from '../store/AppContext'
+import { useUi } from '../store/UiContext'
+import type { PersonalTask } from '../types'
+import { Fab, MeChip, NotificationBell, SyncPill } from './Chrome'
+import { PageHeader, Sheet } from './ui'
+
+const PRIORITIES: PersonalPriority[] = [1, 2, 3, 4]
+/** Colori come in Todoist: p1 rosso, p2 arancio, p3 azzurro, p4 nessuno. */
+const PRIO_STYLE: Record<PersonalPriority, { ring: string; fill: string; text: string }> = {
+  1: { ring: 'border-exp', fill: 'bg-exp/15', text: 'text-exp' },
+  2: { ring: 'border-brand', fill: 'bg-brand/15', text: 'text-brand' },
+  3: { ring: 'border-trf', fill: 'bg-trf/15', text: 'text-trf' },
+  4: { ring: 'border-muted/60', fill: 'bg-transparent', text: 'text-muted' },
+}
+const prioLabel = (p: PersonalPriority) => t('Priorità {n}', { n: p })
+
+const DUE_CHIPS: Array<{ id: QuickDue; label: () => string }> = [
+  { id: 'today', label: () => t('Oggi') },
+  { id: 'tomorrow', label: () => t('Domani') },
+  { id: 'week', label: () => t('Prossima settimana') },
+  { id: 'none', label: () => t('Senza data') },
+]
+const toInput = (ms: number | null | undefined): string => { if (ms == null) return ''; const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+const fromInput = (v: string): number | null => { if (!v) return null; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d).getTime() }
+
+/** Scelta di scadenza e priorità, comune a «aggiungi» e «modifica». */
+function DuePriority({ due, onDue, prio, onPrio }: { due: number | null; onDue: (v: number | null) => void; prio: PersonalPriority; onPrio: (p: PersonalPriority) => void }) {
+  const now = Date.now()
+  const quick = DUE_CHIPS.map((c) => ({ ...c, value: quickDue(c.id, now) }))
+  const isQuick = quick.some((c) => c.value === due)
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        {quick.map((c) => <button key={c.id} type="button" className={`chip ${c.value === due ? 'chip-active' : ''}`} onClick={() => onDue(c.value)}>{c.label()}</button>)}
+        <input type="date" aria-label={t('Scadenza')} className={`chip !py-1 ${due !== null && !isQuick ? 'chip-active' : ''}`} value={toInput(due)} onChange={(e) => onDue(fromInput(e.target.value))} />
+      </div>
+      <div className="flex gap-2" role="radiogroup" aria-label={t('Priorità')}>
+        {PRIORITIES.map((p) => (
+          <button key={p} type="button" role="radio" aria-checked={prio === p} aria-label={prioLabel(p)} onClick={() => onPrio(p)}
+            className={`flex h-9 flex-1 items-center justify-center gap-1 rounded-full border text-xs font-bold transition active:scale-95 ${prio === p ? `${PRIO_STYLE[p].ring} ${PRIO_STYLE[p].fill} ${PRIO_STYLE[p].text}` : 'border-line text-muted'}`}>
+            <Flag size={14} className={prio === p ? 'fill-current' : ''} />{p}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Un task personale: cerchio da spuntare (colore = priorità), titolo, scadenza. Toccando il titolo si modifica. */
+function Row({ task, onEdit }: { task: PersonalTask; onEdit: () => void }) {
+  const { togglePersonalTask } = useApp()
+  const done = !!task.doneAt
+  const overdue = !done && task.dueAt != null && startOfDay(task.dueAt) < startOfDay(Date.now())
+  const st = PRIO_STYLE[task.priority]
+  return (
+    <motion.li layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card flex items-center gap-3 p-3">
+      <button type="button" aria-label={done ? t('Rimetti «{name}» da fare', { name: task.title }) : t('Completa «{name}»', { name: task.title })} onClick={() => { togglePersonalTask(task.id); try { navigator.vibrate?.(15) } catch { /* non supportato (iOS) */ } }}
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition active:scale-90 ${done ? 'border-transparent bg-inc text-onbrand' : `${st.ring} ${st.fill}`}`}>
+        {done && <Check size={16} strokeWidth={3.2} />}
+      </button>
+      <button type="button" className="min-w-0 flex-1 text-left" onClick={onEdit} aria-label={t('Modifica «{name}»', { name: task.title })}>
+        <span className={`block truncate font-semibold ${done ? 'text-muted line-through' : ''}`}>{task.title}</span>
+        {(task.dueAt != null || task.notes) && (
+          <span className="flex items-center gap-2 text-xs">
+            {task.dueAt != null && <span className={overdue ? 'font-semibold text-exp' : done ? 'text-muted' : startOfDay(task.dueAt) === startOfDay(Date.now()) ? 'font-semibold text-inc' : 'text-muted'}>{personalDueLabel(task.dueAt)}</span>}
+            {task.notes && <span className="truncate text-muted">{task.notes}</span>}
+          </span>
+        )}
+      </button>
+      {!done && task.priority < 4 && <Flag size={15} className={`shrink-0 fill-current ${st.text}`} aria-label={prioLabel(task.priority)} />}
+    </motion.li>
+  )
+}
+
+function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }) {
+  const { savePersonalTask, deletePersonalTask } = useApp()
+  const [title, setTitle] = useState(task.title)
+  const [notes, setNotes] = useState(task.notes ?? '')
+  const [due, setDue] = useState<number | null>(task.dueAt ?? null)
+  const [prio, setPrio] = useState<PersonalPriority>(task.priority)
+  const save = () => { if (!title.trim()) return; savePersonalTask({ id: task.id, title, notes: notes.trim() || undefined, dueAt: due, priority: prio }); onClose() }
+  return (
+    <div>
+      <label className="label">{t('Task')}</label>
+      <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+      <label className="label">{t('Note')}</label>
+      <textarea className="field min-h-[72px]" value={notes} onChange={(e) => setNotes(e.target.value)} />
+      <label className="label">{t('Scadenza e priorità')}</label>
+      <DuePriority due={due} onDue={setDue} prio={prio} onPrio={setPrio} />
+      <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={!title.trim()} onClick={save}>{t('Salva')}</button>
+      <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { deletePersonalTask(task.id); onClose() }}><Trash2 size={16} /> {t('Elimina')}</button>
+    </div>
+  )
+}
+
+function Section({ title, count, tone, children }: { title: string; count: number; tone?: string; children: React.ReactNode }) {
+  if (count === 0) return null
+  return (
+    <section>
+      <h3 className={`mb-2 flex items-center gap-2 px-1 text-sm font-bold ${tone ?? ''}`}>{title}<span className="text-xs font-semibold text-muted">{count}</span></h3>
+      <ul className="space-y-2">{children}</ul>
+    </section>
+  )
+}
+
+/** Aggiungi un task personale: titolo, scadenza e priorità. Usato nella pagina e nel foglio del «+». */
+export function PersonalAddForm({ onAdded, autoFocus }: { onAdded?: () => void; autoFocus?: boolean }) {
+  const { savePersonalTask, notify } = useApp()
+  const [title, setTitle] = useState('')
+  const [due, setDue] = useState<number | null>(null)
+  const [prio, setPrio] = useState<PersonalPriority>(4)
+  const add = (e: FormEvent) => {
+    e.preventDefault()
+    if (!title.trim() || !savePersonalTask({ title, dueAt: due, priority: prio })) return
+    setTitle(''); setDue(null); setPrio(4)
+    onAdded?.()
+    if (onAdded) notify(t('Aggiunto ai task personali'))
+  }
+  return (
+    <form onSubmit={add} className={onAdded ? 'space-y-3' : 'card space-y-3 p-3'}>
+      <div className="flex gap-2">
+        <input className="field" placeholder={t('Aggiungi un task personale')} value={title} onChange={(e) => setTitle(e.target.value)} aria-label={t('Aggiungi un task personale')} autoFocus={autoFocus} />
+        <button type="submit" className="glass-btn btn-primary !px-3.5" disabled={!title.trim()} aria-label={t('Aggiungi')}><Plus size={20} strokeWidth={2.8} /></button>
+      </div>
+      <DuePriority due={due} onDue={setDue} prio={prio} onPrio={setPrio} />
+    </form>
+  )
+}
+
+/** Foglio «Nuovo task personale», aperto dal «+». */
+export function PersonalAddSheet() {
+  const { me } = useApp()
+  const { personalSheet, openPersonalSheet, openSwitcher } = useUi()
+  const close = () => openPersonalSheet(false)
+  return (
+    <Sheet open={personalSheet} onClose={close} title={t('Nuovo task personale')}>
+      {me ? <PersonalAddForm autoFocus onAdded={close} /> : (
+        <div className="text-center">
+          <p className="text-sm text-muted">{t('Scegli prima chi sei per vedere i tuoi task personali.')}</p>
+          <button type="button" className="glass-btn btn-primary mt-3" onClick={() => { close(); openSwitcher(true) }}>{t('Chi sei?')}</button>
+        </div>
+      )}
+    </Sheet>
+  )
+}
+
+/**
+ * «Task personali», come Todoist: ognuno ha i suoi (non danno stelle), con scadenza e priorità.
+ * Stanno nel file della casa (si sincronizzano tra i dispositivi) ma ogni membro vede solo i propri.
+ */
+export function PersonalView() {
+  const { db, me } = useApp()
+  const { openSwitcher, openTaskSheet } = useUi()
+  const [editId, setEditId] = useState<string | null>(null)
+  const [showDone, setShowDone] = useState(false)
+  const groups = useMemo(() => groupPersonal(db.personalTasks, me?.id), [db.personalTasks, me?.id])
+  const editing = db.personalTasks?.find((x) => x.id === editId && x.memberId === me?.id)
+  const total = groups.overdue.length + groups.today.length + groups.upcoming.length + groups.nodate.length
+  const todayCount = personalTodayCount(groups)
+
+  return (
+    <div>
+      <PageHeader
+        title={t('Personali')}
+        subtitle={me && todayCount > 0 ? t('{n} da fare oggi', { n: todayCount }) : t('Task personali: solo tuoi, senza stelle')}
+        right={<div className="flex md:hidden items-center gap-2"><SyncPill /><NotificationBell /><MeChip /></div>}
+      />
+
+      {!me ? (
+        <div className="card p-4 text-center">
+          <p className="text-sm text-muted">{t('Scegli prima chi sei per vedere i tuoi task personali.')}</p>
+          <button type="button" className="glass-btn btn-primary mt-3" onClick={() => openSwitcher(true)}>{t('Chi sei?')}</button>
+        </div>
+      ) : (
+        <div className="mx-auto max-w-2xl space-y-5">
+          <PersonalAddForm />
+
+          {total === 0 && groups.done.length === 0 && <p className="px-2 py-6 text-center text-sm text-muted">{t('Nessun task personale: aggiungi il primo qui sopra.')}</p>}
+          {total === 0 && groups.done.length > 0 && <p className="px-2 py-4 text-center text-sm text-muted">{t('Tutto fatto! 🎉')}</p>}
+
+          <Section title={t('In ritardo')} count={groups.overdue.length} tone="text-exp">{groups.overdue.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>
+          <Section title={t('Oggi')} count={groups.today.length}>{groups.today.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>
+          <Section title={t('In arrivo')} count={groups.upcoming.length}>{groups.upcoming.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>
+          <Section title={t('Senza data')} count={groups.nodate.length}>{groups.nodate.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>
+
+          {groups.done.length > 0 && (
+            <section>
+              <button type="button" className="mb-2 flex w-full items-center gap-2 px-1 text-left text-sm font-bold text-muted" aria-expanded={showDone} onClick={() => setShowDone((v) => !v)}>
+                {t('Completati')}<span className="text-xs font-semibold">{groups.done.length}</span>
+                <ChevronDown size={16} className={`ml-auto transition-transform ${showDone ? 'rotate-180' : ''}`} />
+              </button>
+              {showDone && <ul className="space-y-2">{groups.done.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</ul>}
+            </section>
+          )}
+        </div>
+      )}
+
+      <Fab label={t('Nuova azione')} onClick={() => openTaskSheet({})} />
+      <Sheet open={!!editing} onClose={() => setEditId(null)} title={t('Modifica task personale')}>
+        {editing && <EditForm key={editing.id} task={editing} onClose={() => setEditId(null)} />}
+      </Sheet>
+    </div>
+  )
+}
