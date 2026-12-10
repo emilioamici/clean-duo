@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.51', date: '2026-12-10',
+    title: { it: 'Impostazioni nell\'avatar in alto a destra', en: 'Settings in the avatar at the top right' },
+    items: [
+      { it: 'Le Impostazioni si aprono toccando il tuo avatar in alto a destra e non sono più nella barra in basso (né nella barra laterale su tablet e computer). L\'avatar c\'è in tutte le schede.', en: 'Settings now open by tapping your avatar at the top right and are no longer in the bottom bar (nor in the sidebar on tablet and computer). The avatar is on every tab.' },
+    ],
+  },
+  {
     version: '1.0.50', date: '2026-12-10',
     title: { it: 'Task personali, Sfida più ordinata e completamenti riassegnabili', en: 'Personal tasks, a tidier Challenge page and reassignable completions' },
     items: [
