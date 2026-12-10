@@ -24,19 +24,44 @@ export function Background() {
   )
 }
 
-/** Pulsante flottante «+». Si disegna nello strato fisso della schermata (le pagine hanno animazioni che altrimenti lo farebbero scorrere). Nascosto su tablet/desktop dove è presente nella barra laterale. */
+/**
+ * Pulsante flottante «+»: tocca e scegli cosa aggiungere, come in Money Duo (due voci di vetro sopra il pulsante: una nuova azione di casa
+ * o un task personale). Si disegna nello strato fisso della schermata (le pagine hanno animazioni che altrimenti lo farebbero scorrere).
+ * Nascosto su tablet/desktop dove le due azioni sono nella barra laterale. `onClick` apre «Nuova azione».
+ */
 export function Fab({ label, onClick }: { label: string; onClick: () => void }) {
   const [host, setHost] = useState<HTMLElement | null>(null)
+  const [open, setOpen] = useState(false)
+  const { openPersonalSheet } = useUi()
   useEffect(() => setHost(document.getElementById('shell-overlay')), [])
   if (!host) return null
+  const choose = (fn: () => void) => () => { setOpen(false); fn() }
+  const items = [
+    { id: 'personal', label: t('Task personale'), icon: <SquareCheckBig size={18} className="text-brand" />, run: choose(() => openPersonalSheet(true)) },
+    { id: 'task', label: label, icon: <ClipboardPlus size={18} className="text-brand" />, run: choose(onClick) },
+  ]
   return createPortal(
-    <motion.button
-      whileTap={{ scale: 0.9 }} onClick={onClick} aria-label={label}
-      className="glass-btn btn-primary pointer-events-auto absolute right-5 !h-14 !w-14 !p-0 shadow-[0_6px_18px_-6px_rgb(var(--ink)/0.45)] md:hidden"
-      style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}
-    >
-      <Plus size={26} strokeWidth={2.6} />
-    </motion.button>,
+    <>
+      <AnimatePresence>
+        {open && <motion.div key="dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-auto absolute inset-0 bg-ink/30 md:hidden" onClick={() => setOpen(false)} />}
+      </AnimatePresence>
+      <div className="pointer-events-none absolute right-5 flex flex-col items-end gap-3 md:hidden" style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}>
+        <AnimatePresence>
+          {open && items.map((it, i) => (
+            <motion.button key={it.id} type="button" initial={{ opacity: 0, y: 12, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }} transition={{ delay: (items.length - 1 - i) * 0.04 }}
+              onClick={it.run} className="glass-strong pointer-events-auto flex items-center gap-2 !rounded-2xl py-3 pl-4 pr-5 text-sm font-semibold">
+              {it.icon}{it.label}
+            </motion.button>
+          ))}
+        </AnimatePresence>
+        <motion.button
+          whileTap={{ scale: 0.9 }} onClick={() => setOpen((o) => !o)} aria-label={open ? t('Chiudi') : t('Aggiungi')} aria-expanded={open}
+          className="glass-btn btn-primary pointer-events-auto !h-14 !w-14 !p-0 shadow-[0_6px_18px_-6px_rgb(var(--ink)/0.45)]"
+        >
+          <motion.span animate={{ rotate: open ? 45 : 0 }} transition={{ type: 'spring', stiffness: 400, damping: 26 }} className="flex"><Plus size={26} strokeWidth={2.6} /></motion.span>
+        </motion.button>
+      </div>
+    </>,
     host,
   )
 }
@@ -78,7 +103,7 @@ export function BottomNav() {
 
 /** Barra di navigazione laterale per desktop e tablet. */
 export function SidebarNav() {
-  const { tab, setTab, openTaskSheet } = useUi()
+  const { tab, setTab, openTaskSheet, openPersonalSheet } = useUi()
   const { db, me } = useApp()
   const badge = useMemo(() => db.tasks.filter((x) => ['overdue', 'today'].includes(urgencyOf(x)) && !isRunning(x)).length, [db.tasks])
   const TABS: { id: TabId; label: string; icon: typeof ListChecks }[] = [
@@ -108,6 +133,10 @@ export function SidebarNav() {
         >
           <Plus size={18} strokeWidth={2.6} />
           <span>{t('Nuova azione')}</span>
+        </button>
+        <button onClick={() => openPersonalSheet(true)} className="glass-btn -mt-3 w-full !py-2.5 text-sm transition active:scale-95">
+          <SquareCheckBig size={16} />
+          <span>{t('Nuovo task personale')}</span>
         </button>
 
         {/* Navigation links */}

@@ -597,4 +597,7 @@ export const EN: Record<string, string> = {
   "Chiamare la nonna": "Call grandma",
   "Rinnovare l’abbonamento": "Renew the subscription",
   "Controllare le offerte": "Check the offers",
+  "Task personale": "Personal task",
+  "Nuovo task personale": "New personal task",
+  "Aggiunto ai task personali": "Added to your personal tasks",
 }

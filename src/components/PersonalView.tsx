@@ -7,7 +7,7 @@ import { t } from '../i18n'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { PersonalTask } from '../types'
-import { MeChip, NotificationBell, SyncPill } from './Chrome'
+import { Fab, MeChip, NotificationBell, SyncPill } from './Chrome'
 import { PageHeader, Sheet } from './ui'
 
 const PRIORITIES: PersonalPriority[] = [1, 2, 3, 4]
@@ -109,29 +109,60 @@ function Section({ title, count, tone, children }: { title: string; count: numbe
   )
 }
 
+/** Aggiungi un task personale: titolo, scadenza e priorità. Usato nella pagina e nel foglio del «+». */
+export function PersonalAddForm({ onAdded, autoFocus }: { onAdded?: () => void; autoFocus?: boolean }) {
+  const { savePersonalTask, notify } = useApp()
+  const [title, setTitle] = useState('')
+  const [due, setDue] = useState<number | null>(null)
+  const [prio, setPrio] = useState<PersonalPriority>(4)
+  const add = (e: FormEvent) => {
+    e.preventDefault()
+    if (!title.trim() || !savePersonalTask({ title, dueAt: due, priority: prio })) return
+    setTitle(''); setDue(null); setPrio(4)
+    onAdded?.()
+    if (onAdded) notify(t('Aggiunto ai task personali'))
+  }
+  return (
+    <form onSubmit={add} className={onAdded ? 'space-y-3' : 'card space-y-3 p-3'}>
+      <div className="flex gap-2">
+        <input className="field" placeholder={t('Aggiungi un task personale')} value={title} onChange={(e) => setTitle(e.target.value)} aria-label={t('Aggiungi un task personale')} autoFocus={autoFocus} />
+        <button type="submit" className="glass-btn btn-primary !px-3.5" disabled={!title.trim()} aria-label={t('Aggiungi')}><Plus size={20} strokeWidth={2.8} /></button>
+      </div>
+      <DuePriority due={due} onDue={setDue} prio={prio} onPrio={setPrio} />
+    </form>
+  )
+}
+
+/** Foglio «Nuovo task personale», aperto dal «+». */
+export function PersonalAddSheet() {
+  const { me } = useApp()
+  const { personalSheet, openPersonalSheet, openSwitcher } = useUi()
+  const close = () => openPersonalSheet(false)
+  return (
+    <Sheet open={personalSheet} onClose={close} title={t('Nuovo task personale')}>
+      {me ? <PersonalAddForm autoFocus onAdded={close} /> : (
+        <div className="text-center">
+          <p className="text-sm text-muted">{t('Scegli prima chi sei per vedere i tuoi task personali.')}</p>
+          <button type="button" className="glass-btn btn-primary mt-3" onClick={() => { close(); openSwitcher(true) }}>{t('Chi sei?')}</button>
+        </div>
+      )}
+    </Sheet>
+  )
+}
+
 /**
  * «Task personali», come Todoist: ognuno ha i suoi (non danno stelle), con scadenza e priorità.
  * Stanno nel file della casa (si sincronizzano tra i dispositivi) ma ogni membro vede solo i propri.
  */
 export function PersonalView() {
-  const { db, me, savePersonalTask } = useApp()
-  const { openSwitcher } = useUi()
-  const [title, setTitle] = useState('')
-  const [due, setDue] = useState<number | null>(null)
-  const [prio, setPrio] = useState<PersonalPriority>(4)
+  const { db, me } = useApp()
+  const { openSwitcher, openTaskSheet } = useUi()
   const [editId, setEditId] = useState<string | null>(null)
   const [showDone, setShowDone] = useState(false)
   const groups = useMemo(() => groupPersonal(db.personalTasks, me?.id), [db.personalTasks, me?.id])
   const editing = db.personalTasks?.find((x) => x.id === editId && x.memberId === me?.id)
   const total = groups.overdue.length + groups.today.length + groups.upcoming.length + groups.nodate.length
   const todayCount = personalTodayCount(groups)
-
-  const add = (e: FormEvent) => {
-    e.preventDefault()
-    if (!title.trim()) return
-    savePersonalTask({ title, dueAt: due, priority: prio })
-    setTitle(''); setDue(null); setPrio(4)
-  }
 
   return (
     <div>
@@ -148,13 +179,7 @@ export function PersonalView() {
         </div>
       ) : (
         <div className="mx-auto max-w-2xl space-y-5">
-          <form onSubmit={add} className="card space-y-3 p-3">
-            <div className="flex gap-2">
-              <input className="field" placeholder={t('Aggiungi un task personale')} value={title} onChange={(e) => setTitle(e.target.value)} aria-label={t('Aggiungi un task personale')} />
-              <button type="submit" className="glass-btn btn-primary !px-3.5" disabled={!title.trim()} aria-label={t('Aggiungi')}><Plus size={20} strokeWidth={2.8} /></button>
-            </div>
-            <DuePriority due={due} onDue={setDue} prio={prio} onPrio={setPrio} />
-          </form>
+          <PersonalAddForm />
 
           {total === 0 && groups.done.length === 0 && <p className="px-2 py-6 text-center text-sm text-muted">{t('Nessun task personale: aggiungi il primo qui sopra.')}</p>}
           {total === 0 && groups.done.length > 0 && <p className="px-2 py-4 text-center text-sm text-muted">{t('Tutto fatto! 🎉')}</p>}
@@ -176,6 +201,7 @@ export function PersonalView() {
         </div>
       )}
 
+      <Fab label={t('Nuova azione')} onClick={() => openTaskSheet({})} />
       <Sheet open={!!editing} onClose={() => setEditId(null)} title={t('Modifica task personale')}>
         {editing && <EditForm key={editing.id} task={editing} onClose={() => setEditId(null)} />}
       </Sheet>
