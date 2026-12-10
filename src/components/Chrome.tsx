@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, BellRing, CheckCheck, ClipboardPlus, Cloud, CloudCheck, CloudOff, LayoutGrid, ListChecks, Loader2, Plus, RefreshCw, Settings, SquareCheckBig, Star, TriangleAlert, Trophy, UserPlus, X } from 'lucide-react'
+import { Bell, BellRing, CheckCheck, ClipboardPlus, Cloud, CloudCheck, CloudOff, LayoutGrid, ListChecks, Loader2, Plus, RefreshCw, SquareCheckBig, Star, TriangleAlert, Trophy, UserPlus, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { TabId } from '../types'
@@ -75,7 +75,6 @@ export function BottomNav() {
     { id: 'rooms', label: t('Stanze'), icon: LayoutGrid },
     { id: 'personal', label: t('Task personali'), icon: SquareCheckBig },
     { id: 'ranking', label: t('Sfida'), icon: Trophy },
-    { id: 'settings', label: t('Impostazioni'), icon: Settings },
   ]
 
   return (
@@ -111,7 +110,6 @@ export function SidebarNav() {
     { id: 'rooms', label: t('Stanze'), icon: LayoutGrid },
     { id: 'personal', label: t('Task personali'), icon: SquareCheckBig },
     { id: 'ranking', label: t('Sfida'), icon: Trophy },
-    { id: 'settings', label: t('Impostazioni'), icon: Settings },
   ]
 
   return (
@@ -213,13 +211,22 @@ export function SyncPill() {
   )
 }
 
-/** Chi sta usando l'app. Non è un pulsante: il profilo non si cambia da qui (lo decide l'accesso con Google o «Sono io» in Impostazioni). */
+/**
+ * Avatar di chi sta usando l'app, in alto a destra: tocca per aprire le Impostazioni (non sono più nella barra in basso).
+ * Il profilo non si cambia da qui: lo decide l'accesso con Google o «Sono io» in Impostazioni.
+ */
 export function MeChip() {
   const { me } = useApp()
+  const { tab, setTab } = useUi()
+  const active = tab === 'settings'
   return (
-    <span className="glass-btn !p-1" role="img" aria-label={me ? t('Profilo: {name}', { name: me.name }) : t('Profilo')}>
+    <button
+      type="button" onClick={() => setTab('settings')} aria-current={active ? 'page' : undefined}
+      aria-label={me ? t('Impostazioni (profilo: {name})', { name: me.name }) : t('Impostazioni')}
+      className={`glass-btn !p-1 transition active:scale-90 ${active ? 'ring-2 ring-brand' : ''}`}
+    >
       <Avatar member={me} size={30} />
-    </span>
+    </button>
   )
 }
 

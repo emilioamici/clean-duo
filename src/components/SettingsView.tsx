@@ -6,7 +6,7 @@ import { THEME_NAME } from '../lib/theme'
 import { timeAgo } from '../lib/stats'
 import { LANG_NAME, getLangPref, t, useLang } from '../i18n'
 import { useApp } from '../store/AppContext'
-import { NotificationBell, SyncPill } from './Chrome'
+import { MeChip, NotificationBell, SyncPill } from './Chrome'
 import { AppearanceCard } from './AppearanceCard'
 import { MascotPeek } from './Mascots'
 import { FamilyCard } from './FamilyCard'
@@ -45,7 +45,7 @@ export function SettingsView() {
         subtitle={t('Casa, membri e sincronizzazione')}
         right={
           <div className="flex md:hidden items-center gap-2">
-            <SyncPill /><NotificationBell />
+            <SyncPill /><NotificationBell /><MeChip />
           </div>
         }
       />
