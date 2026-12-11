@@ -1,6 +1,6 @@
-import { motion } from 'framer-motion'
-import { AlarmClock, Check, ChevronDown, Flag, Plus, Trash2 } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { animate, motion, useMotionValue } from 'framer-motion'
+import { AlarmClock, Check, ChevronDown, Copy, Flag, Plus, StickyNote, Trash2 } from 'lucide-react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { DAY, startOfDay } from '../lib/due'
 import { validTime } from '../lib/reminders'
 import { groupPersonal, personalAlarmAt, personalDueLabel, personalTodayCount, quickDue, type PersonalPriority, type QuickDue } from '../lib/personal'
@@ -70,38 +70,76 @@ function DuePriority({ due, onDue, time, onTime, prio, onPrio }: { due: number |
   )
 }
 
-/** Un task personale: cerchio da spuntare (colore = priorità), titolo, scadenza. Toccando il titolo si modifica. */
+/** Larghezza dei pulsanti che compaiono scorrendo il task verso sinistra (Duplica, Elimina). */
+const SWIPE_W = 160
+
+/** Copia di un task personale: stesso titolo, note, scadenza, ora e priorità, da fare. */
+const copyOf = (x: PersonalTask) => ({ title: x.title, notes: x.notes, dueAt: x.dueAt ?? null, time: x.time ?? null, priority: x.priority })
+
+/**
+ * Un task personale: cerchio da spuntare (colore = priorità), titolo, scadenza; le note sotto, su due righe.
+ * Toccando il titolo si modifica; scorrendo verso sinistra compaiono «Duplica» ed «Elimina».
+ */
 function Row({ task, onEdit }: { task: PersonalTask; onEdit: () => void }) {
-  const { togglePersonalTask } = useApp()
+  const { togglePersonalTask, savePersonalTask, deletePersonalTask, notify } = useApp()
   const done = !!task.doneAt
   const alarm = personalAlarmAt(task)
   // in ritardo: giorno passato, o oggi con l'ora già passata
   const overdue = !done && task.dueAt != null && (startOfDay(task.dueAt) < startOfDay(Date.now()) || (alarm !== null && alarm < Date.now()))
   const st = PRIO_STYLE[task.priority]
+  const [noteOpen, setNoteOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  const x = useMotionValue(0)
+  // dopo un trascinamento il tocco che lo chiude non deve aprire il task o spuntarlo
+  const dragged = useRef(false)
+  const snap = (o: boolean) => { setOpen(o); void animate(x, o ? -SWIPE_W : 0, { type: 'spring', stiffness: 520, damping: 42 }) }
+  const guard = (fn: () => void) => () => { if (dragged.current) return; if (open) { snap(false); return } fn() }
+  const duplicate = () => { snap(false); if (savePersonalTask(copyOf(task))) notify(t('Task duplicato')) }
+  const remove = () => { deletePersonalTask(task.id); notify(t('Task eliminato')) }
   return (
-    <motion.li layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card flex items-center gap-3 p-3">
-      <button type="button" aria-label={done ? t('Rimetti «{name}» da fare', { name: task.title }) : t('Completa «{name}»', { name: task.title })} onClick={() => { togglePersonalTask(task.id); try { navigator.vibrate?.(15) } catch { /* non supportato (iOS) */ } }}
-        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition active:scale-90 ${done ? 'border-transparent bg-inc text-onbrand' : `${st.ring} ${st.fill}`}`}>
-        {done && <Check size={16} strokeWidth={3.2} />}
-      </button>
-      <button type="button" className="min-w-0 flex-1 text-left" onClick={onEdit} aria-label={t('Modifica «{name}»', { name: task.title })}>
-        <span className={`block truncate font-semibold ${done ? 'text-muted line-through' : ''}`}>{task.title}</span>
-        {(task.dueAt != null || task.notes) && (
-          <span className="flex items-center gap-2 text-xs">
-            {task.dueAt != null && <span className={`inline-flex items-center gap-1 ${overdue ? 'font-semibold text-exp' : done ? 'text-muted' : startOfDay(task.dueAt) === startOfDay(Date.now()) ? 'font-semibold text-inc' : 'text-muted'}`}>
-              {personalDueLabel(task.dueAt)}{alarm !== null && <><AlarmClock size={12} aria-hidden className="ml-0.5" />{task.time}</>}
-            </span>}
-            {task.notes && <span className="truncate text-muted">{task.notes}</span>}
-          </span>
+    <motion.li layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -60 }} className="card relative overflow-hidden">
+      <div className="absolute inset-y-0 right-0 flex" style={{ width: SWIPE_W }} aria-hidden={!open}>
+        <button type="button" tabIndex={open ? 0 : -1} onClick={duplicate} className="flex flex-1 flex-col items-center justify-center gap-1 bg-trf/20 text-xs font-bold text-trf active:opacity-80">
+          <Copy size={18} />{t('Duplica')}
+        </button>
+        <button type="button" tabIndex={open ? 0 : -1} onClick={remove} className="flex flex-1 flex-col items-center justify-center gap-1 bg-exp/20 text-xs font-bold text-exp active:opacity-80">
+          <Trash2 size={18} />{t('Elimina')}
+        </button>
+      </div>
+      <motion.div
+        style={{ x }} className="relative bg-surface" data-swipe
+        drag="x" dragDirectionLock dragMomentum={false} dragConstraints={{ left: -SWIPE_W, right: 0 }} dragElastic={{ left: 0.15, right: 0 }}
+        onDragStart={() => { dragged.current = true }}
+        onDragEnd={(_, info) => { snap(x.get() < -SWIPE_W / 2 || info.velocity.x < -500); window.setTimeout(() => { dragged.current = false }, 50) }}
+      >
+        <div className="flex items-center gap-3 p-3">
+          <button type="button" aria-label={done ? t('Rimetti «{name}» da fare', { name: task.title }) : t('Completa «{name}»', { name: task.title })} onClick={guard(() => { togglePersonalTask(task.id); try { navigator.vibrate?.(15) } catch { /* non supportato (iOS) */ } })}
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition active:scale-90 ${done ? 'border-transparent bg-inc text-onbrand' : `${st.ring} ${st.fill}`}`}>
+            {done && <Check size={16} strokeWidth={3.2} />}
+          </button>
+          <button type="button" className="min-w-0 flex-1 text-left" onClick={guard(onEdit)} aria-label={t('Modifica «{name}»', { name: task.title })}>
+            <span className={`block truncate font-semibold ${done ? 'text-muted line-through' : ''}`}>{task.title}</span>
+            {task.dueAt != null && (
+              <span className={`inline-flex items-center gap-1 text-xs ${overdue ? 'font-semibold text-exp' : done ? 'text-muted' : startOfDay(task.dueAt) === startOfDay(Date.now()) ? 'font-semibold text-inc' : 'text-muted'}`}>
+                {personalDueLabel(task.dueAt)}{alarm !== null && <><AlarmClock size={12} aria-hidden className="ml-0.5" />{task.time}</>}
+              </span>
+            )}
+          </button>
+          {!done && task.priority < 4 && <Flag size={15} className={`shrink-0 fill-current ${st.text}`} aria-label={prioLabel(task.priority)} />}
+        </div>
+        {task.notes && (
+          <button type="button" onClick={guard(() => setNoteOpen((o) => !o))} aria-expanded={noteOpen} className="flex w-full items-start gap-2 border-t border-line/60 px-3 py-2 text-left text-xs text-muted">
+            <StickyNote size={13} className="mt-0.5 shrink-0 text-brand" />
+            <span className={noteOpen ? 'whitespace-pre-wrap' : 'line-clamp-2'}>{task.notes}</span>
+          </button>
         )}
-      </button>
-      {!done && task.priority < 4 && <Flag size={15} className={`shrink-0 fill-current ${st.text}`} aria-label={prioLabel(task.priority)} />}
+      </motion.div>
     </motion.li>
   )
 }
 
 function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }) {
-  const { savePersonalTask, deletePersonalTask } = useApp()
+  const { savePersonalTask, deletePersonalTask, notify } = useApp()
   const [title, setTitle] = useState(task.title)
   const [notes, setNotes] = useState(task.notes ?? '')
   const [due, setDue] = useState<number | null>(task.dueAt ?? null)
@@ -113,11 +151,14 @@ function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }
       <label className="label">{t('Task')}</label>
       <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
       <label className="label">{t('Note')}</label>
-      <textarea className="field min-h-[72px]" value={notes} onChange={(e) => setNotes(e.target.value)} />
+      <textarea className="field min-h-[96px]" placeholder={t('Descrizione, dettagli, link…')} value={notes} onChange={(e) => setNotes(e.target.value)} />
       <label className="label">{t('Scadenza, ora e priorità')}</label>
       <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
       <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={!title.trim()} onClick={save}>{t('Salva')}</button>
-      <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { deletePersonalTask(task.id); onClose() }}><Trash2 size={16} /> {t('Elimina')}</button>
+      <div className="mt-3 flex gap-2">
+        <button type="button" className="glass-btn flex-1" onClick={() => { if (savePersonalTask(copyOf(task))) notify(t('Task duplicato')); onClose() }}><Copy size={16} /> {t('Duplica')}</button>
+        <button type="button" className="glass-btn btn-danger flex-1" onClick={() => { deletePersonalTask(task.id); onClose() }}><Trash2 size={16} /> {t('Elimina')}</button>
+      </div>
     </div>
   )
 }
@@ -138,11 +179,12 @@ export function PersonalAddForm({ onAdded, autoFocus }: { onAdded?: () => void; 
   const [title, setTitle] = useState('')
   const [due, setDue] = useState<number | null>(null)
   const [time, setTime] = useState<string | null>(null)
+  const [notes, setNotes] = useState('')
   const [prio, setPrio] = useState<PersonalPriority>(4)
   const add = (e: FormEvent) => {
     e.preventDefault()
-    if (!title.trim() || !savePersonalTask({ title, dueAt: due, time: due === null ? null : time, priority: prio })) return
-    setTitle(''); setDue(null); setTime(null); setPrio(4)
+    if (!title.trim() || !savePersonalTask({ title, notes: notes.trim() || undefined, dueAt: due, time: due === null ? null : time, priority: prio })) return
+    setTitle(''); setNotes(''); setDue(null); setTime(null); setPrio(4)
     onAdded?.()
     if (onAdded) notify(t('Aggiunto ai task personali'))
   }
@@ -152,6 +194,10 @@ export function PersonalAddForm({ onAdded, autoFocus }: { onAdded?: () => void; 
         <input className="field" placeholder={t('Aggiungi un task personale')} value={title} onChange={(e) => setTitle(e.target.value)} aria-label={t('Aggiungi un task personale')} autoFocus={autoFocus} />
         <button type="submit" className="glass-btn btn-primary !px-3.5" disabled={!title.trim()} aria-label={t('Aggiungi')}><Plus size={20} strokeWidth={2.8} /></button>
       </div>
+      {/* nella pagina le note compaiono quando si inizia a scrivere il titolo; nel foglio del «+» ci sono sempre */}
+      {(onAdded || title.trim() || notes) && (
+        <textarea className="field min-h-[64px] text-sm" placeholder={t('Note (facoltative): descrizione, dettagli, link…')} aria-label={t('Note')} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      )}
       <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
     </form>
   )
