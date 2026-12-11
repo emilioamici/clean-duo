@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.53', date: '2026-12-11',
+    title: { it: 'Riepilogo e badge dei task personali', en: 'Personal tasks summary and badge' },
+    items: [
+      { it: 'In cima ai task personali c\'è un riepilogo come nella pagina Oggi: quanti ne hai da fare oggi, quanti sono in ritardo, quanti ne hai completati oggi con la barra della giornata, e quanti ne arrivano nei prossimi 7 giorni.', en: 'Personal tasks now open with a summary like the Today page: how many you have to do today, how many are late, how many you completed today with the day\'s progress bar, and how many are coming up in the next 7 days.' },
+      { it: 'La scheda dei task personali nella barra in basso (e nella barra laterale) mostra il numero dei task in ritardo, contando anche quelli di oggi con l\'ora già passata.', en: 'The personal tasks tab in the bottom bar (and the sidebar) shows how many tasks are late, including today\'s ones whose time has passed.' },
+    ],
+  },
+  {
     version: '1.0.52', date: '2026-12-11',
     title: { it: 'Task personali: ora con notifica, note, duplica ed elimina con lo swipe', en: 'Personal tasks: time with notification, notes, swipe to duplicate or delete' },
     items: [
