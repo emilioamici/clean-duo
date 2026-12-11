@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion'
-import { Check, ChevronDown, Flag, Plus, Trash2 } from 'lucide-react'
+import { AlarmClock, Check, ChevronDown, Flag, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
-import { startOfDay } from '../lib/due'
-import { groupPersonal, personalDueLabel, personalTodayCount, quickDue, type PersonalPriority, type QuickDue } from '../lib/personal'
+import { DAY, startOfDay } from '../lib/due'
+import { validTime } from '../lib/reminders'
+import { groupPersonal, personalAlarmAt, personalDueLabel, personalTodayCount, quickDue, type PersonalPriority, type QuickDue } from '../lib/personal'
 import { t } from '../i18n'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
@@ -29,17 +30,34 @@ const DUE_CHIPS: Array<{ id: QuickDue; label: () => string }> = [
 const toInput = (ms: number | null | undefined): string => { if (ms == null) return ''; const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const fromInput = (v: string): number | null => { if (!v) return null; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d).getTime() }
 
-/** Scelta di scadenza e priorità, comune a «aggiungi» e «modifica». */
-function DuePriority({ due, onDue, prio, onPrio }: { due: number | null; onDue: (v: number | null) => void; prio: PersonalPriority; onPrio: (p: PersonalPriority) => void }) {
+/** Scelta di scadenza, ora (facoltativa: a quell'ora arriva una notifica) e priorità, comune a «aggiungi» e «modifica». */
+function DuePriority({ due, onDue, time, onTime, prio, onPrio }: { due: number | null; onDue: (v: number | null) => void; time: string | null; onTime: (v: string | null) => void; prio: PersonalPriority; onPrio: (p: PersonalPriority) => void }) {
+  const { prefs } = useApp()
   const now = Date.now()
   const quick = DUE_CHIPS.map((c) => ({ ...c, value: quickDue(c.id, now) }))
   const isQuick = quick.some((c) => c.value === due)
+  const setDue = (v: number | null) => { onDue(v); if (v === null) onTime(null) }
+  // un'ora senza data vale per oggi (o per domani, se oggi quell'ora è già passata)
+  const setTime = (v: string) => {
+    if (!validTime(v)) { onTime(null); return }
+    onTime(v)
+    if (due === null) { const today = startOfDay(Date.now()); onDue((personalAlarmAt({ dueAt: today, time: v }) ?? 0) > Date.now() ? today : today + DAY) }
+  }
+  const notifOff = !!time && !prefs.systemNotif && !prefs.pushEnabled
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        {quick.map((c) => <button key={c.id} type="button" className={`chip ${c.value === due ? 'chip-active' : ''}`} onClick={() => onDue(c.value)}>{c.label()}</button>)}
-        <input type="date" aria-label={t('Scadenza')} className={`chip !py-1 ${due !== null && !isQuick ? 'chip-active' : ''}`} value={toInput(due)} onChange={(e) => onDue(fromInput(e.target.value))} />
+        {quick.map((c) => <button key={c.id} type="button" className={`chip ${c.value === due ? 'chip-active' : ''}`} onClick={() => setDue(c.value)}>{c.label()}</button>)}
+        <input type="date" aria-label={t('Scadenza')} className={`chip !py-1 ${due !== null && !isQuick ? 'chip-active' : ''}`} value={toInput(due)} onChange={(e) => setDue(fromInput(e.target.value))} />
       </div>
+      <div className="flex items-center gap-2">
+        <label className={`chip flex items-center gap-1.5 !py-1 ${time ? 'chip-active' : ''}`}>
+          <AlarmClock size={15} aria-hidden />
+          <input type="time" aria-label={t('Ora (con notifica)')} className="bg-transparent outline-none" value={time ?? ''} onChange={(e) => setTime(e.target.value)} />
+        </label>
+        {time ? <button type="button" className="chip" onClick={() => onTime(null)}>{t('Senza ora')}</button> : <span className="text-xs text-muted">{t('Aggiungi un\'ora per ricevere una notifica')}</span>}
+      </div>
+      {notifOff && <p className="px-1 text-xs text-exp">{t('Per ricevere l\'avviso attiva le notifiche in Impostazioni → Notifiche.')}</p>}
       <div className="flex gap-2" role="radiogroup" aria-label={t('Priorità')}>
         {PRIORITIES.map((p) => (
           <button key={p} type="button" role="radio" aria-checked={prio === p} aria-label={prioLabel(p)} onClick={() => onPrio(p)}
@@ -56,7 +74,9 @@ function DuePriority({ due, onDue, prio, onPrio }: { due: number | null; onDue: 
 function Row({ task, onEdit }: { task: PersonalTask; onEdit: () => void }) {
   const { togglePersonalTask } = useApp()
   const done = !!task.doneAt
-  const overdue = !done && task.dueAt != null && startOfDay(task.dueAt) < startOfDay(Date.now())
+  const alarm = personalAlarmAt(task)
+  // in ritardo: giorno passato, o oggi con l'ora già passata
+  const overdue = !done && task.dueAt != null && (startOfDay(task.dueAt) < startOfDay(Date.now()) || (alarm !== null && alarm < Date.now()))
   const st = PRIO_STYLE[task.priority]
   return (
     <motion.li layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card flex items-center gap-3 p-3">
@@ -68,7 +88,9 @@ function Row({ task, onEdit }: { task: PersonalTask; onEdit: () => void }) {
         <span className={`block truncate font-semibold ${done ? 'text-muted line-through' : ''}`}>{task.title}</span>
         {(task.dueAt != null || task.notes) && (
           <span className="flex items-center gap-2 text-xs">
-            {task.dueAt != null && <span className={overdue ? 'font-semibold text-exp' : done ? 'text-muted' : startOfDay(task.dueAt) === startOfDay(Date.now()) ? 'font-semibold text-inc' : 'text-muted'}>{personalDueLabel(task.dueAt)}</span>}
+            {task.dueAt != null && <span className={`inline-flex items-center gap-1 ${overdue ? 'font-semibold text-exp' : done ? 'text-muted' : startOfDay(task.dueAt) === startOfDay(Date.now()) ? 'font-semibold text-inc' : 'text-muted'}`}>
+              {personalDueLabel(task.dueAt)}{alarm !== null && <><AlarmClock size={12} aria-hidden className="ml-0.5" />{task.time}</>}
+            </span>}
             {task.notes && <span className="truncate text-muted">{task.notes}</span>}
           </span>
         )}
@@ -83,16 +105,17 @@ function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }
   const [title, setTitle] = useState(task.title)
   const [notes, setNotes] = useState(task.notes ?? '')
   const [due, setDue] = useState<number | null>(task.dueAt ?? null)
+  const [time, setTime] = useState<string | null>(task.time ?? null)
   const [prio, setPrio] = useState<PersonalPriority>(task.priority)
-  const save = () => { if (!title.trim()) return; savePersonalTask({ id: task.id, title, notes: notes.trim() || undefined, dueAt: due, priority: prio }); onClose() }
+  const save = () => { if (!title.trim()) return; savePersonalTask({ id: task.id, title, notes: notes.trim() || undefined, dueAt: due, time: due === null ? null : time, priority: prio }); onClose() }
   return (
     <div>
       <label className="label">{t('Task')}</label>
       <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
       <label className="label">{t('Note')}</label>
       <textarea className="field min-h-[72px]" value={notes} onChange={(e) => setNotes(e.target.value)} />
-      <label className="label">{t('Scadenza e priorità')}</label>
-      <DuePriority due={due} onDue={setDue} prio={prio} onPrio={setPrio} />
+      <label className="label">{t('Scadenza, ora e priorità')}</label>
+      <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
       <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={!title.trim()} onClick={save}>{t('Salva')}</button>
       <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { deletePersonalTask(task.id); onClose() }}><Trash2 size={16} /> {t('Elimina')}</button>
     </div>
@@ -114,11 +137,12 @@ export function PersonalAddForm({ onAdded, autoFocus }: { onAdded?: () => void; 
   const { savePersonalTask, notify } = useApp()
   const [title, setTitle] = useState('')
   const [due, setDue] = useState<number | null>(null)
+  const [time, setTime] = useState<string | null>(null)
   const [prio, setPrio] = useState<PersonalPriority>(4)
   const add = (e: FormEvent) => {
     e.preventDefault()
-    if (!title.trim() || !savePersonalTask({ title, dueAt: due, priority: prio })) return
-    setTitle(''); setDue(null); setPrio(4)
+    if (!title.trim() || !savePersonalTask({ title, dueAt: due, time: due === null ? null : time, priority: prio })) return
+    setTitle(''); setDue(null); setTime(null); setPrio(4)
     onAdded?.()
     if (onAdded) notify(t('Aggiunto ai task personali'))
   }
@@ -128,7 +152,7 @@ export function PersonalAddForm({ onAdded, autoFocus }: { onAdded?: () => void; 
         <input className="field" placeholder={t('Aggiungi un task personale')} value={title} onChange={(e) => setTitle(e.target.value)} aria-label={t('Aggiungi un task personale')} autoFocus={autoFocus} />
         <button type="submit" className="glass-btn btn-primary !px-3.5" disabled={!title.trim()} aria-label={t('Aggiungi')}><Plus size={20} strokeWidth={2.8} /></button>
       </div>
-      <DuePriority due={due} onDue={setDue} prio={prio} onPrio={setPrio} />
+      <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
     </form>
   )
 }

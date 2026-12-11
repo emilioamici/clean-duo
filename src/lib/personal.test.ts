@@ -3,7 +3,7 @@ import type { ActivityLog, AppDatabase, PersonalTask } from '../types'
 import { createDemoDb } from './demo'
 import { reassignCompletion } from './history'
 import { mergeDb, parseDb } from './merge'
-import { groupPersonal, personalDueLabel, quickDue } from './personal'
+import { buildPersonalAlarms, duePersonalAlarms, groupPersonal, personalAlarmAt, personalDueLabel, quickDue } from './personal'
 import { starsSince } from './stats'
 
 const day = (y: number, m: number, d: number, h = 12) => new Date(y, m, d, h).getTime()
@@ -51,6 +51,42 @@ describe('task personali', () => {
   it('un file senza task personali si legge con l\'elenco vuoto', () => {
     const { personalTasks: _p, ...old } = createDemoDb()
     expect(parseDb(old).personalTasks).toEqual([])
+  })
+})
+
+describe('task personali con l\'ora', () => {
+  const midnight = (d: number) => new Date(2026, 11, d).getTime()
+  it('il momento della notifica è il giorno di scadenza all\'ora scelta; senza data o ora, nessuno', () => {
+    expect(personalAlarmAt({ dueAt: midnight(10), time: '07:45' })).toBe(new Date(2026, 11, 10, 7, 45).getTime())
+    expect(personalAlarmAt({ dueAt: midnight(10), time: null })).toBeNull()
+    expect(personalAlarmAt({ dueAt: null, time: '07:45' })).toBeNull()
+    expect(personalAlarmAt({ dueAt: midnight(10), time: '25:00' })).toBeNull()
+  })
+  it('al server vanno solo i miei task da fare con l\'ora nel futuro (entro 7 giorni), in ordine', () => {
+    const all = [
+      task('dopo', 'm1', { dueAt: midnight(10), time: '09:00' }), task('presto', 'm1', { dueAt: midnight(9), time: '18:00' }),
+      task('passato', 'm1', { dueAt: midnight(9), time: '08:00' }), task('fatto', 'm1', { dueAt: midnight(10), time: '10:00', doneAt: 5 }),
+      task('senza-ora', 'm1', { dueAt: midnight(10) }), task('lontano', 'm1', { dueAt: midnight(30), time: '10:00' }),
+      task('altrui', 'm2', { dueAt: midnight(10), time: '10:00' }),
+    ]
+    const out = buildPersonalAlarms(all, 'm1', NOW)
+    expect(out.map((x) => x.title)).toEqual(['⏰ presto', '⏰ dopo'])
+    expect(out[0].at).toBe(new Date(2026, 11, 9, 18).getTime())
+    expect(out[0].body).toBe('Task personale delle 18:00')
+    expect(buildPersonalAlarms(all, null, NOW)).toEqual([])
+  })
+  it('con l\'app aperta: avvisa i task appena scaduti una volta sola, e di nuovo se l\'ora cambia', () => {
+    const x = task('x', 'm1', { dueAt: midnight(9), time: '11:30', notes: 'porta i documenti' })
+    const due = duePersonalAlarms([x], 'm1', new Set(), NOW)
+    expect(due).toHaveLength(1)
+    expect(duePersonalAlarms([x], 'm1', new Set([due[0].key]), NOW)).toEqual([])
+    expect(duePersonalAlarms([{ ...x, time: '11:45' }], 'm1', new Set([due[0].key]), NOW)).toHaveLength(1)
+    expect(duePersonalAlarms([{ ...x, time: '09:00' }], 'm1', new Set(), NOW)).toEqual([]) // troppo vecchio (oltre un'ora)
+    expect(duePersonalAlarms([{ ...x, time: '13:00' }], 'm1', new Set(), NOW)).toEqual([]) // non ancora
+  })
+  it('nello stesso giorno, a parità di priorità, prima quelli con l\'ora in ordine di ora', () => {
+    const g = groupPersonal([task('tutto-il-giorno', 'm1', { dueAt: midnight(9) }), task('tardi', 'm1', { dueAt: midnight(9), time: '20:00' }), task('presto', 'm1', { dueAt: midnight(9), time: '13:00' })], 'm1', NOW)
+    expect(g.today.map((x) => x.id)).toEqual(['presto', 'tardi', 'tutto-il-giorno'])
   })
 })
 

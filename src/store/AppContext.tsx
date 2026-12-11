@@ -12,6 +12,7 @@ import { PushHttpError, ackAutomationEvents, cancelTimer, deleteCycleHook, delet
 import { enqueue, flushQueue, type QueuedPush, type SendResult } from '../services/pushQueue'
 import { diffNotifications, mergeNotifications, pushTargets, type Notif } from '../lib/notifications'
 import { DEFAULT_REMINDER_TIME, buildReminders, buildTodoNotices, dueNow, reminderText, validTime } from '../lib/reminders'
+import { buildPersonalAlarms, duePersonalAlarms, personalAlarmText } from '../lib/personal'
 import { t } from '../i18n'
 import { finalizeTimers, finishEarly, isAutoStale, isRunning, startRunning, timerLogId } from '../lib/timers'
 import { clearTodo, initialSince, initialTodoAt, isEventDriven, isOnDemand, triggerDependents, unlinkMissing } from '../lib/deps'
@@ -400,8 +401,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const tk = drive.currentToken()
     if (!tk) return
     const daily = prefs.reminders && validTime(prefs.reminderTime) ? buildReminders(dbRef.current, meRef.current?.id ?? null, prefs.reminderTime) : []
-    // più le azioni con il flag «avvisa quando diventa da fare»; il server tiene al massimo 20 voci
-    const items = [...daily, ...buildTodoNotices(dbRef.current, meRef.current?.id ?? null)].sort((a, b) => a.at - b.at).slice(0, 20)
+    // più le azioni con il flag «avvisa quando diventa da fare»; il server tiene al massimo 20 voci:
+    // prima i task personali con l'ora (li ha chiesti l'utente, a quell'ora esatta), poi gli altri in ordine di tempo
+    const personal = buildPersonalAlarms(dbRef.current.personalTasks, meRef.current?.id ?? null)
+    const others = [...daily, ...buildTodoNotices(dbRef.current, meRef.current?.id ?? null)].sort((a, b) => a.at - b.at)
+    const items = [...personal, ...others].slice(0, 20).sort((a, b) => a.at - b.at)
     void scheduleReminders(meta.fileId, tk, items).catch(() => undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remindersKey])
@@ -429,6 +433,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const iv = window.setInterval(check, 60_000)
     return () => window.clearInterval(iv)
   }, [persistNotifs, setPrefs])
+
+  // task personali con l'ora: con l'app aperta (o in background) l'avviso parte da qui; ogni orario si avvisa una volta per dispositivo.
+  // Con il push attivo la notifica del telefono la manda già il server: qui solo campanella e, se arriva puntuale, l'avviso in app.
+  useEffect(() => {
+    const KEY = 'cleanduo:personalAlarms'
+    const check = () => {
+      const me = meRef.current?.id
+      if (!me) return
+      let seen: Record<string, number> = {}
+      try { seen = JSON.parse(localStorage.getItem(KEY) || '{}') as Record<string, number> } catch { seen = {} }
+      const now = Date.now()
+      const due = duePersonalAlarms(dbRef.current.personalTasks, me, new Set(Object.keys(seen)), now)
+      if (!due.length) return
+      for (const k of Object.keys(seen)) if (now - seen[k] > 3 * 86_400_000) delete seen[k]
+      for (const d of due) seen[d.key] = d.at
+      try { localStorage.setItem(KEY, JSON.stringify(seen)) } catch { /* noop */ }
+      const fresh: Notif[] = due.map((d) => ({ id: d.key, kind: 'personal', at: d.at, read: false, ...personalAlarmText(d.task) }))
+      setNotifications((cur) => { const merged = mergeNotifications(cur, fresh); persistNotifs(merged); return merged })
+      const last = due[due.length - 1]
+      const pushOn = prefsRef.current.pushEnabled && pushConfigured()
+      if (document.visibilityState === 'visible') { if (!pushOn || now - last.at < 120_000) setToastNotif(fresh[fresh.length - 1]) }
+      else if (prefsRef.current.systemNotif && !pushOn) for (const n of fresh) void systemNotify(n)
+    }
+    check()
+    const iv = window.setInterval(check, 20_000)
+    const onVis = () => { if (document.visibilityState === 'visible') check() }
+    document.addEventListener('visibilitychange', onVis)
+    return () => { window.clearInterval(iv); document.removeEventListener('visibilitychange', onVis) }
+  }, [persistNotifs])
 
   /* ---------- mutazioni dati ---------- */
   const mutate = useCallback((fn: (d: AppDatabase) => AppDatabase) => {

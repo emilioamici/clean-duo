@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, BellRing, CheckCheck, ClipboardPlus, Cloud, CloudCheck, CloudOff, LayoutGrid, ListChecks, Loader2, Plus, RefreshCw, SquareCheckBig, Star, TriangleAlert, Trophy, UserPlus, X } from 'lucide-react'
+import { AlarmClock, Bell, BellRing, CheckCheck, ClipboardPlus, Cloud, CloudCheck, CloudOff, LayoutGrid, ListChecks, Loader2, Plus, RefreshCw, SquareCheckBig, Star, TriangleAlert, Trophy, UserPlus, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { TabId } from '../types'
@@ -244,7 +244,7 @@ export function NotificationBell() {
   )
 }
 
-const NOTIF_ICON = { done: CheckCheck, task: ClipboardPlus, member: UserPlus, reminder: BellRing, todo: BellRing } as const
+const NOTIF_ICON = { done: CheckCheck, task: ClipboardPlus, member: UserPlus, reminder: BellRing, todo: BellRing, personal: AlarmClock } as const
 
 function NotifIcon({ n }: { n: Notif }) {
   const I = NOTIF_ICON[n.kind]
@@ -254,9 +254,10 @@ function NotifIcon({ n }: { n: Notif }) {
 /** Elenco delle notifiche; toccandone una si apre l'azione. */
 export function NotificationCenter() {
   const { notifications, centerOpen, setCenterOpen, markRead, markAllRead, clearNotifications, unread, db } = useApp()
-  const { openTaskSheet } = useUi()
+  const { openTaskSheet, setTab } = useUi()
   const open = (n: Notif) => {
     markRead(n.id)
+    if (n.kind === 'personal') { setCenterOpen(false); setTab('personal'); return }
     if (n.taskId && db.tasks.some((x) => x.id === n.taskId)) { setCenterOpen(false); openTaskSheet({ id: n.taskId }) }
   }
   return (

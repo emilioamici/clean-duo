@@ -3,7 +3,7 @@ import { t } from '../i18n'
 import { taskRooms } from './rooms'
 import { isOnDemand, isWaiting } from './deps'
 
-export type NotifKind = 'done' | 'task' | 'member' | 'reminder' | 'todo'
+export type NotifKind = 'done' | 'task' | 'member' | 'reminder' | 'todo' | 'personal'
 
 export interface Notif {
   id: string

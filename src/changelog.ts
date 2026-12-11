@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.52', date: '2026-12-11',
+    title: { it: 'Task personali con l\'ora e la notifica', en: 'Personal tasks with a time and a notification' },
+    items: [
+      { it: 'Ai task personali puoi aggiungere un\'ora: a quell\'ora ti arriva una notifica (anche con l\'app chiusa, se il server delle notifiche è attivo). Se scegli l\'ora senza data, vale per oggi o, se è già passata, per domani.', en: 'You can add a time to personal tasks: at that time you get a notification (even with the app closed, if the notification server is on). If you pick a time without a date, it is for today or, if that time has passed, tomorrow.' },
+      { it: 'Nella lista l\'ora compare accanto alla scadenza, i task di oggi con l\'ora vengono prima in ordine di ora, e quelli con l\'ora già passata diventano rossi.', en: 'In the list the time shows next to the due date, today\'s tasks with a time come first in time order, and those whose time has passed turn red.' },
+    ],
+  },
+  {
     version: '1.0.51', date: '2026-12-10',
     title: { it: 'Impostazioni nell\'avatar in alto a destra', en: 'Settings in the avatar at the top right' },
     items: [

@@ -65,7 +65,7 @@ export function createDemoDb(): AppDatabase {
     ],
     personalTasks: [
       { id: 'p1', memberId: 'm1', title: t('Prenotare il dentista'), priority: 1, dueAt: new Date(now).setHours(0, 0, 0, 0), doneAt: null, createdAt: now, updatedAt: now },
-      { id: 'p2', memberId: 'm1', title: t('Chiamare la nonna'), priority: 3, dueAt: new Date(now + DAY).setHours(0, 0, 0, 0), doneAt: null, createdAt: now, updatedAt: now },
+      { id: 'p2', memberId: 'm1', title: t('Chiamare la nonna'), priority: 3, dueAt: new Date(now + DAY).setHours(0, 0, 0, 0), time: '18:30', doneAt: null, createdAt: now, updatedAt: now },
       { id: 'p3', memberId: 'm1', title: t('Rinnovare l’abbonamento'), notes: t('Controllare le offerte'), priority: 4, dueAt: null, doneAt: null, createdAt: now, updatedAt: now },
     ],
     logs,

@@ -166,6 +166,8 @@ export interface PersonalTask {
   notes?: string
   /** scadenza: inizio del giorno (ms); assente = senza data */
   dueAt?: number | null
+  /** ora (HH:MM, locale) nel giorno di scadenza: a quell'ora arriva una notifica a chi l'ha creato; assente = tutto il giorno */
+  time?: string | null
   /** 1 = urgente … 4 = nessuna priorità (come Todoist) */
   priority: 1 | 2 | 3 | 4
   /** quando è stato completato; assente o null = da fare */
