@@ -1,6 +1,8 @@
 import type { PersonalTask } from '../types'
 import { DAY, startOfDay, startOfWeek } from './due'
 import { locale, t } from '../i18n'
+import { validTime } from './reminders'
+import type { ScheduledReminder } from '../services/push'
 
 export type PersonalPriority = PersonalTask['priority']
 export type QuickDue = 'none' | 'today' | 'tomorrow' | 'week'
@@ -25,9 +27,57 @@ export function personalDueLabel(dueAt: number, now = Date.now()): string {
   return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) }).format(new Date(dueAt))
 }
 
-/** Prima la priorità (1 è la più alta), poi la scadenza, poi l'ordine di creazione. */
+/** Momento della notifica: giorno di scadenza all'ora scelta (null se manca la data o l'ora). */
+export function personalAlarmAt(x: Pick<PersonalTask, 'dueAt' | 'time'>): number | null {
+  if (x.dueAt == null || !x.time || !validTime(x.time)) return null
+  const [hh, mm] = x.time.split(':').map(Number)
+  return new Date(startOfDay(x.dueAt)).setHours(hh, mm, 0, 0)
+}
+
+/** Scadenza con l'ora, se c'è (per ordinare: nello stesso giorno prima quelli con l'ora, in ordine di ora). */
+const dueMoment = (x: PersonalTask): number => personalAlarmAt(x) ?? (x.dueAt == null ? 8.64e15 : startOfDay(x.dueAt) + DAY - 1)
+
+/** Prima la priorità (1 è la più alta), poi la scadenza (con l'ora), poi l'ordine di creazione. */
 const byUrgency = (a: PersonalTask, b: PersonalTask) =>
-  a.priority - b.priority || (a.dueAt ?? 8.64e15) - (b.dueAt ?? 8.64e15) || a.createdAt - b.createdAt
+  a.priority - b.priority || dueMoment(a) - dueMoment(b) || a.createdAt - b.createdAt
+
+/** Chiave di una notifica: cambia se cambiano giorno o ora, così un task spostato avvisa di nuovo. */
+export const personalAlarmKey = (x: PersonalTask, at: number): string => `personal:${x.id}:${at}`
+
+/** Testo della notifica di un task personale. */
+export function personalAlarmText(x: PersonalTask): { title: string; body: string } {
+  return { title: `⏰ ${x.title}`, body: x.notes?.trim() || t('Task personale delle {time}', { time: x.time ?? '' }) }
+}
+
+/** I task da fare di `memberId` con un'ora nei prossimi `days` giorni: il server li notifica anche con l'app chiusa. */
+export function buildPersonalAlarms(all: PersonalTask[] | undefined, memberId: string | null | undefined, now = Date.now(), days = 7): ScheduledReminder[] {
+  if (!memberId) return []
+  const out: ScheduledReminder[] = []
+  for (const x of all ?? []) {
+    if (x.memberId !== memberId || x.doneAt) continue
+    const at = personalAlarmAt(x)
+    if (at === null || at <= now + 30_000 || at > now + days * DAY) continue
+    out.push({ at, tag: personalAlarmKey(x, at).replace(/:/g, '-'), ...personalAlarmText(x) })
+  }
+  return out.sort((a, b) => a.at - b.at)
+}
+
+/**
+ * I task il cui orario è arrivato da meno di `windowMs` e non ancora avvisati su questo dispositivo (`seen`):
+ * li mostra l'app aperta (campanella, avviso e, senza server, notifica del telefono).
+ */
+export function duePersonalAlarms(all: PersonalTask[] | undefined, memberId: string | null | undefined, seen: ReadonlySet<string>, now = Date.now(), windowMs = 3600_000): Array<{ task: PersonalTask; at: number; key: string }> {
+  if (!memberId) return []
+  const out: Array<{ task: PersonalTask; at: number; key: string }> = []
+  for (const x of all ?? []) {
+    if (x.memberId !== memberId || x.doneAt) continue
+    const at = personalAlarmAt(x)
+    if (at === null || at > now || now - at > windowMs) continue
+    const key = personalAlarmKey(x, at)
+    if (!seen.has(key)) out.push({ task: x, at, key })
+  }
+  return out.sort((a, b) => a.at - b.at)
+}
 
 export interface PersonalGroups {
   overdue: PersonalTask[]

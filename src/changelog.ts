@@ -13,6 +13,16 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.52', date: '2026-12-11',
+    title: { it: 'Task personali: ora con notifica, note, duplica ed elimina con lo swipe', en: 'Personal tasks: time with notification, notes, swipe to duplicate or delete' },
+    items: [
+      { it: 'Ai task personali puoi aggiungere un\'ora: a quell\'ora ti arriva una notifica (anche con l\'app chiusa, se il server delle notifiche è attivo). Se scegli l\'ora senza data, vale per oggi o, se è già passata, per domani.', en: 'You can add a time to personal tasks: at that time you get a notification (even with the app closed, if the notification server is on). If you pick a time without a date, it is for today or, if that time has passed, tomorrow.' },
+      { it: 'Nella lista l\'ora compare accanto alla scadenza, i task di oggi con l\'ora vengono prima in ordine di ora, e quelli con l\'ora già passata diventano rossi.', en: 'In the list the time shows next to the due date, today\'s tasks with a time come first in time order, and those whose time has passed turn red.' },
+      { it: 'Note nei task personali (una descrizione, dettagli, link) anche quando li crei, non solo quando li modifichi. Nella lista compaiono sotto il task su due righe e si aprono per intero con un tocco.', en: 'Notes on personal tasks (a description, details, links) also when you create them, not only when you edit them. In the list they show below the task on two lines and open in full with a tap.' },
+      { it: 'Scorrendo un task personale verso sinistra compaiono «Duplica» ed «Elimina». Duplica c\'è anche nella scheda di modifica.', en: 'Swiping a personal task to the left shows “Duplicate” and “Delete”. Duplicate is also in the edit sheet.' },
+    ],
+  },
+  {
     version: '1.0.51', date: '2026-12-10',
     title: { it: 'Impostazioni nell\'avatar in alto a destra', en: 'Settings in the avatar at the top right' },
     items: [
