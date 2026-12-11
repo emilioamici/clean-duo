@@ -104,3 +104,38 @@ export function groupPersonal(all: PersonalTask[] | undefined, memberId: string 
 
 /** Quanti ne restano da fare oggi (in ritardo + di oggi). */
 export const personalTodayCount = (g: PersonalGroups): number => g.overdue.length + g.today.length
+
+/** In ritardo: scadenza in un giorno passato, oppure oggi con l'ora già passata (come li colora la lista). */
+export const isPersonalLate = (x: PersonalTask, now = Date.now()): boolean => {
+  if (x.doneAt || x.dueAt == null) return false
+  const alarm = personalAlarmAt(x)
+  return startOfDay(x.dueAt) < startOfDay(now) || (alarm !== null && alarm < now)
+}
+
+/** Quanti task di `memberId` sono in ritardo (il numero sul badge della scheda). */
+export const personalLateCount = (all: PersonalTask[] | undefined, memberId: string | null | undefined, now = Date.now()): number =>
+  memberId ? (all ?? []).filter((x) => x.memberId === memberId && isPersonalLate(x, now)).length : 0
+
+export interface PersonalSummary {
+  /** da fare oggi (in ritardo compresi) */
+  todo: number
+  /** di cui in ritardo */
+  late: number
+  /** completati oggi */
+  doneToday: number
+  /** in arrivo nei prossimi 7 giorni */
+  week: number
+  /** % della giornata fatta: completati oggi / (completati oggi + da fare oggi); 100 se non c'è nulla */
+  pct: number
+}
+
+/** Riepilogo in cima alla pagina, come la scheda della pagina Oggi. */
+export function personalSummary(all: PersonalTask[] | undefined, memberId: string | null | undefined, now = Date.now()): PersonalSummary {
+  const g = groupPersonal(all, memberId, now, Infinity)
+  const today = startOfDay(now)
+  const todo = g.overdue.length + g.today.length
+  const late = personalLateCount(all, memberId, now)
+  const doneToday = g.done.filter((x) => (x.doneAt ?? 0) >= today).length
+  const week = g.upcoming.filter((x) => startOfDay(x.dueAt!) < today + 8 * DAY).length
+  return { todo, late, doneToday, week, pct: todo + doneToday === 0 ? 100 : Math.round((doneToday / (todo + doneToday)) * 100) }
+}

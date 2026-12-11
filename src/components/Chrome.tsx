@@ -6,6 +6,8 @@ import type { TabId } from '../types'
 import { urgencyOf } from '../lib/clean'
 import { timeAgo } from '../lib/stats'
 import { isRunning } from '../lib/timers'
+import { personalLateCount } from '../lib/personal'
+import { useNow } from '../lib/useNow'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { Notif } from '../lib/notifications'
@@ -66,10 +68,18 @@ export function Fab({ label, onClick }: { label: string; onClick: () => void }) 
   )
 }
 
+/** Task personali in ritardo di chi usa l'app (badge della scheda); si aggiorna ogni minuto, perché l'ora di un task può passare. */
+function usePersonalLate(): number {
+  const { db, me } = useApp()
+  const now = useNow(60_000)
+  return useMemo(() => personalLateCount(db.personalTasks, me?.id, now), [db.personalTasks, me?.id, now])
+}
+
 export function BottomNav() {
   const { tab, setTab } = useUi()
   const { db } = useApp()
   const badge = useMemo(() => db.tasks.filter((x) => ['overdue', 'today'].includes(urgencyOf(x)) && !isRunning(x)).length, [db.tasks])
+  const late = usePersonalLate()
   const TABS: { id: TabId; label: string; icon: typeof ListChecks }[] = [
     { id: 'today', label: t('Oggi'), icon: ListChecks },
     { id: 'rooms', label: t('Stanze'), icon: LayoutGrid },
@@ -89,8 +99,8 @@ export function BottomNav() {
             )}
             <span className={`relative ${active ? 'text-brand' : 'text-muted'}`}>
               <Icon size={24} strokeWidth={active ? 2.7 : 2.1} />
-              {id === 'today' && badge > 0 && (
-                <span className="absolute -right-3 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-exp px-1 text-[10px] font-bold text-onbrand">{badge}</span>
+              {(id === 'today' ? badge : id === 'personal' ? late : 0) > 0 && (
+                <span className="absolute -right-3 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-exp px-1 text-[10px] font-bold text-onbrand">{id === 'today' ? badge : late}</span>
               )}
             </span>
           </button>
@@ -105,6 +115,7 @@ export function SidebarNav() {
   const { tab, setTab, openTaskSheet, openPersonalSheet } = useUi()
   const { db, me } = useApp()
   const badge = useMemo(() => db.tasks.filter((x) => ['overdue', 'today'].includes(urgencyOf(x)) && !isRunning(x)).length, [db.tasks])
+  const late = usePersonalLate()
   const TABS: { id: TabId; label: string; icon: typeof ListChecks }[] = [
     { id: 'today', label: t('Oggi'), icon: ListChecks },
     { id: 'rooms', label: t('Stanze'), icon: LayoutGrid },
@@ -158,9 +169,9 @@ export function SidebarNav() {
                 )}
                 <Icon size={20} strokeWidth={active ? 2.5 : 2} />
                 <span className="flex-1 text-left">{label}</span>
-                {id === 'today' && badge > 0 && (
+                {(id === 'today' ? badge : id === 'personal' ? late : 0) > 0 && (
                   <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-exp px-1.5 text-[11px] font-bold text-onbrand">
-                    {badge}
+                    {id === 'today' ? badge : late}
                   </span>
                 )}
               </button>

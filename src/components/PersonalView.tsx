@@ -3,13 +3,15 @@ import { AlarmClock, Check, ChevronDown, Copy, Flag, Plus, StickyNote, Trash2 } 
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { DAY, startOfDay } from '../lib/due'
 import { validTime } from '../lib/reminders'
-import { groupPersonal, personalAlarmAt, personalDueLabel, personalTodayCount, quickDue, type PersonalPriority, type QuickDue } from '../lib/personal'
+import { groupPersonal, isPersonalLate, personalSummary, type PersonalSummary, personalAlarmAt, personalDueLabel, quickDue, type PersonalPriority, type QuickDue } from '../lib/personal'
 import { t } from '../i18n'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { PersonalTask } from '../types'
 import { Fab, MeChip, NotificationBell, SyncPill } from './Chrome'
-import { PageHeader, Sheet } from './ui'
+import { CleanBar, PageHeader, Sheet } from './ui'
+import { MascotPeek } from './Mascots'
+import { useNow } from '../lib/useNow'
 
 const PRIORITIES: PersonalPriority[] = [1, 2, 3, 4]
 /** Colori come in Todoist: p1 rosso, p2 arancio, p3 azzurro, p4 nessuno. */
@@ -85,7 +87,7 @@ function Row({ task, onEdit }: { task: PersonalTask; onEdit: () => void }) {
   const done = !!task.doneAt
   const alarm = personalAlarmAt(task)
   // in ritardo: giorno passato, o oggi con l'ora già passata
-  const overdue = !done && task.dueAt != null && (startOfDay(task.dueAt) < startOfDay(Date.now()) || (alarm !== null && alarm < Date.now()))
+  const overdue = isPersonalLate(task)
   const st = PRIO_STYLE[task.priority]
   const [noteOpen, setNoteOpen] = useState(false)
   const [open, setOpen] = useState(false)
@@ -163,6 +165,29 @@ function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }
   )
 }
 
+/** Riepilogo in cima, come la scheda della pagina Oggi: da fare oggi (e in ritardo), completati oggi e avanzamento della giornata. */
+function SummaryCard({ s }: { s: PersonalSummary }) {
+  return (
+    <div className="card p-4" data-testid="personal-summary">
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-4xl font-extrabold leading-none">{s.todo}</p>
+          <p className="mt-1 text-sm text-muted">
+            {s.todo === 0 ? t('nulla da fare oggi') : t('da fare oggi')}
+            {s.late > 0 && <span className="font-semibold text-exp"> · {t('{n} in ritardo', { n: s.late })}</span>}
+          </p>
+        </div>
+        <div className="shrink-0 text-right">
+          <p className="flex items-center justify-end gap-1 text-2xl font-extrabold">{s.doneToday}<Check size={20} strokeWidth={3} className="text-inc" /></p>
+          <p className="text-xs text-muted">{t('completati oggi')}</p>
+        </div>
+      </div>
+      <div className="mt-3"><CleanBar pct={s.pct} height={10} /></div>
+      {s.week > 0 && <p className="mt-2 text-xs text-muted">{s.week === 1 ? t('1 in arrivo nei prossimi 7 giorni') : t('{n} in arrivo nei prossimi 7 giorni', { n: s.week })}</p>}
+    </div>
+  )
+}
+
 function Section({ title, count, tone, children }: { title: string; count: number; tone?: string; children: React.ReactNode }) {
   if (count === 0) return null
   return (
@@ -232,13 +257,14 @@ export function PersonalView() {
   const groups = useMemo(() => groupPersonal(db.personalTasks, me?.id), [db.personalTasks, me?.id])
   const editing = db.personalTasks?.find((x) => x.id === editId && x.memberId === me?.id)
   const total = groups.overdue.length + groups.today.length + groups.upcoming.length + groups.nodate.length
-  const todayCount = personalTodayCount(groups)
+  const now = useNow()
+  const summary = useMemo(() => personalSummary(db.personalTasks, me?.id, now), [db.personalTasks, me?.id, now])
 
   return (
     <div>
       <PageHeader
         title={t('Personali')}
-        subtitle={me && todayCount > 0 ? t('{n} da fare oggi', { n: todayCount }) : t('Task personali: solo tuoi, senza stelle')}
+        subtitle={t('Task personali: solo tuoi, senza stelle')}
         right={<div className="flex md:hidden items-center gap-2"><SyncPill /><NotificationBell /><MeChip /></div>}
       />
 
@@ -249,6 +275,7 @@ export function PersonalView() {
         </div>
       ) : (
         <div className="mx-auto max-w-2xl space-y-5">
+          <MascotPeek kind="zenitsu"><SummaryCard s={summary} /></MascotPeek>
           <PersonalAddForm />
 
           {total === 0 && groups.done.length === 0 && <p className="px-2 py-6 text-center text-sm text-muted">{t('Nessun task personale: aggiungi il primo qui sopra.')}</p>}

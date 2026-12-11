@@ -3,7 +3,7 @@ import type { ActivityLog, AppDatabase, PersonalTask } from '../types'
 import { createDemoDb } from './demo'
 import { reassignCompletion } from './history'
 import { mergeDb, parseDb } from './merge'
-import { buildPersonalAlarms, duePersonalAlarms, groupPersonal, personalAlarmAt, personalDueLabel, quickDue } from './personal'
+import { buildPersonalAlarms, duePersonalAlarms, groupPersonal, personalLateCount, personalSummary, personalAlarmAt, personalDueLabel, quickDue } from './personal'
 import { starsSince } from './stats'
 
 const day = (y: number, m: number, d: number, h = 12) => new Date(y, m, d, h).getTime()
@@ -87,6 +87,24 @@ describe('task personali con l\'ora', () => {
   it('nello stesso giorno, a parità di priorità, prima quelli con l\'ora in ordine di ora', () => {
     const g = groupPersonal([task('tutto-il-giorno', 'm1', { dueAt: midnight(9) }), task('tardi', 'm1', { dueAt: midnight(9), time: '20:00' }), task('presto', 'm1', { dueAt: midnight(9), time: '13:00' })], 'm1', NOW)
     expect(g.today.map((x) => x.id)).toEqual(['presto', 'tardi', 'tutto-il-giorno'])
+  })
+})
+
+describe('riepilogo e badge dei task personali', () => {
+  const all = [
+    task('ieri', 'm1', { dueAt: day(2026, 11, 8, 0) }), task('oggi-passato', 'm1', { dueAt: day(2026, 11, 9, 0), time: '10:00' }),
+    task('oggi-dopo', 'm1', { dueAt: day(2026, 11, 9, 0), time: '18:00' }), task('oggi', 'm1', { dueAt: day(2026, 11, 9, 0) }),
+    task('fatto-oggi', 'm1', { dueAt: day(2026, 11, 9, 0), doneAt: day(2026, 11, 9, 9) }), task('fatto-ieri', 'm1', { doneAt: day(2026, 11, 8) }),
+    task('settimana', 'm1', { dueAt: day(2026, 11, 12, 0) }), task('lontano', 'm1', { dueAt: day(2026, 11, 30, 0) }), task('altrui', 'm2', { dueAt: day(2026, 11, 1, 0) }),
+  ]
+  it('in ritardo: giorni passati e, oggi, quelli con l\'ora già passata; solo i miei e non completati', () => {
+    expect(personalLateCount(all, 'm1', NOW)).toBe(2)
+    expect(personalLateCount(all, 'm2', NOW)).toBe(1)
+    expect(personalLateCount(all, null, NOW)).toBe(0)
+  })
+  it('riepilogo: da fare oggi, in ritardo, completati oggi, in arrivo in settimana e percentuale', () => {
+    expect(personalSummary(all, 'm1', NOW)).toEqual({ todo: 4, late: 2, doneToday: 1, week: 1, pct: 20 })
+    expect(personalSummary([], 'm1', NOW).pct).toBe(100)
   })
 })
 
