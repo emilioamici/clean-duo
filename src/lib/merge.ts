@@ -38,6 +38,7 @@ function reconcileWithLogs(tasks: Task[], logs: ActivityLog[]): Task[] {
   const last = new Map<string, number>()
   const perRoom = new Map<string, Map<string, number>>()
   for (const l of logs) {
+    if (l.skipped) continue // una salto non è un completamento
     last.set(l.taskId, Math.max(last.get(l.taskId) ?? 0, l.at))
     const m = perRoom.get(l.taskId) ?? new Map<string, number>()
     for (const r of l.roomIds ?? [l.roomId]) m.set(r, Math.max(m.get(r) ?? 0, l.at))
@@ -78,6 +79,7 @@ function mergeLogs(a: ActivityLog[], b: ActivityLog[], tombstones: Record<string
   const out: ActivityLog[] = []
   const lastByTask = new Map<string, ActivityLog>()
   for (const l of sorted) {
+    if (l.skipped) { out.push(l); continue }
     const prev = lastByTask.get(l.taskId)
     if (prev && prev.memberId !== l.memberId && l.at - prev.at < DEDUPE_WINDOW) continue
     lastByTask.set(l.taskId, l)
@@ -96,6 +98,7 @@ export function mergeDb(local: AppDatabase, remote: AppDatabase): AppDatabase {
 
   const logs = mergeLogs(local.logs, remote.logs, tombstones)
   const automations = mergeList(local.automations ?? [], remote.automations ?? [], tombstones)
+  const personalTasks = mergeList(local.personalTasks ?? [], remote.personalTasks ?? [], tombstones)
   return {
     schema: 1,
     houseName: base.houseName,
@@ -105,6 +108,7 @@ export function mergeDb(local: AppDatabase, remote: AppDatabase): AppDatabase {
     rooms: mergeList(local.rooms, remote.rooms, tombstones),
     tasks: unlinkMissingAutomations(unlinkMissing(reconcileWithLogs(mergeList(local.tasks, remote.tasks, tombstones, combineTask), logs)), automations).map(reviveOnDemand),
     automations,
+    personalTasks,
     logs,
     tombstones,
     lastUpdated: Math.max(local.lastUpdated, remote.lastUpdated),
@@ -130,6 +134,7 @@ export function parseDb(raw: unknown): AppDatabase {
     rooms: d.rooms,
     tasks: d.tasks.map(reviveOnDemand),
     automations: d.automations ?? [],
+    personalTasks: d.personalTasks ?? [],
     logs: d.logs ?? [],
     settings: d.settings ?? { weeklyGoal: 10, prize: '', prizeEmoji: '🏆' },
     settingsUpdatedAt: d.settingsUpdatedAt ?? 0,

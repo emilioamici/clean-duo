@@ -4,7 +4,7 @@ import { cleanColor, nextDue, roomCleanliness, urgencyOf } from '../lib/clean'
 import { t } from '../i18n'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
-import { Fab, NotificationBell } from './Chrome'
+import { Fab, MeChip, NotificationBell } from './Chrome'
 import { MascotImg, MascotPeek } from './Mascots'
 import { RoomIcon } from './icons'
 import { TaskRow } from './TaskRow'
@@ -27,7 +27,7 @@ function RoomGrid() {
       <PageHeader
         title={t('Stanze')}
         subtitle={t('Pulizia media della casa: {n}%', { n: overall })}
-        right={<div className="flex md:hidden items-center"><NotificationBell /></div>}
+        right={<div className="flex md:hidden items-center gap-2"><NotificationBell /><MeChip /></div>}
       />
       <MascotPeek kind="mochi">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">

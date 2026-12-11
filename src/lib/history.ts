@@ -9,6 +9,11 @@ export function undoCompletion(d: AppDatabase, logId: string, now = Date.now()):
   const log = d.logs.find((l) => l.id === logId)
   if (!log) return d
   const logs = d.logs.filter((l) => l.id !== logId)
+  if (log.skipped) {
+    // salto annullata: l'azione torna com'era (solo se non è stata saltata di nuovo dopo)
+    const tasks = d.tasks.map((x) => (x.id === log.taskId && x.skippedAt === log.at ? { ...x, skippedAt: log.prevSkip ?? undefined, updatedAt: now } : x))
+    return { ...d, tasks, logs, tombstones: { ...d.tombstones, [logId]: now } }
+  }
   const tasks = d.tasks.map((x) => {
     if (x.id === log.taskId && x.lastCompletedAt === log.at) {
       // era l'ultimo completamento: si torna al precedente (o a «mai fatta»)
@@ -25,4 +30,21 @@ export function undoCompletion(d: AppDatabase, logId: string, now = Date.now()):
     return x
   })
   return { ...d, tasks, logs, tombstones: { ...d.tombstones, [logId]: now } }
+}
+
+/**
+ * Riassegna del tutto un completamento a un altro membro: da ora le stelle sono sue. Chi aveva aiutato resta (se non è il nuovo titolare).
+ * Un completamento automatico (da dispositivo, senza membro né stelle) diventa un completamento normale con le stelle dell'azione.
+ * Il segno `updatedAt` fa vincere la modifica nel merge.
+ */
+export function reassignCompletion(d: AppDatabase, logId: string, memberId: string, now = Date.now()): AppDatabase {
+  const log = d.logs.find((l) => l.id === logId)
+  if (!log || !d.members.some((m) => m.id === memberId) || (log.memberId === memberId && !log.auto)) return d
+  const task = d.tasks.find((x) => x.id === log.taskId)
+  const logs = d.logs.map((l) => {
+    if (l.id !== logId) return l
+    const { auto: _auto, ...rest } = l
+    return { ...rest, memberId, stars: l.auto || !l.memberId ? (l.stars > 0 ? l.stars : task?.stars ?? 0) : l.stars, with: (l.with ?? []).filter((id) => id !== memberId), updatedAt: now }
+  })
+  return { ...d, logs }
 }

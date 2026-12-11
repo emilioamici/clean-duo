@@ -25,9 +25,11 @@ Le credenziali Google si inseriscono dall'app (**Impostazioni → Google Drive**
 ---
 
 ## Versioni e «Novità»
-L'app ha una versione `1.0.N`, dove **N è il numero della pull request** (si resta alla 1.0 finché non si decide la 2.0). La versione corrente è quella della voce in cima a `src/changelog.ts` (`APP_VERSION`); compare in fondo alle Impostazioni.
+L'app ha una versione `1.0.N`, dove **N è il numero della pull request** (si resta alla 1.0 finché non si decide la 2.0). La versione corrente è quella della voce in cima a `src/changelog.ts` (`APP_VERSION`); compare in **Impostazioni → Info sull'app** (con il logo, la tagline, il pulsante «Novità» e i riferimenti dell'autore, in `src/lib/about.ts`).
 
-Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci successive all'ultima versione vista (chi installa l'app per la prima volta non la vede); dalle Impostazioni, toccando la versione, si riapre tutta la cronologia.
+Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci successive all'ultima versione vista (chi installa l'app per la prima volta non la vede); da «Info sull'app» il pulsante «Novità» riapre tutta la cronologia.
+
+**Aggiornamenti dell'app**: quando c'è una versione nuova compare in alto l'avviso «Nuova versione disponibile» con «Aggiorna» e «Più tardi» (`src/components/UpdatePrompt.tsx`): l'app non si ricarica da sola. Cerca aggiornamenti ogni ora e a ogni ritorno in primo piano; l'avviso non compare se c'è un foglio aperto. Dopo l'aggiornamento si apre la finestra «Novità».
 
 **Release automatiche**: a ogni merge su `main`, `.github/workflows/release.yml` crea (se manca) il tag `v1.0.N` e la GitHub Release con il testo della voce in cima al changelog (`scripts/release-notes.mjs`).
 

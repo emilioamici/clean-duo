@@ -13,6 +13,64 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.51', date: '2026-12-10',
+    title: { it: 'Impostazioni nell\'avatar in alto a destra', en: 'Settings in the avatar at the top right' },
+    items: [
+      { it: 'Le Impostazioni si aprono toccando il tuo avatar in alto a destra e non sono più nella barra in basso (né nella barra laterale su tablet e computer). L\'avatar c\'è in tutte le schede.', en: 'Settings now open by tapping your avatar at the top right and are no longer in the bottom bar (nor in the sidebar on tablet and computer). The avatar is on every tab.' },
+    ],
+  },
+  {
+    version: '1.0.50', date: '2026-12-10',
+    title: { it: 'Task personali, Sfida più ordinata e completamenti riassegnabili', en: 'Personal tasks, a tidier Challenge page and reassignable completions' },
+    items: [
+      { it: 'Nuova scheda «Task personali», come Todoist: ognuno ha la sua lista, con scadenza (oggi, domani, prossima settimana o una data), priorità da 1 a 4, note e una sezione «Completati». Non danno stelle e ogni membro vede solo i propri.', en: 'New “Personal tasks” tab, like Todoist: everyone has their own list, with a due date (today, tomorrow, next week or a date), priority 1 to 4, notes and a “Completed” section. They give no stars and each member only sees their own.' },
+      { it: 'In «Attività recenti», toccando un completamento puoi riassegnarlo del tutto a un altro membro: le stelle passano a lui. Funziona anche per i completamenti automatici.', en: 'In “Recent activity”, tapping a completion lets you fully reassign it to another member: the stars go to them. It also works for automatic completions.' },
+      { it: 'Il tasto «+» ora chiede cosa aggiungere: una nuova azione di casa o un task personale (come in Money Duo).', en: 'The “+” button now asks what to add: a new house task or a personal task (like in Money Duo).' },
+      { it: 'L\'avatar in alto a destra non cambia più il profilo.', en: 'The avatar at the top right no longer switches the profile.' },
+      { it: 'Sfida: il premio del mese è una sola scheda che si apre per scegliere emoji e nome (si apre da sola finché non hai scelto un premio).', en: 'Challenge: the monthly prize is a single card that opens to choose the emoji and name (it opens by itself until you have chosen a prize).' },
+      { it: 'Sfida: l\'andamento mese per mese sta in cima, solo nella vista «Quest\'anno». Tolto l\'obiettivo settimanale dalla Sfida.', en: 'Challenge: the month-by-month trend is at the top, only in the “This year” view. Removed the weekly goal from the Challenge page.' },
+    ],
+  },
+  {
+    version: '1.0.49', date: '2026-12-10',
+    title: { it: 'Info sull\'app nelle Impostazioni', en: 'About the app in Settings' },
+    items: [
+      { it: 'Nelle Impostazioni c\'è la scheda «Info sull\'app»: logo, versione, il pulsante «Novità» per rivedere gli aggiornamenti e chi ha creato l\'app, con i link a LinkedIn e Instagram. Come in Trainer Team.', en: 'Settings now has an “About the app” card: logo, version, the “What\'s new” button to review updates, and who made the app, with LinkedIn and Instagram links. Like in Trainer Team.' },
+    ],
+  },
+  {
+    version: '1.0.48', date: '2026-12-10',
+    title: { it: 'Avviso di aggiornamento con il tasto «Aggiorna»', en: 'Update notice with an “Update” button' },
+    items: [
+      { it: 'Quando c\'è una versione nuova compare in alto «Nuova versione disponibile» con «Aggiorna» e «Più tardi»: l\'app non si ricarica più da sola e non serve più chiuderla e riaprirla. Cerca gli aggiornamenti ogni ora e quando torni nell\'app.', en: 'When a new version is available, “New version available” appears at the top with “Update” and “Later”: the app no longer reloads by itself and you no longer have to close and reopen it. It checks for updates every hour and when you come back to the app.' },
+    ],
+  },
+  {
+    version: '1.0.47', date: '2026-12-09',
+    title: { it: 'Salta le azioni con scadenza (e annulla dalla cronologia)', en: 'Skip scheduled tasks (and undo from history)' },
+    items: [
+      { it: 'Anche le azioni con scadenza (giornaliere, settimanali, mensili) che sono da fare o in ritardo hanno ora il pulsante «×»: tocca per saltarle. Escono dai to-do, non danno stelle, e la prossima scadenza si conta da ora come dopo un completamento. Un avviso dice quando tornano.', en: 'Scheduled tasks (daily, weekly, monthly) that are due or overdue now have the “×” button too: tap to skip them. They leave your to-do list, give no stars, and the next due date counts from now like after a completion. A message tells you when they come back.' },
+      { it: 'Le salti compaiono in «Attività recenti» e si annullano da lì: l\'azione torna com\'era, con la scadenza di prima.', en: 'Skips appear in “Recent activity” and can be undone from there: the task goes back to how it was, with its previous due date.' },
+    ],
+  },
+  {
+    version: '1.0.46', date: '2026-12-09',
+    title: { it: 'Sfida per mese e per anno, e il vincitore del mese', en: 'Challenge by month and year, and the month\'s winner' },
+    items: [
+      { it: 'Nella Sfida si vedono il mese in corso e l\'anno (non più la settimana); al posto delle ultime 6 settimane c\'è l\'andamento dell\'anno mese per mese.', en: 'The Challenge shows the current month and the year (no longer the week); instead of the last 6 weeks there is the year month by month.' },
+      { it: 'Se cambi le stelle di un\'azione, i completamenti di questo mese si aggiornano: anche chi l\'ha fatta ha le stelle nuove. I mesi passati restano come erano.', en: 'If you change a task\'s stars, this month\'s completions update too: whoever did it gets the new stars. Past months stay as they were.' },
+      { it: 'Dal primo del mese, sotto «Ciao …», un avviso dice chi ha vinto il mese appena finito (anche a pari merito) e il premio. Resta finché non lo chiudi.', en: 'From the 1st of the month, under “Hi …”, a banner says who won the month that just ended (ties included) and the prize. It stays until you close it.' },
+    ],
+  },
+  {
+    version: '1.0.44', date: '2026-12-07',
+    title: { it: 'Togli dai to-do le azioni messe da automazioni, e meno operazioni sul server', en: 'Remove automation-triggered tasks from your to-do list, and fewer server operations' },
+    items: [
+      { it: 'Le azioni messe da fare da un\'automazione o dal completamento di un\'altra azione hanno ora il pulsante «×» accanto al completamento: le togli dai to-do senza completarle e tornano in attesa del prossimo segnale.', en: 'Tasks put on your to-do list by an automation or by another task being completed now have a “×” button next to the complete button: remove them without completing them and they go back to waiting for the next signal.' },
+      { it: 'Il server delle notifiche usa molto meno l\'archivio KV di Cloudflare (il piano gratuito ammette 1000 elenchi al giorno e li stavamo finendo): il controllo ogni 5 minuti e la richiesta dei comandi da parte dell\'app non fanno più elenchi quando non c\'è nulla da fare. Nessun cambiamento visibile.', en: 'The notification server uses Cloudflare KV much less (the free plan allows 1000 list operations a day and we were running out): the 5-minute check and the app asking for commands no longer list anything when there is nothing to do. Nothing changes visibly.' },
+    ],
+  },
+  {
     version: '1.0.43', date: '2026-12-05',
     title: { it: 'Alexa: risposta breve e istruzioni corrette', en: 'Alexa: shorter reply and correct instructions' },
     items: [

@@ -66,6 +66,8 @@ export interface Task {
   todoAt?: number | null
   /** Azioni con scadenza: da quando contano, come se fossero appena state fatte (così una nuova azione non va subito tra le cose da fare). Assente = come prima: da fare dal giorno di creazione */
   since?: number
+  /** Azioni con scadenza: «saltata» (tolta dai to-do senza farla) a quest'ora. Conta come un completamento senza stelle per calcolare la prossima scadenza. */
+  skippedAt?: number
   /** Quando l'azione precedente è stata completata: da allora questa è «da fare». Vuoto = in attesa */
   triggeredAt?: number | null
   /** Durata in minuti: il tap avvia l'azione, che resta «in corso» e si completa da sola alla fine (es. asciugatrice) */
@@ -97,6 +99,10 @@ export interface ActivityLog {
   memberId: string
   stars: number
   at: number
+  /** azione con scadenza saltata (tolta dai to-do senza farla): nessuna stella; non è un completamento. Si annulla dalla cronologia */
+  skipped?: boolean
+  /** `skipped`: valore di `skippedAt` dell'azione prima di questa salto, per annullarla esattamente */
+  prevSkip?: number | null
   /** completata da sola alla fine della durata */
   timer?: boolean
   /** completata prima della fine della durata, con «Completa ora» */
@@ -117,6 +123,11 @@ export interface Settings {
   weeklyGoal: number
   prize: string
   prizeEmoji: string
+  /**
+   * Storico del premio, per mese («AAAA-MM» → premio in vigore da quel mese): serve a dire quale premio ha vinto chi ha vinto un mese passato,
+   * anche se poi il premio è cambiato. La chiave «0000-00» è il premio di prima della prima modifica.
+   */
+  prizes?: Record<string, { prize: string; prizeEmoji: string }>
 }
 
 /** Collegamento a un dispositivo (per ora Tuya): quando la condizione si verifica, l'azione collegata va tra le cose da fare. */
@@ -146,6 +157,23 @@ export interface Automation {
   updatedAt: number
 }
 
+/** Un task personale (stile Todoist): lo vede solo chi lo ha creato. Non dà stelle. */
+export interface PersonalTask {
+  id: string
+  /** a chi appartiene: nell'app lo vede solo lui (il file su Drive è comunque condiviso con la casa) */
+  memberId: string
+  title: string
+  notes?: string
+  /** scadenza: inizio del giorno (ms); assente = senza data */
+  dueAt?: number | null
+  /** 1 = urgente … 4 = nessuna priorità (come Todoist) */
+  priority: 1 | 2 | 3 | 4
+  /** quando è stato completato; assente o null = da fare */
+  doneAt?: number | null
+  createdAt: number
+  updatedAt: number
+}
+
 export interface AppDatabase {
   schema: 1
   houseName: string
@@ -154,6 +182,8 @@ export interface AppDatabase {
   tasks: Task[]
   /** Automazioni con i dispositivi */
   automations?: Automation[]
+  /** Task personali di ogni membro */
+  personalTasks?: PersonalTask[]
   logs: ActivityLog[]
   settings: Settings
   settingsUpdatedAt: number
@@ -162,4 +192,4 @@ export interface AppDatabase {
   lastUpdated: number
 }
 
-export type TabId = 'today' | 'rooms' | 'ranking' | 'settings'
+export type TabId = 'today' | 'rooms' | 'personal' | 'ranking' | 'settings'

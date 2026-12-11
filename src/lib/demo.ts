@@ -63,6 +63,11 @@ export function createDemoDb(): AppDatabase {
       { ...mk('t13', 'r3', t('Pulire i vetri'), 3, { type: 'weekly', every: 2 }, 12), roomIds: ['r3', 'r4', 'r1'], notes: t('Detergente per vetri e panno in microfibra. Meglio con il cielo coperto.') },
       mk('t12', 'r3', t('Montare la libreria nuova'), 5, { type: 'once', every: 1 }, null),
     ],
+    personalTasks: [
+      { id: 'p1', memberId: 'm1', title: t('Prenotare il dentista'), priority: 1, dueAt: new Date(now).setHours(0, 0, 0, 0), doneAt: null, createdAt: now, updatedAt: now },
+      { id: 'p2', memberId: 'm1', title: t('Chiamare la nonna'), priority: 3, dueAt: new Date(now + DAY).setHours(0, 0, 0, 0), doneAt: null, createdAt: now, updatedAt: now },
+      { id: 'p3', memberId: 'm1', title: t('Rinnovare l’abbonamento'), notes: t('Controllare le offerte'), priority: 4, dueAt: null, doneAt: null, createdAt: now, updatedAt: now },
+    ],
     logs,
     settings: { weeklyGoal: 12, prize: t('Cena fuori offerta dallo sconfitto'), prizeEmoji: '🍝' },
     settingsUpdatedAt: now,

@@ -26,7 +26,7 @@ export function taskCleanliness(task: Task, now = Date.now(), roomId?: string): 
   if (due === null) return 1
   // la scadenza è a inizio giornata: il "tempo utile" arriva a fine giornata
   const deadline = due + DAY
-  const ref = isEventDriven(task) ? task.triggeredAt ?? now : lastFor(task, roomId ?? rooms[0]) ?? task.createdAt
+  const ref = isEventDriven(task) ? task.triggeredAt ?? now : Math.max(lastFor(task, roomId ?? rooms[0]) ?? task.createdAt, task.skippedAt ?? 0)
   const total = task.recurrence.type === 'once' && !isEventDriven(task) ? 7 * DAY : Math.max(DAY, deadline - ref)
   return Math.max(0, Math.min(1, (deadline - now) / total))
 }
