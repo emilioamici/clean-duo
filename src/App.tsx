@@ -5,7 +5,7 @@ import { useLang } from './i18n'
 import { RankingView } from './components/RankingView'
 import { RoomsView } from './components/RoomsView'
 import { SettingsView } from './components/SettingsView'
-import { MemberSheet, MemberSwitcher, RoomSheet, TaskSheet } from './components/Sheets'
+import { MemberSheet, MemberSwitcher, RoomPicker, RoomSheet, TaskSheet } from './components/Sheets'
 import { AutomationSheet } from './components/AutomationSheet'
 import { PersonalAddSheet, PersonalView } from './components/PersonalView'
 import { UpdatePrompt } from './components/UpdatePrompt'
@@ -73,6 +73,7 @@ export default function App() {
             <AutomationSheet />
             <PersonalAddSheet />
             <WhatsNew />
+            <RoomPicker />
             <MemberSwitcher />
             <NotificationCenter />
             <NotificationToast />

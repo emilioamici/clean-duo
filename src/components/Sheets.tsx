@@ -1,4 +1,4 @@
-import { Minus, Plus, Trash2 } from 'lucide-react'
+import { Check, Minus, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { Assignment, RecurrenceType, Task } from '../types'
 import { AVATARS, MEMBER_COLORS, ROOM_COLORS, ROOM_ICONS } from '../lib/demo'
@@ -92,7 +92,7 @@ function TaskForm({ taskId, roomId, onClose }: { taskId?: string; roomId?: strin
           )
         })}
       </div>
-      {rooms.length > 1 && <p className="mt-1.5 px-1 text-xs text-muted">{t('Con più stanze, «completa» dalla pagina Oggi vale per tutte; dalla singola stanza solo per quella. Le stelle sono sempre quelle dell’azione.')}</p>}
+      {rooms.length > 1 && <p className="mt-1.5 px-1 text-xs text-muted">{t('Con più stanze, quando la completi ti chiede quali stanze hai fatto. Le stelle sono sempre quelle dell’azione, una volta sola.')}</p>}
       {existing && rooms.length > 1 && taskRooms(existing).length > 1 && (
         <div className="mt-2 rounded-2xl border border-line bg-bg/60 p-3">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{t('Completa per stanza')}</p>
@@ -106,7 +106,7 @@ function TaskForm({ taskId, roomId, onClose }: { taskId?: string; roomId?: strin
                   <RoomIcon name={r.icon} size={16} />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{r.name}</span>
                   <span className="text-xs text-muted">{last ? timeAgo(last) : t('mai')}</span>
-                  <button type="button" className="glass-btn !px-3 !py-1.5 text-xs" onClick={() => { complete(existing.id, undefined, rid); onClose() }}>{t('Completa')}</button>
+                  <button type="button" className="glass-btn !px-3 !py-1.5 text-xs" onClick={() => { complete(existing.id, undefined, rid, false); onClose() }}>{t('Completa')}</button>
                 </li>
               )
             })}
@@ -329,5 +329,50 @@ export function MemberSwitcher() {
         <button className="glass-btn w-full" onClick={() => { openSwitcher(false); openMemberSheet({}) }}><Plus size={16} /> {t('Nuovo membro')}</button>
       </div>
     </Sheet>
+  )
+}
+
+/* ------------------- QUALI STANZE? (completamento) ------------------- */
+export function RoomPicker() {
+  const { db } = useApp()
+  const { roomPicker, confirmRooms } = useUi()
+  const task = roomPicker ? db.tasks.find((x) => x.id === roomPicker.taskId) : undefined
+  return (
+    <Sheet open={!!roomPicker && !!task} onClose={() => confirmRooms(null)} title={t('Quali stanze hai fatto?')}>
+      {roomPicker && task && <RoomPickerForm key={roomPicker.taskId} task={task} initial={roomPicker.selected} onConfirm={confirmRooms} />}
+    </Sheet>
+  )
+}
+
+function RoomPickerForm({ task, initial, onConfirm }: { task: Task; initial: string[]; onConfirm: (rooms: string[]) => void }) {
+  const { db } = useApp()
+  const [sel, setSel] = useState<string[]>(initial)
+  const rooms = taskRooms(task).map((id) => db.rooms.find((r) => r.id === id)).filter((r): r is NonNullable<typeof r> => !!r)
+  const all = sel.length === rooms.length
+  return (
+    <div>
+      <p className="mb-3 text-sm text-muted">{t('«{task}» riguarda più stanze. Le stelle sono quelle dell’azione ({n} ⭐), quante che siano le stanze.', { task: task.name, n: task.stars })}</p>
+      <div className="space-y-2">
+        {rooms.map((r) => {
+          const on = sel.includes(r.id)
+          const last = lastFor(task, r.id)
+          return (
+            <button key={r.id} type="button" aria-pressed={on} onClick={() => setSel((cur) => (on ? cur.filter((x) => x !== r.id) : [...cur, r.id]))}
+              className={`glass flex w-full items-center gap-3 p-3 text-left transition active:scale-[0.98] ${on ? 'ring-2 ring-brand' : ''}`}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white" style={{ background: r.color }}><RoomIcon name={r.icon} size={18} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{r.name}</span>
+                <span className="block text-xs text-muted">{last ? timeAgo(last) : t('mai')}</span>
+              </span>
+              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${on ? 'border-transparent bg-brand text-white' : 'border-line'}`}>{on && <Check size={14} strokeWidth={3} />}</span>
+            </button>
+          )
+        })}
+      </div>
+      <button type="button" className="mt-2 text-sm font-semibold text-brand" onClick={() => setSel(all ? [] : rooms.map((r) => r.id))}>{all ? t('Deseleziona tutte') : t('Seleziona tutte')}</button>
+      <button type="button" className="glass-btn btn-primary mt-4 w-full" disabled={sel.length === 0} onClick={() => onConfirm(rooms.map((r) => r.id).filter((id) => sel.includes(id)))}>
+        <Check size={18} strokeWidth={3} />{task.durationMin ? t('Avvia') : t('Completa')}{sel.length > 0 && sel.length < rooms.length ? ` · ${sel.length}/${rooms.length}` : ''}
+      </button>
+    </div>
   )
 }

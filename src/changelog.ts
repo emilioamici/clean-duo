@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.54', date: '2026-12-12',
+    title: { it: 'Azioni con più stanze: scegli quali hai fatto', en: 'Tasks with several rooms: pick which ones you did' },
+    items: [
+      { it: 'Quando completi (o avvii) un\'azione che riguarda più stanze, l\'app ti chiede quali stanze hai fatto. È già scelta la stanza da cui hai premuto «completa»; dalla pagina Oggi sono già scelte le stanze in cui era da fare.', en: 'When you complete (or start) a task that covers several rooms, the app asks which rooms you did. The room you pressed “complete” from is already selected; from the Today page, the rooms where it was due are already selected.' },
+      { it: 'Le stelle sono sempre quelle dell\'azione, una volta sola, quante che siano le stanze scelte.', en: 'The stars are always the task\'s, counted once, however many rooms you pick.' },
+    ],
+  },
+  {
     version: '1.0.53', date: '2026-12-11',
     title: { it: 'Riepilogo e badge dei task personali', en: 'Personal tasks summary and badge' },
     items: [
