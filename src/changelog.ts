@@ -14,10 +14,11 @@ export interface ChangeEntry {
 export const CHANGELOG: ChangeEntry[] = [
   {
     version: '1.0.55', date: '2026-12-12',
-    title: { it: 'Task personali nel calendario, con la sveglia del telefono', en: 'Personal tasks in your calendar, with your phone\'s alert' },
+    title: { it: 'Task personali su Google Calendar', en: 'Personal tasks in Google Calendar' },
     items: [
-      { it: 'Nella scheda di modifica di un task personale con scadenza c\'è «Aggiungi al calendario»: crea un evento nel calendario del telefono con un avviso all\'ora del task, che suona anche con l\'app chiusa. Senza ora è un evento di tutto il giorno con l\'avviso alle 9.', en: 'The edit sheet of a personal task with a due date has “Add to calendar”: it creates an event in your phone\'s calendar with an alert at the task\'s time, which rings even with the app closed. Without a time it is an all-day event with the alert at 9 AM.' },
-      { it: 'Se sposti il task, aggiungilo di nuovo: il calendario aggiorna lo stesso evento dove può.', en: 'If you move the task, add it again: the calendar updates the same event where it can.' },
+      { it: 'In Impostazioni › Notifiche puoi attivare «Task personali su Google Calendar»: i tuoi task personali con una data finiscono da soli nel tuo calendario Google. Con l\'ora hanno l\'avviso di Calendar all\'ora esatta, anche con l\'app chiusa; senza ora sono eventi di tutto il giorno. Se li modifichi l\'evento si aggiorna, se li completi o li elimini sparisce.', en: 'In Settings › Notifications you can turn on “Personal tasks in Google Calendar”: your personal tasks with a date go into your Google calendar automatically. With a time they get a Calendar alert at that exact time, even with the app closed; without one they are all-day events. Edit them and the event updates; complete or delete them and it disappears.' },
+      { it: 'Attivandolo Google ti chiede il permesso di gestire gli eventi del tuo calendario.', en: 'When you turn it on, Google asks for permission to manage your calendar events.' },
+      { it: 'Senza Google Calendar, nella scheda di modifica di un task con scadenza c\'è «Aggiungi al calendario»: crea un evento con avviso nel calendario del telefono.', en: 'Without Google Calendar, the edit sheet of a task with a due date has “Add to calendar”: it creates an event with an alert in your phone\'s calendar.' },
     ],
   },
   {

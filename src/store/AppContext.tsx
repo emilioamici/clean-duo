@@ -7,7 +7,9 @@ import { dueLabel, startOfMonth, uid } from '../lib/clean'
 import { restarLogs, withPrize } from '../lib/stats'
 import { mergeDb, sameContent } from '../lib/merge'
 import * as drive from '../services/googleDriveService'
-import { hasSession } from '../services/broker'
+import { hasSession, setWantsCalendar, wantsCalendar } from '../services/broker'
+import { CalendarApiOffError, CalendarPermissionError, clearGcalSynced, loadGcalSynced, runGcalSync } from '../services/calendar'
+import { planGcalSync } from '../lib/gcal'
 import { PushHttpError, ackAutomationEvents, cancelTimer, deleteCycleHook, deleteTuyaRule, registerCycleHook, pullAutomationEvents, registerTuyaRule, currentSubscription, disablePush, enablePush, pushConfigured, pushSupported, refreshPush, scheduleReminders, scheduleTimer, sendPush, testPushMessage } from '../services/push'
 import { enqueue, flushQueue, type QueuedPush, type SendResult } from '../services/pushQueue'
 import { diffNotifications, mergeNotifications, pushTargets, type Notif } from '../lib/notifications'
@@ -23,6 +25,7 @@ import { registerHouse } from '../services/bridge'
 import { AVATARS, MEMBER_COLORS } from '../lib/demo'
 import type { GoogleConfig, GoogleUser } from '../services/googleDriveService'
 
+export type GcalState = 'idle' | 'syncing' | 'ok' | 'permission' | 'api' | 'error'
 type SyncStatus = 'demo' | 'idle' | 'syncing' | 'offline' | 'auth' | 'error'
 
 interface LocalMeta { mode: 'demo' | 'drive'; fileId: string | null; version: string | null; dirty: boolean; lastSyncAt: number | null }
@@ -114,6 +117,11 @@ interface Ctx {
   enableNotifications: () => Promise<string | null>
   disableNotifications: () => Promise<void>
   sendTestPush: () => Promise<void>
+  /** Task personali su Google Calendar (per dispositivo): stato della sincronizzazione. */
+  gcal: { on: boolean; state: GcalState }
+  /** Attiva la sincronizzazione e chiede a Google il permesso del calendario (con l'accesso persistente la pagina cambia e torna qui). */
+  enableGcal: () => Promise<void>
+  disableGcal: () => void
   // automazioni (dispositivi)
   /** Crea o aggiorna un'automazione e la registra sul server; ritorna un errore da mostrare, se la registrazione non riesce. */
   saveAutomation: (a: Omit<Automation, 'updatedAt' | 'lastFiredAt'> & { lastFiredAt?: number }) => Promise<string | null>
@@ -409,6 +417,44 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void scheduleReminders(meta.fileId, tk, items).catch(() => undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remindersKey])
+
+  // task personali su Google Calendar: dopo ogni modifica (con un attimo di ritardo) si scrivono gli eventi cambiati.
+  // Ogni dispositivo ricorda cosa ha già scritto; l'ID evento è fisso per task, quindi più dispositivi non fanno doppioni.
+  const [gcalOn, setGcalOn] = useState(wantsCalendar())
+  const [gcalState, setGcalState] = useState<GcalState>('idle')
+  const gcalRunning = useRef(false)
+  const [gcalKick, setGcalKick] = useState(0)
+  const gcalKey = `${gcalKick}|${gcalOn}|${meta.mode}|${me?.id ?? ''}|${db.lastUpdated}|${meta.lastSyncAt}|${status}`
+  useEffect(() => {
+    if (!gcalOn || meta.mode !== 'drive' || !meRef.current) return
+    const timer = window.setTimeout(() => {
+      const meNow = meRef.current
+      if (gcalRunning.current || !meNow || !drive.hasValidToken() && !hasSession()) return
+      const all = dbRef.current.personalTasks ?? []
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+      const ops = planGcalSync(all, meNow.id, loadGcalSynced(), tz)
+      if (ops.length === 0) { setGcalState((s) => (s === 'idle' || s === 'syncing' ? 'ok' : s)); return }
+      gcalRunning.current = true
+      setGcalState('syncing')
+      runGcalSync(ops, new Set(all.map((x) => x.id)))
+        .then(() => setGcalState('ok'))
+        .catch((e) => setGcalState(e instanceof CalendarApiOffError ? 'api' : e instanceof CalendarPermissionError ? 'permission' : 'error'))
+        .finally(() => { gcalRunning.current = false })
+    }, 2500)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gcalKey])
+
+  const enableGcal: Ctx['enableGcal'] = async () => {
+    setWantsCalendar(true)
+    setGcalOn(true)
+    setGcalState('idle')
+    clearGcalSynced() // si riparte da zero: gli eventi già presenti si aggiornano (stesso ID), nessun doppione
+    await drive.requestCalendarAccess(configRef.current.clientId)
+    setGcalState('idle')
+    setGcalKick((k) => k + 1)
+  }
+  const disableGcal: Ctx['disableGcal'] = () => { setWantsCalendar(false); setGcalOn(false); setGcalState('idle') }
 
   // promemoria locale (app aperta o in background): all'ora scelta, se ci sono azioni da fare, una volta al giorno
   useEffect(() => {
@@ -968,7 +1014,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     db, mode: meta.mode, fileId: meta.fileId, status, statusMessage, lastSyncAt: meta.lastSyncAt, dirty: meta.dirty,
     user, config, setConfig, theme, setTheme, meId, me, setMeId, toast, notify,
     persistent, prefs, setPrefs, notifications, unread, markRead, markAllRead, clearNotifications, toastNotif, dismissToastNotif, centerOpen, setCenterOpen,
-    enableNotifications, disableNotifications, sendTestPush,
+    enableNotifications, disableNotifications, sendTestPush, gcal: { on: gcalOn, state: gcalState }, enableGcal, disableGcal,
     upsertRoom, deleteRoom, upsertTask, deleteTask, completeTask, markTodo, unmarkTodo, assignRunning, setLogContributors, deleteLog, reassignLog, savePersonalTask, togglePersonalTask, deletePersonalTask, saveAutomation, deleteAutomation, pullEvents, startTimer, cancelTimer: cancelTimerFn, finishTimer, upsertMember, deleteMember, updateSettings,
     demoSkipped, setDemoSkipped, offlineSkipped, setOfflineSkipped,
     syncNow, connect, reconnect, createHouse, joinHouse, shareWith, disconnect, resetDemo,
