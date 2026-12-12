@@ -12,8 +12,8 @@ const HOUR = 60 * 60 * 1000
  * Compare solo se non c'è un foglio aperto. Sta fuori dalla schermata principale: funziona anche prima dell'accesso.
  */
 export function UpdatePrompt() {
-  const { taskSheet, roomSheet, memberSheet, automationSheet, switcherOpen } = useUi()
-  const calm = !(taskSheet || roomSheet || memberSheet || automationSheet || switcherOpen)
+  const { taskSheet, roomSheet, memberSheet, automationSheet, switcherOpen, roomPicker } = useUi()
+  const calm = !(taskSheet || roomSheet || memberSheet || automationSheet || switcherOpen || roomPicker)
   const registration = useRef<ServiceWorkerRegistration | undefined>(undefined)
   const { needRefresh: [needRefresh, setNeedRefresh], updateServiceWorker } = useRegisterSW({
     onRegisteredSW(_url, reg) { registration.current = reg },

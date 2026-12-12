@@ -104,3 +104,14 @@ export function currentAssignee(task: Task): string | null {
 export function uid(prefix = ''): string {
   return prefix + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4)
 }
+
+/**
+ * Stanze già scelte nella richiesta «Quali stanze hai fatto?» al completamento di un'azione con più stanze:
+ * dalla singola stanza quella stanza; dalla pagina Oggi quelle da fare adesso (scadute o di oggi), o tutte se nessuna lo è.
+ */
+export function preselectedRooms(task: Task, roomId?: string, now = Date.now()): string[] {
+  const all = taskRooms(task)
+  if (roomId && all.includes(roomId)) return [roomId]
+  const due = all.filter((r) => { const u = urgencyOf(task, now, r); return u === 'overdue' || u === 'today' })
+  return due.length > 0 ? due : all
+}

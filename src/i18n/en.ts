@@ -492,7 +492,6 @@ export const EN: Record<string, string> = {
   "Detergente per vetri e panno in microfibra. Meglio con il cielo coperto.": "Glass cleaner and a microfibre cloth. Best on an overcast day.",
   "Note": "Notes",
   "Istruzioni: come si fa, quando farla…": "Instructions: how to do it, when to do it…",
-  "Con più stanze, «completa» dalla pagina Oggi vale per tutte; dalla singola stanza solo per quella. Le stelle sono sempre quelle dell’azione.": "With several rooms, “complete” from the Today page counts for all of them; from a single room only for that one. The stars are always the task’s, never multiplied.",
   "Completa per stanza": "Complete by room",
   "mai": "never",
   "Completa": "Complete",
@@ -615,4 +614,9 @@ export const EN: Record<string, string> = {
   "Task personale": "Personal task",
   "Nuovo task personale": "New personal task",
   "Aggiunto ai task personali": "Added to your personal tasks",
+  "Con più stanze, quando la completi ti chiede quali stanze hai fatto. Le stelle sono sempre quelle dell’azione, una volta sola.": "With several rooms, when you complete it you’re asked which rooms you did. The stars are always the task’s, counted once.",
+  "Quali stanze hai fatto?": "Which rooms did you do?",
+  "«{task}» riguarda più stanze. Le stelle sono quelle dell’azione ({n} ⭐), quante che siano le stanze.": "“{task}” covers several rooms. The stars are the task’s ({n} ⭐), however many rooms you pick.",
+  "Seleziona tutte": "Select all",
+  "Deseleziona tutte": "Deselect all",
 }
