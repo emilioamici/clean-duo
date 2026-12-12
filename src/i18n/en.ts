@@ -619,4 +619,8 @@ export const EN: Record<string, string> = {
   "«{task}» riguarda più stanze. Le stelle sono quelle dell’azione ({n} ⭐), quante che siano le stanze.": "“{task}” covers several rooms. The stars are the task’s ({n} ⭐), however many rooms you pick.",
   "Seleziona tutte": "Select all",
   "Deseleziona tutte": "Deselect all",
+  "Aggiungi al calendario": "Add to calendar",
+  "Scegli una scadenza per aggiungerlo al calendario.": "Pick a due date to add it to your calendar.",
+  "Il calendario del telefono ti avvisa con il suo suono all’ora del task, anche con l’app chiusa.": "Your phone’s calendar alerts you with its own sound at the task’s time, even with the app closed.",
+  "Senza ora diventa un evento di tutto il giorno, con l’avviso del calendario alle 9.": "Without a time it becomes an all-day event, with the calendar alert at 9 AM.",
 }

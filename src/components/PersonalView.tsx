@@ -1,6 +1,6 @@
 import { animate, motion, useMotionValue } from 'framer-motion'
-import { AlarmClock, Check, ChevronDown, Copy, Flag, Plus, StickyNote, Trash2 } from 'lucide-react'
-import { useMemo, useRef, useState, type FormEvent } from 'react'
+import { AlarmClock, CalendarPlus, Check, ChevronDown, Copy, Flag, Plus, StickyNote, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { DAY, startOfDay } from '../lib/due'
 import { validTime } from '../lib/reminders'
 import { groupPersonal, isPersonalLate, personalSummary, type PersonalSummary, personalAlarmAt, personalDueLabel, quickDue, type PersonalPriority, type QuickDue } from '../lib/personal'
@@ -12,6 +12,8 @@ import { Fab, MeChip, NotificationBell, SyncPill } from './Chrome'
 import { CleanBar, PageHeader, Sheet } from './ui'
 import { MascotPeek } from './Mascots'
 import { useNow } from '../lib/useNow'
+import { icsFileName, personalTaskIcs } from '../lib/calendar'
+import { icsEndpointAvailable, openIcs } from '../services/calendar'
 
 const PRIORITIES: PersonalPriority[] = [1, 2, 3, 4]
 /** Colori come in Todoist: p1 rosso, p2 arancio, p3 azzurro, p4 nessuno. */
@@ -148,6 +150,13 @@ function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }
   const [time, setTime] = useState<string | null>(task.time ?? null)
   const [prio, setPrio] = useState<PersonalPriority>(task.priority)
   const save = () => { if (!title.trim()) return; savePersonalTask({ id: task.id, title, notes: notes.trim() || undefined, dueAt: due, time: due === null ? null : time, priority: prio }); onClose() }
+  // si chiede subito al server se sa aprire il calendario, così al tocco la risposta è già pronta
+  const [viaWorker, setViaWorker] = useState(false)
+  useEffect(() => { let on = true; void icsEndpointAvailable().then((ok) => { if (on) setViaWorker(ok) }); return () => { on = false } }, [])
+  const toCalendar = () => {
+    const ics = personalTaskIcs({ id: task.id, title: title.trim() || task.title, notes, dueAt: due, time: due === null ? null : time })
+    if (ics) openIcs(ics, icsFileName(title.trim() || task.title), viaWorker)
+  }
   return (
     <div>
       <label className="label">{t('Task')}</label>
@@ -157,6 +166,10 @@ function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }
       <label className="label">{t('Scadenza, ora e priorità')}</label>
       <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
       <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={!title.trim()} onClick={save}>{t('Salva')}</button>
+      <button type="button" className="glass-btn mt-3 w-full" disabled={due === null} onClick={toCalendar}><CalendarPlus size={16} /> {t('Aggiungi al calendario')}</button>
+      <p className="mt-1.5 px-1 text-xs text-muted">
+        {due === null ? t('Scegli una scadenza per aggiungerlo al calendario.') : time ? t('Il calendario del telefono ti avvisa con il suo suono all’ora del task, anche con l’app chiusa.') : t('Senza ora diventa un evento di tutto il giorno, con l’avviso del calendario alle 9.')}
+      </p>
       <div className="mt-3 flex gap-2">
         <button type="button" className="glass-btn flex-1" onClick={() => { if (savePersonalTask(copyOf(task))) notify(t('Task duplicato')); onClose() }}><Copy size={16} /> {t('Duplica')}</button>
         <button type="button" className="glass-btn btn-danger flex-1" onClick={() => { deletePersonalTask(task.id); onClose() }}><Trash2 size={16} /> {t('Elimina')}</button>

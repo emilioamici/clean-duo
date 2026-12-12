@@ -483,6 +483,21 @@ export async function runTuya(env: Env, now = Date.now(), force = false): Promis
   return { fired }
 }
 
+/** Il calendario passato dall'app in `d` (base64url, al massimo ~6 KB): si accetta solo un VCALENDAR con un solo VEVENT. */
+export function icsEcho(q: URLSearchParams): Response {
+  const bad = () => new Response('Evento non valido', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } })
+  const d = q.get('d') ?? ''
+  if (!d || d.length > 8192 || !/^[\w-]+$/.test(d)) return bad()
+  let text: string
+  try {
+    const bin = atob(d.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (d.length % 4)) % 4))
+    text = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
+  } catch { return bad() }
+  if (!text.startsWith('BEGIN:VCALENDAR\r\n') || !text.endsWith('END:VCALENDAR\r\n') || (text.match(/BEGIN:VEVENT/g) ?? []).length !== 1) return bad()
+  const name = (q.get('n') ?? '').replace(/[^\w-]/g, '').slice(0, 40) || 'task'
+  return new Response(text, { status: 200, headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `inline; filename="${name}.ics"`, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } })
+}
+
 export default {
   async scheduled(_e: unknown, env: Env): Promise<void> { await runScheduled(env); await runTuya(env) },
 
@@ -491,7 +506,10 @@ export default {
     const json = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...headers } })
     const { pathname } = new URL(req.url)
     if (req.method === 'OPTIONS') return new Response(null, { status: headers['Access-Control-Allow-Origin'] ? 204 : 403, headers })
-    if (pathname === '/health') return json(200, { ok: true, auth: authConfigured(env), tuya: tuyaConfigured(env), bridge: bridgeEnabled(env), hooks: true })
+    if (pathname === '/health') return json(200, { ok: true, auth: authConfigured(env), tuya: tuyaConfigured(env), bridge: bridgeEnabled(env), hooks: true, ics: true })
+    // evento di calendario di un task personale: l'app non può aprire il calendario dell'iPhone con un file creato
+    // al volo (blob/data), serve un indirizzo vero che risponda text/calendar. Il file lo prepara l'app; qui si controlla e si rimanda.
+    if (req.method === 'GET' && pathname === '/ics') return icsEcho(new URL(req.url).searchParams)
     // l'accesso persistente passa da due pagine aperte nel browser (GET): Google rimanda qui dopo il consenso
     if (req.method === 'GET' && pathname === '/auth/start') return authStart(env, req)
     if (req.method === 'GET' && pathname === '/auth/callback') return authCallback(env, req)

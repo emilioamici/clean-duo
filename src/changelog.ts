@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.55', date: '2026-12-12',
+    title: { it: 'Task personali nel calendario, con la sveglia del telefono', en: 'Personal tasks in your calendar, with your phone\'s alert' },
+    items: [
+      { it: 'Nella scheda di modifica di un task personale con scadenza c\'è «Aggiungi al calendario»: crea un evento nel calendario del telefono con un avviso all\'ora del task, che suona anche con l\'app chiusa. Senza ora è un evento di tutto il giorno con l\'avviso alle 9.', en: 'The edit sheet of a personal task with a due date has “Add to calendar”: it creates an event in your phone\'s calendar with an alert at the task\'s time, which rings even with the app closed. Without a time it is an all-day event with the alert at 9 AM.' },
+      { it: 'Se sposti il task, aggiungilo di nuovo: il calendario aggiorna lo stesso evento dove può.', en: 'If you move the task, add it again: the calendar updates the same event where it can.' },
+    ],
+  },
+  {
     version: '1.0.54', date: '2026-12-12',
     title: { it: 'Azioni con più stanze: scegli quali hai fatto', en: 'Tasks with several rooms: pick which ones you did' },
     items: [
