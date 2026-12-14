@@ -32,6 +32,10 @@ jobs:
   e2e:
     name: Prove nel browser (e2e)
     runs-on: ubuntu-latest
+    # In Actions vite.config.ts userebbe il base path di GitHub Pages (/clean-duo/), sia per la build sia per vite preview:
+    # qui il sito è servito dalla radice.
+    env:
+      VITE_BASE: /
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -42,10 +46,7 @@ jobs:
       # Playwright serve solo agli script in e2e/: non è una dipendenza dell'app.
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps chromium
-      # VITE_BASE=/ : in CI il base path sarebbe /clean-duo/ (GitHub Pages), qui il sito è servito dalla radice.
       - run: npm run build
-        env:
-          VITE_BASE: /
       - name: Avvia il sito
         run: |
           npx vite preview --port 4173 > preview.log 2>&1 &
