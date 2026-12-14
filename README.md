@@ -33,9 +33,19 @@ Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci succes
 
 **Release automatiche**: a ogni merge su `main`, `.github/workflows/release.yml` crea (se manca) il tag `v1.0.N` e la GitHub Release con il testo della voce in cima al changelog (`scripts/release-notes.mjs`).
 
-**Controlli e dipendenze**: su ogni PR la CI (`.github/workflows/ci.yml`) esegue test, build e `npm audit` (solo avviso); Dependabot (`.github/dependabot.yml`) apre ogni settimana una PR raggruppata con gli aggiornamenti minori e patch, e a parte quelli di sicurezza.
+**Controlli e dipendenze**: su ogni PR la CI (`.github/workflows/ci.yml`) esegue test, build, `npm audit` (solo avviso) e le prove nel browser (e2e, sotto); Dependabot (`.github/dependabot.yml`) apre ogni settimana una PR raggruppata con gli aggiornamenti minori e patch, e a parte quelli di sicurezza.
 
 **Ogni PR aggiunge in cima a `src/changelog.ts` una voce** con la propria versione (`1.0.<numero della PR>`), un titolo e le novità in italiano e in inglese: un test (`src/changelog.test.ts`) controlla che le voci siano complete e in ordine.
+
+**Prove nel browser (e2e)**: gli script in `e2e/` aprono l'app in un Chromium vero con Playwright, nella demo locale (nessun account Google): prima pagina, schede, completare un'azione, task personali, tema e lingua, «Novità». In locale:
+
+```bash
+npm run build && npx vite preview --port 4173 &
+npm install --no-save playwright@1.63.0 && npx playwright install chromium
+node e2e/tabs.cjs            # uno script; con una cartella come argomento salva anche gli screenshot
+```
+
+Un nuovo script va aggiunto all'elenco nel job `e2e` di `.github/workflows/ci.yml`.
 
 ## Deploy su GitHub Pages
 
