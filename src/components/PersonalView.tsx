@@ -143,7 +143,7 @@ function Row({ task, onEdit }: { task: PersonalTask; onEdit: () => void }) {
 }
 
 function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }) {
-  const { savePersonalTask, deletePersonalTask, notify, gcal } = useApp()
+  const { savePersonalTask, deletePersonalTask, notify } = useApp()
   const [title, setTitle] = useState(task.title)
   const [notes, setNotes] = useState(task.notes ?? '')
   const [due, setDue] = useState<number | null>(task.dueAt ?? null)
@@ -166,17 +166,10 @@ function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }
       <label className="label">{t('Scadenza, ora e priorità')}</label>
       <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
       <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={!title.trim()} onClick={save}>{t('Salva')}</button>
-      {gcal.on ? (
-        <p className="mt-3 flex items-center gap-1.5 px-1 text-xs text-muted"><CalendarPlus size={14} className="shrink-0 text-brand" />{due === null ? t('Con una scadenza finisce da solo nel tuo Google Calendar.') : t('È nel tuo Google Calendar e si aggiorna da solo.')}</p>
-      ) : (
-        <>
-          <button type="button" className="glass-btn mt-3 w-full" disabled={due === null} onClick={toCalendar}><CalendarPlus size={16} /> {t('Aggiungi al calendario')}</button>
-          <p className="mt-1.5 px-1 text-xs text-muted">
-            {due === null ? t('Scegli una scadenza per aggiungerlo al calendario.') : time ? t('Il calendario del telefono ti avvisa con il suo suono all’ora del task, anche con l’app chiusa.') : t('Senza ora diventa un evento di tutto il giorno, con l’avviso del calendario alle 9.')}
-            {' '}{t('Per farlo in automatico: Impostazioni › Notifiche › Task personali su Google Calendar.')}
-          </p>
-        </>
-      )}
+      <button type="button" className="glass-btn mt-3 w-full" disabled={due === null} onClick={toCalendar}><CalendarPlus size={16} /> {t('Aggiungi al calendario')}</button>
+      <p className="mt-1.5 px-1 text-xs text-muted">
+        {due === null ? t('Scegli una scadenza per aggiungerlo al calendario.') : time ? t('Il calendario del telefono ti avvisa con il suo suono all’ora del task, anche con l’app chiusa.') : t('Senza ora diventa un evento di tutto il giorno, con l’avviso del calendario alle 9.')}
+      </p>
       <div className="mt-3 flex gap-2">
         <button type="button" className="glass-btn flex-1" onClick={() => { if (savePersonalTask(copyOf(task))) notify(t('Task duplicato')); onClose() }}><Copy size={16} /> {t('Duplica')}</button>
         <button type="button" className="glass-btn btn-danger flex-1" onClick={() => { deletePersonalTask(task.id); onClose() }}><Trash2 size={16} /> {t('Elimina')}</button>

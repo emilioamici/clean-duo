@@ -7,10 +7,6 @@ import { pushUrl } from './push'
 import { t } from '../i18n'
 
 const SID_KEY = 'cleanduo:session'
-/** Su questo dispositivo si sincronizzano i task personali con Google Calendar: ogni accesso chiede anche quel permesso. */
-export const GCAL_KEY = 'cleanduo:gcal'
-export const wantsCalendar = (): boolean => { try { return localStorage.getItem(GCAL_KEY) === '1' } catch { return false } }
-export function setWantsCalendar(on: boolean): void { try { if (on) localStorage.setItem(GCAL_KEY, '1'); else localStorage.removeItem(GCAL_KEY) } catch { /* noop */ } }
 const HASH = 'cleanduo_session='
 
 const read = (): string => { try { return localStorage.getItem(SID_KEY) || '' } catch { return '' } }
@@ -44,7 +40,6 @@ export function brokerAvailable(): Promise<boolean> {
 export function startBrokerLogin(hint?: string | null): void {
   const back = window.location.origin + window.location.pathname
   const q = new URLSearchParams({ return: back, scope: 'file' }) // permesso ristretto: solo i file dell'app
-  if (wantsCalendar()) q.set('cal', '1') // più gli eventi del calendario, per i task personali
   if (hint) q.set('hint', hint)
   window.location.assign(`${pushUrl()}/auth/start?${q}`)
 }

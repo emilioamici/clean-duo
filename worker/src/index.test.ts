@@ -242,16 +242,3 @@ describe('/notify: esito dell\'invio', () => {
     expect(await call()).toEqual({ ok: true, sent: 0, failed: 0, removed: 0 })
   })
 })
-
-describe('accesso con il calendario', () => {
-  it('/auth/start chiede anche gli eventi del calendario solo con cal=1', async () => {
-    const { env } = makeEnv()
-    Object.assign(env, { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 's', SESSION_KEY: Buffer.from(new Uint8Array(32).fill(7)).toString('base64url') })
-    const scopeOf = async (q: string) => {
-      const res = await worker.fetch(new Request(`https://w.example/auth/start?return=${encodeURIComponent('https://utente.github.io/clean-duo/')}&scope=file${q}`), env)
-      return new URL(res.headers.get('Location')!).searchParams.get('scope')
-    }
-    expect(await scopeOf('')).toBe('https://www.googleapis.com/auth/drive.file')
-    expect(await scopeOf('&cal=1')).toBe('https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events')
-  })
-})

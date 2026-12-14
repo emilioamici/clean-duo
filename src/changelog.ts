@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.58', date: '2026-12-14',
+    title: { it: 'Tolta la sincronizzazione con Google Calendar', en: 'Google Calendar sync removed' },
+    items: [
+      { it: 'Non c\'è più «Task personali su Google Calendar» e l\'app non chiede più a Google il permesso per il calendario. Gli eventi già creati restano nel tuo calendario: se non ti servono, cancellali da lì.', en: '“Personal tasks in Google Calendar” is gone and the app no longer asks Google for calendar permission. Events already created stay in your calendar: delete them there if you don\'t need them.' },
+      { it: 'Per avere l\'avviso del calendario resta «Aggiungi al calendario» nella scheda di modifica di un task personale con scadenza.', en: 'To get a calendar alert, “Add to calendar” is still in the edit sheet of a personal task with a due date.' },
+    ],
+  },
+  {
     version: '1.0.55', date: '2026-12-12',
     title: { it: 'Task personali su Google Calendar', en: 'Personal tasks in Google Calendar' },
     items: [
