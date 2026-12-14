@@ -12,7 +12,7 @@ import { Toggle } from './ui'
  * La campanella dentro l'app c'è sempre.
  */
 export function NotificationsCard() {
-  const { prefs, setPrefs, me, upsertMember, mode, persistent, enableNotifications, disableNotifications, sendTestPush, gcal, enableGcal, disableGcal } = useApp()
+  const { prefs, setPrefs, me, upsertMember, mode, persistent, enableNotifications, disableNotifications, sendTestPush } = useApp()
   const supported = typeof Notification !== 'undefined'
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null)
@@ -34,14 +34,6 @@ export function NotificationsCard() {
     try { const e = await enableNotifications(); setMsg(e ? { text: e, bad: true } : { text: t('Notifiche attive anche con l\'app chiusa.') }) } catch (e) { setMsg({ text: err(e), bad: true }) } finally { setBusy(false) }
   }
   const test = async () => { setMsg(null); setBusy(true); try { await sendTestPush() } catch (e) { setMsg({ text: err(e), bad: true }) } finally { setBusy(false) } }
-  const [gcalMsg, setGcalMsg] = useState<string | null>(null)
-  const gcalToggle = async (v: boolean) => {
-    setGcalMsg(null)
-    if (!v) { disableGcal(); return }
-    if (mode !== 'drive') { setGcalMsg(t('Disponibile dopo aver collegato la casa a Google Drive')); return }
-    try { await enableGcal() } catch (e) { disableGcal(); setGcalMsg(err(e)) }
-  }
-  const askAgain = async () => { setGcalMsg(null); try { await enableGcal() } catch (e) { setGcalMsg(err(e)) } }
   const setKind = (k: 'done' | 'task' | 'member', v: boolean) => { if (me) upsertMember({ ...me, notify: { ...mine, [k]: v } }) }
 
   return (
@@ -78,18 +70,6 @@ export function NotificationsCard() {
           </div>
         )}
         {prefs.reminders && !server && <p className="mt-2 text-xs text-muted">{t('Senza il server delle notifiche il promemoria arriva solo se l\'app è aperta o in background.')}</p>}
-      </div>
-
-      <div className="rounded-2xl border border-line p-3">
-        <Toggle checked={gcal.on} onChange={(v) => void gcalToggle(v)} label={t('Task personali su Google Calendar')}
-          hint={mode === 'drive' ? t('Avviso di Calendar all’ora del task, anche con l’app chiusa') : t('Disponibile dopo aver collegato la casa a Google Drive')} />
-        {gcal.on && (
-          <p className={`mt-2 text-xs ${gcal.state === 'permission' || gcal.state === 'api' || gcal.state === 'error' ? 'text-exp' : 'text-muted'}`}>
-            {gcal.state === 'permission' ? t('Manca il permesso per il calendario.') : gcal.state === 'api' ? t('L’API di Google Calendar non è attiva nel progetto Google Cloud dell’app (vedi README).') : gcal.state === 'error' ? t('Google Calendar non ha risposto: riprovo alla prossima modifica.') : gcal.state === 'syncing' ? t('Aggiorno il calendario…') : t('I tuoi task personali con una data finiscono nel tuo calendario Google: con l’ora hanno l’avviso all’ora esatta, senza ora sono eventi di tutto il giorno. Completati o eliminati, spariscono.')}
-          </p>
-        )}
-        {gcal.on && gcal.state === 'permission' && <button className="glass-btn mt-2 w-full" onClick={() => void askAgain()}>{t('Dai il permesso per il calendario')}</button>}
-        {gcalMsg && <p className="mt-2 text-xs text-exp">{gcalMsg}</p>}
       </div>
 
       <p className="text-xs text-muted">
