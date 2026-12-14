@@ -3,36 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clean Duo · Informativa sulla privacy</title>
+<title>Clean Duo · Informativa sulla privacy e sui cookie</title>
 <style>
   body { font: 16px/1.6 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; color: #43322a; background: #fff7ee; }
   h1 { font-size: 1.6rem } h2 { font-size: 1.15rem; margin-top: 2rem }
   a { color: #b0520f }
-  @media (prefers-color-scheme: dark) { body { color: #eceef2; background: #16181d } a { color: #e6bb78 } }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem } td, th { border: 1px solid #0002; padding: .35rem .5rem; text-align: left; vertical-align: top }
+  .lang { font-size: .9rem } hr { margin: 3rem 0; border: 0; border-top: 1px solid #0002 }
+  @media (prefers-color-scheme: dark) { body { color: #eceef2; background: #16181d } a { color: #e6bb78 } td, th, hr { border-color: #fff3 } }
 </style>
 </head>
 <body>
-<h1>Clean Duo · Informativa sulla privacy</h1>
-<p>Clean Duo è un'applicazione web personale per gestire le faccende di casa in modo condiviso, a punti. Questa pagina spiega quali dati usa e dove restano.</p>
+<p class="lang"><a href="#en">English version below</a></p>
 
-<h2>Chi la gestisce e contatti</h2>
-<p>L'app è un progetto personale open source creato da Emilio Amici. Per domande o richieste sui tuoi dati puoi scrivermi su <a href="https://www.linkedin.com/in/emilioamici">LinkedIn</a> o su <a href="https://www.instagram.com/emilioamici">Instagram</a>, oppure aprire una segnalazione su <a href="https://github.com/emilioamici/clean-duo/issues">GitHub</a>.</p>
+<h1>Clean Duo · Informativa sulla privacy e sui cookie</h1>
+<p><em>Ultimo aggiornamento: 14 dicembre 2026</em></p>
+<p>Clean Duo è un'applicazione web personale e gratuita per gestire le faccende di casa in modo condiviso, a punti. Non ha scopo commerciale, non mostra pubblicità e non vende né analizza i dati di chi la usa. Questa pagina spiega, ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679 (GDPR) e dell'art. 122 del Codice privacy, quali dati usa, perché, dove restano e quali diritti hai.</p>
 
-<h2>Dove sono i tuoi dati</h2>
-<p>Le stanze, le azioni, i punteggi, lo storico e i profili dei membri della casa sono salvati in un file JSON (<code>cleanduo-db.json</code>) nel <strong>tuo Google Drive</strong> (o in quello di chi ha creato la casa, condiviso con i membri invitati). Una copia di lavoro resta nel browser del tuo dispositivo. L'applicazione non ha un database proprio e il codice pubblico non contiene dati personali.</p>
+<h2>1. Titolare e contatti</h2>
+<p>Titolare del trattamento per questa installazione dell'app (il sito su GitHub Pages e il server di supporto collegato) è Emilio Amici, persona fisica, che la gestisce come progetto personale. Per domande o richieste sui tuoi dati puoi scrivermi su <a href="https://www.linkedin.com/in/emilioamici">LinkedIn</a> o su <a href="https://www.instagram.com/emilioamici">Instagram</a>, oppure aprire una segnalazione su <a href="https://github.com/emilioamici/clean-duo/issues">GitHub</a> (le segnalazioni su GitHub sono pubbliche: non scriverci dati personali). Non è stato nominato un responsabile della protezione dei dati (DPO), che non è obbligatorio.</p>
+<p>L'app è usata soprattutto dalla mia famiglia: per quell'uso vale l'esenzione per le attività a carattere esclusivamente personale o domestico (art. 2, par. 2, lett. c del GDPR). Questa informativa vale comunque per chiunque apra il sito. Chi installa una propria copia dell'app con un proprio server diventa titolare dei dati di quella copia.</p>
 
-<h2>Accesso a Google</h2>
-<p>L'accesso avviene con il tuo account Google. L'applicazione chiede il solo permesso <code>drive.file</code>: vede esclusivamente il file che ha creato o che scegli tu con il selettore di Google, mai il resto del tuo Drive. Lo usa per leggere e scrivere il file dei dati e per condividerlo con i membri della casa. Legge il tuo indirizzo email e il tuo nome solo per riconoscerti tra i membri.</p>
+<h2>2. Quali dati e perché</h2>
+<table>
+<tr><th>Dati</th><th>Perché</th><th>Base giuridica</th></tr>
+<tr><td>Nome ed email del tuo account Google</td><td>Accedere, riconoscerti tra i membri della casa, invitare altri membri</td><td rowspan="4">Esecuzione del servizio che chiedi usando l'app (art. 6, par. 1, lett. b del GDPR)</td></tr>
+<tr><td>Contenuto della casa: stanze, azioni, task personali, note, punteggi, storico, nomi dei membri</td><td>Il funzionamento dell'app</td></tr>
+<tr><td>Iscrizione alle notifiche del dispositivo, promemoria programmati (testo e orario), token di rinnovo di Google cifrato (se attivi notifiche push o accesso persistente)</td><td>Mandarti le notifiche con l'app chiusa e tenerti collegato</td></tr>
+<tr><td>Automazioni facoltative: eventi dei dispositivi Tuya collegati, comandi vocali e codice anonimo della voce mandati da Alexa</td><td>Segnare in automatico le azioni e dare le stelle a chi parla</td></tr>
+<tr><td>Indirizzo IP e dati tecnici della richiesta</td><td>Registrati automaticamente da GitHub Pages, Cloudflare e Google quando il browser li contatta, per sicurezza e funzionamento</td><td>Legittimo interesse a far funzionare il sito in sicurezza (art. 6, par. 1, lett. f)</td></tr>
+</table>
+<p>Non chiedo dati particolari (salute, opinioni, ecc.): non inserirli nelle note. L'app non prende decisioni automatizzate né fa profilazione. Non è rivolta a minori di 14 anni senza il consenso di un genitore.</p>
 
-<h2>Server di supporto (facoltativo)</h2>
-<p>Se attivi le notifiche push o l'accesso persistente, un piccolo servizio su Cloudflare Workers gestito da chi ha installato l'applicazione conserva: l'iscrizione alle notifiche del tuo dispositivo, i promemoria programmati (testo e orario) e, per l'accesso persistente, un token di rinnovo di Google <strong>cifrato</strong>. Il testo delle notifiche (per esempio il nome di un'azione) transita dal servizio. Il servizio non conserva il file dei dati su Drive. Fa eccezione l'<strong>ingresso degli invitati</strong>: se la casa è registrata sul servizio, chi è stato invitato (condivisione del file su Drive) legge e scrive il database passando dal servizio, che usa l'accesso di chi ha creato la casa. Il contenuto transita soltanto: non viene salvato né registrato, e l'accesso vale solo per gli account con cui il file è condiviso su Drive.</p>
+<h2>3. Dove sono i dati</h2>
+<p>I dati della casa sono in un file JSON (<code>cleanduo-db.json</code>) nel <strong>Google Drive</strong> di chi ha creato la casa, condiviso con i membri invitati. Una copia di lavoro resta nel browser del tuo dispositivo. L'app non ha un database proprio e il codice pubblico non contiene dati personali.</p>
+<p>L'accesso avviene con il tuo account Google. L'app chiede il solo permesso <code>drive.file</code>: vede esclusivamente il file che ha creato o che scegli tu con il selettore di Google, mai il resto del tuo Drive. L'uso delle informazioni ricevute dalle API di Google rispetta la <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, inclusi i requisiti di uso limitato.</p>
 
-<h2>Condivisione e uso dei dati</h2>
-<p>I dati non sono venduti, ceduti a terzi né usati per pubblicità o profilazione. Sono visibili solo a te e ai membri della casa che inviti. L'uso delle informazioni ricevute dalle API di Google rispetta la <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, inclusi i requisiti di uso limitato.</p>
+<h2>4. Server di supporto (facoltativo)</h2>
+<p>Se attivi le notifiche push, l'accesso persistente o le automazioni, un piccolo servizio su Cloudflare Workers conserva: l'iscrizione alle notifiche del tuo dispositivo, i promemoria programmati e, per l'accesso persistente, un token di rinnovo di Google <strong>cifrato</strong>. Il testo delle notifiche (per esempio il nome di un'azione) transita dal servizio e dal servizio di notifiche del tuo browser (Apple, Google o Mozilla). Se la casa è collegata al servizio, chi è stato invitato legge e scrive il database passando dal servizio, che usa l'accesso di chi ha creato la casa: il contenuto transita soltanto, non viene salvato né registrato, e l'accesso vale solo per gli account con cui il file è condiviso su Drive.</p>
 
-<h2>Cancellazione</h2>
-<p>Puoi eliminare i dati cancellando il file da Google Drive e svuotando i dati del sito dal browser. Puoi revocare l'accesso in qualsiasi momento da <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+<h2>5. Per quanto tempo</h2>
+<ul>
+<li>File della casa su Drive: finché chi l'ha creata non lo cancella.</li>
+<li>Copia nel browser: finché non esci dalla casa o non cancelli i dati del sito.</li>
+<li>Iscrizioni alle notifiche: 90 giorni dall'ultimo aggiornamento (si rinnovano usando l'app). Promemoria programmati: al massimo 11 giorni. Eventi delle automazioni in coda: al massimo 14 giorni.</li>
+<li>Accesso persistente: 180 giorni dall'ultimo uso, o fino a quando esci.</li>
+<li>Collegamento della casa al servizio, elenco degli invitati e associazione delle voci di Alexa: finché la casa resta collegata.</li>
+<li>Registri tecnici di GitHub, Cloudflare e Google: secondo le loro politiche.</li>
+</ul>
+
+<h2>6. Chi altro tratta i dati</h2>
+<p>I dati sono visibili solo a te e ai membri della casa che inviti, e non sono venduti né ceduti. Per funzionare l'app usa questi fornitori, ognuno con la propria informativa:</p>
+<ul>
+<li><a href="https://policies.google.com/privacy">Google</a> (accesso, Google Drive, selettore dei file, notifiche su Android e Chrome);</li>
+<li><a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> (pubblica il sito e registra gli indirizzi IP dei visitatori);</li>
+<li><a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (server di supporto, solo se lo usi);</li>
+<li>Apple e Mozilla (consegna delle notifiche su iPhone, Mac e Firefox);</li>
+<li>Tuya e <a href="https://www.amazon.it/privacy">Amazon (Alexa)</a>, solo se colleghi un dispositivo o la skill di Alexa.</li>
+</ul>
+<p>Alcuni di questi fornitori hanno sede negli Stati Uniti. I trasferimenti avvengono sulla base della decisione di adeguatezza della Commissione europea per il <a href="https://www.dataprivacyframework.gov/">EU-U.S. Data Privacy Framework</a>, a cui aderiscono, o delle clausole contrattuali standard.</p>
+
+<h2>7. Cookie e memoria del browser</h2>
+<p><strong>L'app non usa cookie</strong>, né cookie di profilazione, statistici o pubblicitari. Per funzionare salva nella memoria del browser (<code>localStorage</code> e <code>sessionStorage</code>) solo dati tecnici: tema e lingua, copia di lavoro della casa, impostazioni, notifiche già lette, ultima versione vista, token di accesso temporaneo e identificativo della sessione. Sono strumenti strettamente necessari al servizio che chiedi, per cui non serve il consenso (art. 122 del Codice privacy e <a href="https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9677876">Linee guida cookie del Garante, 10 giugno 2021</a>) e il sito non mostra un banner.</p>
+<p>Solo quando premi «Accedi con Google» il browser carica gli script di Google, che usano i propri cookie tecnici sui domini di Google per l'accesso. Si gestiscono dalle impostazioni del browser e del tuo account Google.</p>
+
+<h2>8. I tuoi diritti</h2>
+<p>Puoi chiedere in ogni momento di accedere ai tuoi dati, correggerli, cancellarli, limitarne il trattamento, riceverli in un formato leggibile (portabilità) e opporti al trattamento (articoli 15-21 del GDPR), scrivendomi ai contatti sopra. Rispondo entro un mese. Puoi anche proporre reclamo al <a href="https://www.garanteprivacy.it/">Garante per la protezione dei dati personali</a>.</p>
+<p>Da solo puoi: cancellare il file della casa da Google Drive; svuotare i dati del sito dal browser; disattivare le notifiche e l'accesso persistente dalle Impostazioni dell'app; revocare l'accesso di Clean Duo al tuo account da <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+<h2>9. Modifiche</h2>
+<p>Se questa informativa cambia, la data in alto viene aggiornata. La cronologia delle modifiche è nel <a href="https://github.com/emilioamici/clean-duo/commits/main/public/privacy.html">repository su GitHub</a>.</p>
 
 <p><a href="./">Torna all'app</a></p>
+
+<hr>
+
+<h1 id="en" lang="en">Clean Duo · Privacy and cookie policy</h1>
+<div lang="en">
+<p><em>Last updated: 14 December 2026</em></p>
+<p>Clean Duo is a free, personal web app for sharing household chores with points. It has no commercial purpose, shows no ads and does not sell or analyse its users' data. Under Articles 13 and 14 of Regulation (EU) 2016/679 (GDPR) and Art. 122 of the Italian Privacy Code, this page explains what data it uses, why, where it is kept and what your rights are.</p>
+
+<h2>1. Controller and contact</h2>
+<p>The controller for this installation of the app (the site on GitHub Pages and its support server) is Emilio Amici, a private individual who runs it as a personal project. For questions or requests about your data you can message me on <a href="https://www.linkedin.com/in/emilioamici">LinkedIn</a> or <a href="https://www.instagram.com/emilioamici">Instagram</a>, or open an issue on <a href="https://github.com/emilioamici/clean-duo/issues">GitHub</a> (GitHub issues are public: don't put personal data there). No data protection officer has been appointed, as none is required.</p>
+<p>The app is mainly used by my family: for that use, the exemption for purely personal or household activities applies (GDPR Art. 2(2)(c)). This policy still applies to anyone who opens the site. Anyone who installs their own copy of the app with their own server is the controller for that copy.</p>
+
+<h2>2. What data and why</h2>
+<table>
+<tr><th>Data</th><th>Why</th><th>Legal basis</th></tr>
+<tr><td>Name and email of your Google account</td><td>Signing in, recognising you among the household members, inviting other members</td><td rowspan="4">Providing the service you ask for by using the app (GDPR Art. 6(1)(b))</td></tr>
+<tr><td>Household content: rooms, tasks, personal tasks, notes, points, history, member names</td><td>Running the app</td></tr>
+<tr><td>Your device's push subscription, scheduled reminders (text and time), encrypted Google refresh token (if you turn on push notifications or persistent sign-in)</td><td>Sending notifications while the app is closed and keeping you signed in</td></tr>
+<tr><td>Optional automations: events from linked Tuya devices, voice commands and the anonymous voice code sent by Alexa</td><td>Marking tasks automatically and giving stars to whoever speaks</td></tr>
+<tr><td>IP address and technical request data</td><td>Logged automatically by GitHub Pages, Cloudflare and Google when your browser contacts them, for security and operation</td><td>Legitimate interest in running the site securely (Art. 6(1)(f))</td></tr>
+</table>
+<p>No special categories of data (health, opinions, etc.) are requested: don't put them in notes. The app makes no automated decisions and does no profiling. It is not meant for children under 14 without a parent's consent.</p>
+
+<h2>3. Where the data is</h2>
+<p>Household data is a JSON file (<code>cleanduo-db.json</code>) in the <strong>Google Drive</strong> of whoever created the household, shared with the invited members. A working copy stays in your device's browser. The app has no database of its own and the public code contains no personal data.</p>
+<p>You sign in with your Google account. The app only asks for the <code>drive.file</code> permission: it only sees the file it created or the file you pick with Google's picker, never the rest of your Drive. Use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+<h2>4. Support server (optional)</h2>
+<p>If you turn on push notifications, persistent sign-in or automations, a small service on Cloudflare Workers stores your device's push subscription, scheduled reminders and, for persistent sign-in, an <strong>encrypted</strong> Google refresh token. Notification text (for example a task name) passes through the service and through your browser's push service (Apple, Google or Mozilla). If the household is linked to the service, invited members read and write the database through it, using the access of whoever created the household: the content only passes through, is neither saved nor logged, and access is limited to the accounts the file is shared with on Drive.</p>
+
+<h2>5. How long</h2>
+<ul>
+<li>Household file on Drive: until its creator deletes it.</li>
+<li>Copy in the browser: until you leave the household or clear the site's data.</li>
+<li>Push subscriptions: 90 days from the last update (renewed as you use the app). Scheduled reminders: at most 11 days. Queued automation events: at most 14 days.</li>
+<li>Persistent sign-in: 180 days from last use, or until you sign out.</li>
+<li>Household link to the service, list of invited members and Alexa voice associations: as long as the household stays linked.</li>
+<li>Technical logs of GitHub, Cloudflare and Google: according to their policies.</li>
+</ul>
+
+<h2>6. Who else processes the data</h2>
+<p>The data is visible only to you and the household members you invite, and is not sold or handed over. To work, the app uses these providers, each with its own policy:</p>
+<ul>
+<li><a href="https://policies.google.com/privacy">Google</a> (sign-in, Google Drive, file picker, notifications on Android and Chrome);</li>
+<li><a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> (hosts the site and logs visitors' IP addresses);</li>
+<li><a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (support server, only if you use it);</li>
+<li>Apple and Mozilla (notification delivery on iPhone, Mac and Firefox);</li>
+<li>Tuya and <a href="https://www.amazon.it/privacy">Amazon (Alexa)</a>, only if you link a device or the Alexa skill.</li>
+</ul>
+<p>Some of these providers are based in the United States. Transfers rely on the European Commission's adequacy decision for the <a href="https://www.dataprivacyframework.gov/">EU-U.S. Data Privacy Framework</a>, which they have joined, or on standard contractual clauses.</p>
+
+<h2>7. Cookies and browser storage</h2>
+<p><strong>The app uses no cookies</strong>: no profiling, analytics or advertising cookies. To work, it keeps only technical data in browser storage (<code>localStorage</code> and <code>sessionStorage</code>): theme and language, the working copy of the household, settings, read notifications, last version seen, a temporary access token and a session identifier. These are strictly necessary for the service you ask for, so no consent is needed (Art. 122 of the Italian Privacy Code and the <a href="https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9677876">Italian DPA's cookie guidelines of 10 June 2021</a>) and the site shows no banner.</p>
+<p>Only when you tap “Sign in with Google” does the browser load Google's scripts, which use their own technical cookies on Google's domains for sign-in. You manage them in your browser and Google account settings.</p>
+
+<h2>8. Your rights</h2>
+<p>You can ask at any time to access, correct or delete your data, restrict its processing, receive it in a readable format (portability) and object to processing (GDPR Articles 15-21), using the contacts above. I reply within one month. You can also lodge a complaint with the <a href="https://www.garanteprivacy.it/">Italian Data Protection Authority (Garante)</a> or the authority of your country.</p>
+<p>On your own you can: delete the household file from Google Drive; clear the site's data in your browser; turn off notifications and persistent sign-in in the app's Settings; revoke Clean Duo's access to your account at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+<h2>9. Changes</h2>
+<p>If this policy changes, the date at the top is updated. The change history is in the <a href="https://github.com/emilioamici/clean-duo/commits/main/public/privacy.html">GitHub repository</a>.</p>
+
+<p><a href="./">Back to the app</a></p>
+</div>
 </body>
 </html>

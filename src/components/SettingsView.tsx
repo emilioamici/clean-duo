@@ -14,7 +14,7 @@ import { NotificationsCard } from './NotificationsCard'
 import { openWhatsNew } from './WhatsNew'
 import { APP_VERSION } from '../changelog'
 import { AutomationsCard } from './AutomationsCard'
-import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
+import { ABOUT, aboutLinks, privacyUrl, type AboutLinkId } from '../lib/about'
 import { InstagramOutline, LinkedinFilled } from './BrandIcons'
 import { Accordion, PageHeader } from './ui'
 
@@ -122,7 +122,7 @@ export function SettingsView() {
         </div>
       </div>
 
-      <p className="mt-6 flex gap-2 px-1 pb-4 text-xs text-muted"><ShieldCheck size={16} className="shrink-0" /><span>{t('I dati restano nel tuo Google Drive e su questo dispositivo. Il server della casa (il tuo Cloudflare Worker) li fa solo transitare per gli invitati e non li conserva.')}{' '}<a className="font-semibold text-brand underline" href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noreferrer">{t('Privacy')}</a></span></p>
+      <p className="mt-6 flex gap-2 px-1 pb-4 text-xs text-muted"><ShieldCheck size={16} className="shrink-0" /><span>{t('I dati restano nel tuo Google Drive e su questo dispositivo. Il server della casa (il tuo Cloudflare Worker) li fa solo transitare per gli invitati e non li conserva.')}{' '}<a className="font-semibold text-brand underline" href={privacyUrl()} target="_blank" rel="noreferrer">{t('Privacy e cookie')}</a></span></p>
     </div>
   )
 }

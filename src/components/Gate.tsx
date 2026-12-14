@@ -6,6 +6,7 @@ import { hasSession } from '../services/broker'
 import { clearInvite, pendingInvite } from '../services/invite'
 import { bridgeAvailable, myHouses } from '../services/bridge'
 import { t, useLang } from '../i18n'
+import { privacyUrl } from '../lib/about'
 import { tb } from '../i18n/rich'
 import { useApp } from '../store/AppContext'
 
@@ -201,7 +202,8 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
           </>
         )}
       </div>
-      <p className="mt-6 text-center text-xs text-muted">{t('I dati restano nel tuo Google Drive e su questo dispositivo. Il server della casa (il tuo Cloudflare Worker) li fa solo transitare per gli invitati e non li conserva.')}</p>
+      <p className="mt-6 text-center text-xs text-muted">{t('I dati restano nel tuo Google Drive e su questo dispositivo. Il server della casa (il tuo Cloudflare Worker) li fa solo transitare per gli invitati e non li conserva.')}{' '}
+        <a className="font-semibold text-brand underline" href={privacyUrl()} target="_blank" rel="noreferrer">{t('Privacy e cookie')}</a></p>
     </div>
   )
 }
