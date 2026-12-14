@@ -1,6 +1,6 @@
 name: CI
 
-# Controlli su ogni pull request, prima del merge: test, build (tipi compresi) e audit delle dipendenze.
+# Controlli su ogni pull request, prima del merge: test, build (tipi compresi), audit delle dipendenze e prove nel browser (e2e).
 on:
   pull_request:
     branches: [main]
@@ -28,3 +28,44 @@ jobs:
       - name: Audit delle dipendenze di produzione (solo avviso)
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
+
+  e2e:
+    name: Prove nel browser (e2e)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Playwright serve solo agli script in e2e/: non è una dipendenza dell'app.
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      # VITE_BASE=/ : in CI il base path sarebbe /clean-duo/ (GitHub Pages), qui il sito è servito dalla radice.
+      - run: npm run build
+        env:
+          VITE_BASE: /
+      - name: Avvia il sito
+        run: |
+          npx vite preview --port 4173 > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://localhost:4173/ > /dev/null && exit 0; sleep 1; done
+          cat preview.log; exit 1
+      - name: Esegui gli e2e
+        run: |
+          mkdir -p e2e-screenshots
+          fail=0
+          for f in gate tabs complete-task personal appearance whats-new; do
+            echo "::group::e2e/$f"
+            if ! node e2e/$f.cjs e2e-screenshots; then echo "::error::e2e/$f è fallito"; fail=1; fi
+            echo "::endgroup::"
+          done
+          exit $fail
+      - name: Screenshot degli e2e
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-screenshots
+          path: e2e-screenshots
+          if-no-files-found: ignore
+          retention-days: 7

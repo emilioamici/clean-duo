@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.59', date: '2026-12-14',
+    title: { it: 'Prove automatiche nel browser', en: 'Automatic browser checks' },
+    items: [
+      { it: 'Prima di ogni aggiornamento l\'app viene provata da sola in un browser vero: prima pagina, schede, completare un\'azione, task personali, tema, lingua e «Novità».', en: 'Before every update the app is tested automatically in a real browser: first page, tabs, completing a task, personal tasks, theme, language and “What\'s new”.' },
+      { it: 'Su tablet e computer le voci della barra laterale si leggono meglio con i lettori di schermo, che ora sanno anche qual è la pagina aperta.', en: 'On tablets and computers, screen readers now read the sidebar entries better and know which page is open.' },
+    ],
+  },
+  {
     version: '1.0.58', date: '2026-12-14',
     title: { it: 'Tolta la sincronizzazione con Google Calendar', en: 'Google Calendar sync removed' },
     items: [

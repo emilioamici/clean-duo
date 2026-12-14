@@ -156,6 +156,8 @@ export function SidebarNav() {
               <button
                 key={id}
                 onClick={() => setTab(id)}
+                aria-label={label}
+                aria-current={active ? 'page' : undefined}
                 className={`relative flex items-center gap-3.5 rounded-2xl px-4 py-3 text-sm font-bold transition active:scale-[0.98] ${
                   active ? 'text-brand glass-active' : 'text-muted hover:text-ink hover:bg-surface/50'
                 }`}
