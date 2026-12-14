@@ -63,6 +63,7 @@ Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci succes
 **API e servizi → Libreria**, cerca e abilita:
 - **Google Drive API**
 - **Google Picker API** (serve per far aprire all'altro membro il file condiviso, vedi sotto)
+- **Google Calendar API** (facoltativa: serve solo per «Task personali su Google Calendar»)
 
 ### 3. Schermata di consenso OAuth
 1. **API e servizi → Schermata consenso OAuth** (o *Google Auth Platform → Branding*).
@@ -71,6 +72,9 @@ Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci succes
    È uno scope *non sensibile*: l'app vede **solo** i file che crea o che l'utente apre con il Picker, mai il resto del Drive.
 4. **Utenti di test**: finché l'app è in modalità *Testing* aggiungi le email Google di **tutti i membri della casa**.
    (In alternativa premi *Pubblica app*: con solo `drive.file` non serve la verifica di Google.)
+5. Facoltativo, per «Task personali su Google Calendar» (Impostazioni › Notifiche): aggiungi anche lo scope
+   `https://www.googleapis.com/auth/calendar.events`. È *sensibile*: lo chiede solo chi attiva l'opzione, e finché l'app non è
+   verificata da Google, al consenso compare l'avviso «App non verificata» (*Avanzate → Vai a Clean Duo* per proseguire).
 
 ### 3b. Pubblicare l'app (consigliato)
 Se resta in *Testing* i token di rinnovo scadono dopo 7 giorni. In *Google Auth Platform → Branding* compila: nome app, email di assistenza, **home page** `https://<utente>.github.io/<repo>/`, **informativa sulla privacy** `https://<utente>.github.io/<repo>/privacy.html` (inclusa nell'app), email dello sviluppatore. Poi *Pubblico → Pubblica app*. Con il solo scope `drive.file` non serve la verifica di Google.

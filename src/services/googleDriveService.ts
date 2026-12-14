@@ -6,7 +6,7 @@ import type { AppDatabase } from '../types'
 import { parseDb } from '../lib/merge'
 import { t } from '../i18n'
 import { bridgePost } from './bridge'
-import { SessionExpired, brokerAvailable, hasSession, logoutBroker, refreshAccessToken, startBrokerLogin } from './broker'
+import { SessionExpired, brokerAvailable, hasSession, logoutBroker, refreshAccessToken, startBrokerLogin, wantsCalendar } from './broker'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global {
@@ -14,6 +14,9 @@ declare global {
 }
 
 export const SCOPE = 'https://www.googleapis.com/auth/drive.file'
+/** Eventi del calendario: solo se su questo dispositivo è attiva la sincronizzazione dei task personali. */
+export const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events'
+const scopes = () => (wantsCalendar() ? `${SCOPE} ${CALENDAR_SCOPE}` : SCOPE)
 export const DB_FILE_NAME = 'cleanduo-db.json'
 const API = 'https://www.googleapis.com/drive/v3'
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3'
@@ -60,6 +63,7 @@ let tok: Tok | null = null
 try { const raw = sessionStorage.getItem(TOKEN_KEY); if (raw) tok = JSON.parse(raw) as Tok } catch { /* storage non disponibile */ }
 let tokenClient: any = null
 let tokenClientId = ''
+let tokenClientScope = ''
 let pending: { resolve: (t: string) => void; reject: (e: Error) => void } | null = null
 
 export function setToken(value: string, expiresInSec: number): void {
@@ -75,11 +79,12 @@ export const tokenRemainingMs = (): number => (tok ? Math.max(0, tok.exp - Date.
 
 async function getTokenClient(clientId: string) {
   await loadScript('https://accounts.google.com/gsi/client')
-  if (!tokenClient || tokenClientId !== clientId) {
+  if (!tokenClient || tokenClientId !== clientId || tokenClientScope !== scopes()) {
     tokenClientId = clientId
+    tokenClientScope = scopes()
     tokenClient = window.google.accounts.oauth2.initTokenClient({
       client_id: clientId,
-      scope: SCOPE,
+      scope: tokenClientScope,
       callback: (resp: any) => {
         if (resp.error) { pending?.reject(new AuthError(resp.error_description || resp.error)); pending = null; return }
         setToken(resp.access_token, Number(resp.expires_in) || 3600)
@@ -129,6 +134,31 @@ export async function signIn(clientId: string, interactive: boolean): Promise<st
     pending = { resolve, reject }
     client.requestAccessToken({ prompt: interactive ? 'select_account' : '' })
   })
+}
+
+/**
+ * Chiede a Google anche il permesso del calendario (dopo aver attivato la sincronizzazione su questo dispositivo).
+ * Con l'accesso persistente si rifà l'accesso (la pagina cambia e torna qui); senza, si apre il popup di Google.
+ */
+export async function requestCalendarAccess(clientId: string): Promise<void> {
+  if (hasSession() && (await brokerAvailable())) {
+    startBrokerLogin(typeof localStorage !== 'undefined' ? localStorage.getItem('cleanduo:email') : null)
+    return new Promise<void>(() => { /* la pagina sta per cambiare */ })
+  }
+  if (!clientId) throw new AuthError(t('Inserisci prima il Google Client ID nelle impostazioni.'))
+  const client = await getTokenClient(clientId)
+  await new Promise<string>((resolve, reject) => {
+    pending = { resolve, reject }
+    client.requestAccessToken({ prompt: 'consent' })
+  })
+}
+
+/** Chiamata a un'API Google qualsiasi con il token dell'app (rinnovato se serve). Restituisce la risposta così com'è. */
+export async function googleFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const token = await ensureToken()
+  try {
+    return await fetch(url, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${token}` } })
+  } catch { throw new NetworkError() }
 }
 
 export function signOut() {
