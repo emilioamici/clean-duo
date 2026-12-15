@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ABOUT, aboutLinks } from './about'
+import { readFileSync } from 'node:fs'
+import { ABOUT, aboutLinks, privacyUrl } from './about'
 
 describe('info sull’app: riferimenti dell’autore', () => {
   it('ogni indirizzo impostato è un https valido e punta al sito giusto', () => {
@@ -19,5 +20,18 @@ describe('info sull’app: riferimenti dell’autore', () => {
   it('un pulsante senza indirizzo non compare', () => {
     expect(aboutLinks({ author: 'x', linkedin: '  ', instagram: '' })).toEqual([])
     expect(aboutLinks({ author: 'x', linkedin: 'https://www.linkedin.com/in/x', instagram: '' }).map((l) => l.id)).toEqual(['linkedin'])
+  })
+})
+
+describe('informativa sulla privacy', () => {
+  const html = readFileSync('public/privacy.html', 'utf8')
+  it('il link apre la versione nella lingua dell’app', () => {
+    expect(privacyUrl('it')).toMatch(/privacy\.html$/)
+    expect(privacyUrl('en')).toMatch(/privacy\.html#en$/)
+    expect(html).toContain('id="en"')
+  })
+  it('contiene le voci richieste dal GDPR (art. 13) e la parte sui cookie, in italiano e in inglese', () => {
+    for (const s of ['Titolare', 'Base giuridica', 'Per quanto tempo', 'Cookie', 'I tuoi diritti', 'Garante', 'drive.file', 'Limited Use', 'mailto:',
+      'Controller', 'Legal basis', 'How long', 'Cookies', 'Your rights']) expect(html, s).toContain(s)
   })
 })

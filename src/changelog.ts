@@ -13,6 +13,15 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.60', date: '2026-12-14',
+    title: { it: 'Informativa sulla privacy completa', en: 'Complete privacy policy' },
+    items: [
+      { it: 'L\'informativa sulla privacy e sui cookie è più completa (dati usati, per quanto tempo, fornitori, diritti) e c\'è anche in inglese.', en: 'The privacy and cookie policy is more complete (data used, how long it is kept, providers, rights) and is now also in English.' },
+      { it: 'Il codice di Clean Duo ha ora una licenza open source (MIT).', en: 'Clean Duo\'s code now has an open source licence (MIT).' },
+      { it: 'Il link «Privacy e cookie» è anche nella prima pagina, prima di accedere, e apre la versione nella lingua dell\'app.', en: 'The “Privacy and cookies” link is also on the first page, before signing in, and opens the version in the app\'s language.' },
+    ],
+  },
+  {
     version: '1.0.59', date: '2026-12-14',
     title: { it: 'Prove automatiche nel browser', en: 'Automatic browser checks' },
     items: [
