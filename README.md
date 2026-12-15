@@ -198,3 +198,9 @@ src/
 - **`access_denied` / app non verificata**: aggiungi la tua email tra gli *Utenti di test* oppure pubblica l'app.
 - **404 aprendo il file del partner**: usa il Picker (vedi nota sopra).
 - **Icone PWA**: sorgente in `assets/icon-source.jpg`, rigenerabili con `npm run icons` (richiede Python + Pillow).
+
+---
+
+## Licenza
+
+Codice rilasciato con [licenza MIT](LICENSE). Privacy e cookie: [informativa](public/privacy.html).
