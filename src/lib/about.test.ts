@@ -31,7 +31,7 @@ describe('informativa sulla privacy', () => {
     expect(html).toContain('id="en"')
   })
   it('contiene le voci richieste dal GDPR (art. 13) e la parte sui cookie, in italiano e in inglese', () => {
-    for (const s of ['Titolare', 'Base giuridica', 'Per quanto tempo', 'Cookie', 'I tuoi diritti', 'Garante', 'drive.file', 'Limited Use',
+    for (const s of ['Titolare', 'Base giuridica', 'Per quanto tempo', 'Cookie', 'I tuoi diritti', 'Garante', 'drive.file', 'Limited Use', 'mailto:',
       'Controller', 'Legal basis', 'How long', 'Cookies', 'Your rights']) expect(html, s).toContain(s)
   })
 })
