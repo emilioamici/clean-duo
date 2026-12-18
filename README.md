@@ -37,7 +37,7 @@ Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci succes
 
 **Ogni PR aggiunge in cima a `src/changelog.ts` una voce** con la propria versione (`1.0.<numero della PR>`), un titolo e le novità in italiano e in inglese: un test (`src/changelog.test.ts`) controlla che le voci siano complete e in ordine.
 
-**Prove nel browser (e2e)**: gli script in `e2e/` aprono l'app in un Chromium vero con Playwright, nella demo locale (nessun account Google): prima pagina, schede, completare un'azione, task personali, tema e lingua, «Novità». In locale:
+**Prove nel browser (e2e)**: gli script in `e2e/` aprono l'app in un Chromium vero con Playwright, nella demo locale (nessun account Google): prima pagina, schede, completare un'azione, reminders, tema e lingua, «Novità». In locale:
 
 ```bash
 npm run build && npx vite preview --port 4173 &

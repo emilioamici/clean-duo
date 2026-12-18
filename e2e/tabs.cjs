@@ -1,7 +1,7 @@
 // E2E: barra di navigazione (in basso sul telefono, laterale su desktop) e Impostazioni — demo locale, nessun account.
 const { ok, open, run, ready, tab, shot } = require('./helpers.cjs')
 
-const PAGES = [['Oggi', /^Ciao .+!/], ['Stanze', 'Stanze'], ['Task personali', 'Personali'], ['Sfida', 'Sfida']]
+const PAGES = [['Oggi', /^Ciao .+!/], ['Stanze', 'Stanze'], ['Reminders', 'Reminders'], ['Sfida', 'Sfida']]
 
 run(async (b) => {
   for (const [label, w, h] of [['telefono', 390, 844], ['desktop', 1280, 800]]) {
