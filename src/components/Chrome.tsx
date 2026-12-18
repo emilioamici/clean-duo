@@ -39,7 +39,7 @@ export function Fab({ label, onClick }: { label: string; onClick: () => void }) 
   if (!host) return null
   const choose = (fn: () => void) => () => { setOpen(false); fn() }
   const items = [
-    { id: 'personal', label: t('Task personale'), icon: <SquareCheckBig size={18} className="text-brand" />, run: choose(() => openPersonalSheet(true)) },
+    { id: 'personal', label: t('Reminder'), icon: <SquareCheckBig size={18} className="text-brand" />, run: choose(() => openPersonalSheet(true)) },
     { id: 'task', label: label, icon: <ClipboardPlus size={18} className="text-brand" />, run: choose(onClick) },
   ]
   return createPortal(
@@ -83,7 +83,7 @@ export function BottomNav() {
   const TABS: { id: TabId; label: string; icon: typeof ListChecks }[] = [
     { id: 'today', label: t('Oggi'), icon: ListChecks },
     { id: 'rooms', label: t('Stanze'), icon: LayoutGrid },
-    { id: 'personal', label: t('Task personali'), icon: SquareCheckBig },
+    { id: 'personal', label: t('Reminders'), icon: SquareCheckBig },
     { id: 'ranking', label: t('Sfida'), icon: Trophy },
   ]
 
@@ -119,7 +119,7 @@ export function SidebarNav() {
   const TABS: { id: TabId; label: string; icon: typeof ListChecks }[] = [
     { id: 'today', label: t('Oggi'), icon: ListChecks },
     { id: 'rooms', label: t('Stanze'), icon: LayoutGrid },
-    { id: 'personal', label: t('Task personali'), icon: SquareCheckBig },
+    { id: 'personal', label: t('Reminders'), icon: SquareCheckBig },
     { id: 'ranking', label: t('Sfida'), icon: Trophy },
   ]
 
@@ -145,7 +145,7 @@ export function SidebarNav() {
         </button>
         <button onClick={() => openPersonalSheet(true)} className="glass-btn -mt-3 w-full !py-2.5 text-sm transition active:scale-95">
           <SquareCheckBig size={16} />
-          <span>{t('Nuovo task personale')}</span>
+          <span>{t('Nuovo reminder')}</span>
         </button>
 
         {/* Navigation links */}

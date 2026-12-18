@@ -72,7 +72,7 @@ describe('task personali con l\'ora', () => {
     const out = buildPersonalAlarms(all, 'm1', NOW)
     expect(out.map((x) => x.title)).toEqual(['⏰ presto', '⏰ dopo'])
     expect(out[0].at).toBe(new Date(2026, 11, 9, 18).getTime())
-    expect(out[0].body).toBe('Task personale delle 18:00')
+    expect(out[0].body).toBe('Reminder delle 18:00')
     expect(buildPersonalAlarms(all, null, NOW)).toEqual([])
   })
   it('con l\'app aperta: avvisa i task appena scaduti una volta sola, e di nuovo se l\'ora cambia', () => {

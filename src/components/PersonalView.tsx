@@ -98,8 +98,8 @@ function Row({ task, onEdit }: { task: PersonalTask; onEdit: () => void }) {
   const dragged = useRef(false)
   const snap = (o: boolean) => { setOpen(o); void animate(x, o ? -SWIPE_W : 0, { type: 'spring', stiffness: 520, damping: 42 }) }
   const guard = (fn: () => void) => () => { if (dragged.current) return; if (open) { snap(false); return } fn() }
-  const duplicate = () => { snap(false); if (savePersonalTask(copyOf(task))) notify(t('Task duplicato')) }
-  const remove = () => { deletePersonalTask(task.id); notify(t('Task eliminato')) }
+  const duplicate = () => { snap(false); if (savePersonalTask(copyOf(task))) notify(t('Reminder duplicato')) }
+  const remove = () => { deletePersonalTask(task.id); notify(t('Reminder eliminato')) }
   return (
     <motion.li layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -60 }} className="card relative overflow-hidden">
       <div className="absolute inset-y-0 right-0 flex" style={{ width: SWIPE_W }} aria-hidden={!open}>
@@ -171,7 +171,7 @@ function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }
         {due === null ? t('Scegli una scadenza per aggiungerlo al calendario.') : time ? t('Il calendario del telefono ti avvisa con il suo suono all’ora del task, anche con l’app chiusa.') : t('Senza ora diventa un evento di tutto il giorno, con l’avviso del calendario alle 9.')}
       </p>
       <div className="mt-3 flex gap-2">
-        <button type="button" className="glass-btn flex-1" onClick={() => { if (savePersonalTask(copyOf(task))) notify(t('Task duplicato')); onClose() }}><Copy size={16} /> {t('Duplica')}</button>
+        <button type="button" className="glass-btn flex-1" onClick={() => { if (savePersonalTask(copyOf(task))) notify(t('Reminder duplicato')); onClose() }}><Copy size={16} /> {t('Duplica')}</button>
         <button type="button" className="glass-btn btn-danger flex-1" onClick={() => { deletePersonalTask(task.id); onClose() }}><Trash2 size={16} /> {t('Elimina')}</button>
       </div>
     </div>
@@ -224,12 +224,12 @@ export function PersonalAddForm({ onAdded, autoFocus }: { onAdded?: () => void; 
     if (!title.trim() || !savePersonalTask({ title, notes: notes.trim() || undefined, dueAt: due, time: due === null ? null : time, priority: prio })) return
     setTitle(''); setNotes(''); setDue(null); setTime(null); setPrio(4)
     onAdded?.()
-    if (onAdded) notify(t('Aggiunto ai task personali'))
+    if (onAdded) notify(t('Aggiunto ai reminder'))
   }
   return (
     <form onSubmit={add} className={onAdded ? 'space-y-3' : 'card space-y-3 p-3'}>
       <div className="flex gap-2">
-        <input className="field" placeholder={t('Aggiungi un task personale')} value={title} onChange={(e) => setTitle(e.target.value)} aria-label={t('Aggiungi un task personale')} autoFocus={autoFocus} />
+        <input className="field" placeholder={t('Aggiungi un reminder')} value={title} onChange={(e) => setTitle(e.target.value)} aria-label={t('Aggiungi un reminder')} autoFocus={autoFocus} />
         <button type="submit" className="glass-btn btn-primary !px-3.5" disabled={!title.trim()} aria-label={t('Aggiungi')}><Plus size={20} strokeWidth={2.8} /></button>
       </div>
       {/* nella pagina le note compaiono quando si inizia a scrivere il titolo; nel foglio del «+» ci sono sempre */}
@@ -247,10 +247,10 @@ export function PersonalAddSheet() {
   const { personalSheet, openPersonalSheet, openSwitcher } = useUi()
   const close = () => openPersonalSheet(false)
   return (
-    <Sheet open={personalSheet} onClose={close} title={t('Nuovo task personale')}>
+    <Sheet open={personalSheet} onClose={close} title={t('Nuovo reminder')}>
       {me ? <PersonalAddForm autoFocus onAdded={close} /> : (
         <div className="text-center">
-          <p className="text-sm text-muted">{t('Scegli prima chi sei per vedere i tuoi task personali.')}</p>
+          <p className="text-sm text-muted">{t('Scegli prima chi sei per vedere i tuoi reminder.')}</p>
           <button type="button" className="glass-btn btn-primary mt-3" onClick={() => { close(); openSwitcher(true) }}>{t('Chi sei?')}</button>
         </div>
       )}
@@ -276,14 +276,14 @@ export function PersonalView() {
   return (
     <div>
       <PageHeader
-        title={t('Personali')}
-        subtitle={t('Task personali: solo tuoi, senza stelle')}
+        title={t('Reminders')}
+        subtitle={t('Solo tuoi, senza stelle')}
         right={<div className="flex md:hidden items-center gap-2"><SyncPill /><NotificationBell /><MeChip /></div>}
       />
 
       {!me ? (
         <div className="card p-4 text-center">
-          <p className="text-sm text-muted">{t('Scegli prima chi sei per vedere i tuoi task personali.')}</p>
+          <p className="text-sm text-muted">{t('Scegli prima chi sei per vedere i tuoi reminder.')}</p>
           <button type="button" className="glass-btn btn-primary mt-3" onClick={() => openSwitcher(true)}>{t('Chi sei?')}</button>
         </div>
       ) : (
@@ -291,7 +291,7 @@ export function PersonalView() {
           <MascotPeek kind="zenitsu"><SummaryCard s={summary} /></MascotPeek>
           <PersonalAddForm />
 
-          {total === 0 && groups.done.length === 0 && <p className="px-2 py-6 text-center text-sm text-muted">{t('Nessun task personale: aggiungi il primo qui sopra.')}</p>}
+          {total === 0 && groups.done.length === 0 && <p className="px-2 py-6 text-center text-sm text-muted">{t('Nessun reminder: aggiungi il primo qui sopra.')}</p>}
           {total === 0 && groups.done.length > 0 && <p className="px-2 py-4 text-center text-sm text-muted">{t('Tutto fatto! 🎉')}</p>}
 
           <Section title={t('In ritardo')} count={groups.overdue.length} tone="text-exp">{groups.overdue.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>
@@ -312,7 +312,7 @@ export function PersonalView() {
       )}
 
       <Fab label={t('Nuova azione')} onClick={() => openTaskSheet({})} />
-      <Sheet open={!!editing} onClose={() => setEditId(null)} title={t('Modifica task personale')}>
+      <Sheet open={!!editing} onClose={() => setEditId(null)} title={t('Modifica reminder')}>
         {editing && <EditForm key={editing.id} task={editing} onClose={() => setEditId(null)} />}
       </Sheet>
     </div>

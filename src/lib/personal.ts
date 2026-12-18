@@ -46,7 +46,7 @@ export const personalAlarmKey = (x: PersonalTask, at: number): string => `person
 
 /** Testo della notifica di un task personale. */
 export function personalAlarmText(x: PersonalTask): { title: string; body: string } {
-  return { title: `⏰ ${x.title}`, body: x.notes?.trim() || t('Task personale delle {time}', { time: x.time ?? '' }) }
+  return { title: `⏰ ${x.title}`, body: x.notes?.trim() || t('Reminder delle {time}', { time: x.time ?? '' }) }
 }
 
 /** I task da fare di `memberId` con un'ora nei prossimi `days` giorni: il server li notifica anche con l'app chiusa. */

@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.61', date: '2026-12-18',
+    title: { it: 'I task personali ora si chiamano Reminders', en: 'Personal tasks are now called Reminders' },
+    items: [
+      { it: 'La scheda «Task personali» ora si chiama «Reminders», anche nel tasto «+», nella barra laterale e nelle notifiche. I tuoi reminder restano quelli di prima.', en: 'The “Personal tasks” tab is now called “Reminders”, also in the “+” button, the sidebar and notifications. Your reminders are the same as before.' },
+    ],
+  },
+  {
     version: '1.0.60', date: '2026-12-14',
     title: { it: 'Informativa sulla privacy completa', en: 'Complete privacy policy' },
     items: [
