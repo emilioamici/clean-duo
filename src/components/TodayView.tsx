@@ -14,7 +14,9 @@ import { RoomIcon } from './icons'
 import { TaskRow } from './TaskRow'
 import type { Task } from '../types'
 import { MonthWinnerBanner } from './MonthWinner'
-import { CleanBar, PageHeader, Segmented } from './ui'
+import { CleanBar, PageHeader, Segmented, Sheet } from './ui'
+import { EditForm, Row as PersonalRow } from './PersonalView'
+import { groupPersonal } from '../lib/personal'
 
 type Filter = 'todo' | 'next' | 'all'
 const RUNNING_OPEN_KEY = 'cleanduo:runningOpen'
@@ -83,6 +85,7 @@ export function TodayView() {
   const { openTaskSheet } = useUi()
   const [filter, setFilter] = useState<Filter>('todo')
   const [room, setRoom] = useState<string | 'all'>('all')
+  const [editId, setEditId] = useState<string | null>(null)
 
   const active = useMemo(() => db.tasks.filter((x) => !x.archived), [db.tasks])
   // le azioni in corso stanno nella loro scheda (non tra quelle «da fare»: qualcuno se ne sta già occupando)
@@ -102,6 +105,14 @@ export function TodayView() {
       })
       .sort((a, b) => (nextDue(a) ?? 8.64e15) - (nextDue(b) ?? 8.64e15) || b.stars - a.stars)
   }, [active, filter, room])
+
+  // i reminder personali di oggi (e in ritardo) di chi sono, con il badge «Personale»
+  const personal = useMemo(() => {
+    if (room !== 'all' || filter === 'next') return []
+    const g = groupPersonal(db.personalTasks, me?.id)
+    return [...g.overdue, ...g.today]
+  }, [db.personalTasks, me?.id, room, filter])
+  const editing = db.personalTasks?.find((x) => x.id === editId && x.memberId === me?.id)
 
   const myStars = me ? starsSince(db.logs, weekStart())[me.id] ?? 0 : 0
   const goal = db.settings.weeklyGoal || 1
@@ -158,8 +169,9 @@ export function TodayView() {
 
           <div className="space-y-3">
             {/* niente AnimatePresence: la riga che esce non deve dipendere da un'animazione di uscita */}
+            {personal.map((x) => <ul key={x.id}><PersonalRow task={x} badge onEdit={() => setEditId(x.id)} /></ul>)}
             {list.map((x) => <TaskRow key={x.id} task={x} />)}
-            {list.length === 0 && (
+            {list.length === 0 && personal.length === 0 && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card flex flex-col items-center gap-3 px-6 py-10 text-center">
                 <MascotImg kind={todoCount === 0 ? 'spray' : 'zenitsu'} className="h-20 w-auto" />
                 <p className="text-lg font-bold">{db.tasks.length === 0 ? t('Nessuna azione ancora') : t('Tutto in ordine!')}</p>
@@ -204,6 +216,10 @@ export function TodayView() {
           </div>
         </div>
       </div>
+
+      <Sheet open={!!editing} onClose={() => setEditId(null)} title={t('Modifica reminder')}>
+        {editing && <EditForm key={editing.id} task={editing} onClose={() => setEditId(null)} />}
+      </Sheet>
 
       {db.rooms.length > 0 && <Fab label={t('Nuova azione')} onClick={() => openTaskSheet({ roomId: room === 'all' ? undefined : room })} />}
     </div>

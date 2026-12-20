@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.63', date: '2026-12-20',
+    title: { it: 'I reminder anche in «Oggi»', en: 'Reminders in “Today” too' },
+    items: [
+      { it: 'Nella scheda Oggi compaiono anche i tuoi reminder di oggi e in ritardo, con il badge «Personale». Puoi spuntarli, modificarli o scorrerli come nella scheda Reminders.', en: 'The Today tab now also shows your reminders due today or late, with a “Personal” badge. Tick, edit or swipe them like in the Reminders tab.' },
+    ],
+  },
+  {
     version: '1.0.62', date: '2026-12-20',
     title: { it: 'Swipe e statistiche sui task', en: 'Swipe and stats on tasks' },
     items: [

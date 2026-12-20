@@ -289,6 +289,7 @@ export const EN: Record<string, string> = {
   "Offline": "Offline",
   "Offline: le modifiche saranno sincronizzate appena possibile.": "Offline: changes will sync as soon as possible.",
   "Oggi": "Today",
+  "Personale": "Personal",
   "Ogni giorno": "Every day",
   "Ogni giorno, solo se c’è qualcosa da fare": "Every day, only if there is something to do",
   "Ogni mese": "Every month",
