@@ -13,6 +13,12 @@ run(async (b) => {
       ok(await p.getByRole('heading', { level: 1, name: heading }).count() === 1, `${label}: «${name}» apre la sua pagina`)
       ok(await tab(p, name).getAttribute('aria-current') === 'page', `${label}: «${name}» è segnata come scheda attiva`)
     }
+    await tab(p, 'Stanze').click()
+    await p.locator('main button.card').first().click()
+    await p.getByRole('button', { name: 'Indietro' }).waitFor()
+    await tab(p, 'Stanze').click()
+    await p.getByRole('heading', { level: 1, name: 'Stanze' }).waitFor({ timeout: 5000 }).catch(() => {})
+    ok(await p.getByRole('heading', { level: 1, name: 'Stanze' }).count() === 1, `${label}: «Stanze» dentro una stanza riporta all’elenco`)
     await p.getByRole('button', { name: /^Impostazioni/ }).filter({ visible: true }).first().click()
     await p.getByRole('heading', { level: 1, name: 'Impostazioni' }).waitFor()
     for (const s of ['Aspetto', 'Casa e membri', 'Notifiche', 'Dati', 'Info sull’app']) {

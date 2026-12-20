@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useEffect, useContext, useRef, useState, type ReactNode } from 'react'
 import type { TabId } from '../types'
 import { t } from '../i18n'
 import { timeOfDay } from '../lib/timers'
@@ -64,8 +64,18 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [roomPicker, setRoomPicker] = useState<RoomPickerState>(null)
   const pending = useRef<{ taskId: string; origin?: { x: number; y: number }; roomIds?: string[] } | null>(null)
 
-  const setTab = (t: TabId) => { setTabState(t); if (t !== 'rooms') setRoomId(null) }
-  const openRoom = (id: string | null) => { setRoomId(id); if (id) setTabState('rooms') }
+  // Toccare «Stanze» (anche se già aperta) riporta all'elenco; il tasto indietro del telefono/browser chiude la stanza.
+  const setTab = (t: TabId) => { setTabState(t); setRoomId(null) }
+  const openRoom = (id: string | null) => {
+    if (id) { setTabState('rooms'); if (!roomId) window.history.pushState({ room: true }, '') }
+    else if (roomId && window.history.state?.room) { window.history.back(); return }
+    setRoomId(id)
+  }
+  useEffect(() => {
+    const onPop = () => setRoomId(null)
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   const doComplete = useCallback((taskId: string, memberId: string, origin?: { x: number; y: number }, roomIds?: string[]) => {
     const task = app.db.tasks.find((x) => x.id === taskId)
