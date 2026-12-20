@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.64', date: '2026-12-20',
+    title: { it: 'Torna all’elenco stanze', en: 'Back to the rooms list' },
+    items: [
+      { it: 'Dentro una stanza, toccare «Stanze» nella barra o usare il tasto indietro del telefono riporta all’elenco delle stanze.', en: 'Inside a room, tapping “Rooms” in the bar or using the phone’s back button returns to the rooms list.' },
+    ],
+  },
+  {
     version: '1.0.63', date: '2026-12-20',
     title: { it: 'I reminder anche in «Oggi»', en: 'Reminders in “Today” too' },
     items: [
