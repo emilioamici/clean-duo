@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ActivityLog, AppDatabase, Settings } from '../types'
 import { createDemoDb } from './demo'
-import { monthKey, monthlySeries, monthWinner, prizeFor, restarLogs, withPrize } from './stats'
+import { monthKey, monthlySeries, monthWinner, prizeFor, restarLogs, taskMonthShares, withPrize } from './stats'
 
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m, d, h).getTime()
 const log = (id: string, taskId: string, memberId: string, when: number, stars = 3, over: Partial<ActivityLog> = {}): ActivityLog =>
@@ -60,5 +60,15 @@ describe('stelle cambiate a un\'azione', () => {
     expect(out.map((l) => l.stars)).toEqual([5, 2, 2, 2])
     expect(out[0].updatedAt).toBe(now) // vince nel merge
     expect(out[1]).toBe(logs[1])
+  })
+})
+
+describe('taskMonthShares', () => {
+  it('conta le volte per membro nel mese, con chi ha dato una mano, senza i salti', () => {
+    const at = new Date(2026, 11, 10).getTime()
+    const mk = (id: string, memberId: string, extra: object = {}) => ({ id, taskId: 't', taskName: 'T', roomId: 'r', memberId, stars: 1, at, ...extra }) as never
+    const logs = [mk('1', 'a'), mk('2', 'a'), mk('3', 'a'), mk('4', 'b'), mk('5', 'b', { skipped: true }), mk('6', 'a', { at: at - 40 * 86400000 })]
+    const r = taskMonthShares(logs, 't', [{ id: 'a' }, { id: 'b' }], new Date(2026, 11, 1).getTime())
+    expect(r.map((x) => [x.id, x.pct])).toEqual([['a', 75], ['b', 25]])
   })
 })
