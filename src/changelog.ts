@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.62', date: '2026-12-20',
+    title: { it: 'Swipe e statistiche sui task', en: 'Swipe and stats on tasks' },
+    items: [
+      { it: 'Scorri un task verso sinistra per modificarlo o eliminarlo, come nei reminder.', en: 'Swipe a task left to edit or delete it, like reminders.' },
+      { it: 'Toccando un task si apre: una barra colorata mostra chi lo ha fatto di più nel mese (es. 70% Emilio, 30% Sara). Per modificarlo scorri o usa «Modifica».', en: 'Tap a task to expand it: a coloured bar shows who did it most this month (e.g. 70% Emilio, 30% Sara). To edit, swipe or use “Edit”.' },
+    ],
+  },
+  {
     version: '1.0.61', date: '2026-12-18',
     title: { it: 'I task personali ora si chiamano Reminders', en: 'Personal tasks are now called Reminders' },
     items: [

@@ -98,3 +98,16 @@ export function timeAgo(ts: number, now = Date.now()): string {
   if (d < 7) return t('{n} giorni fa', { n: d })
   return new Date(ts).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })
 }
+
+/** Quante volte ogni membro ha svolto un task nel mese che inizia a `monthStartTs` (chi l'ha completato e chi ha dato una mano; i salti non contano). */
+export function taskMonthShares(logs: ActivityLog[], taskId: string, members: Array<{ id: string }>, monthStartTs = monthStart()): Array<{ id: string; count: number; pct: number }> {
+  const end = startOfMonth(monthStartTs + 32 * DAY)
+  const count: Record<string, number> = {}
+  for (const l of logs) {
+    if (l.taskId !== taskId || l.skipped || l.at < monthStartTs || l.at >= end) continue
+    for (const [id] of starShares({ ...l, stars: 1 })) count[id] = (count[id] ?? 0) + 1
+  }
+  const rows = members.map((m) => ({ id: m.id, count: count[m.id] ?? 0 })).filter((r) => r.count > 0)
+  const total = rows.reduce((a, r) => a + r.count, 0)
+  return rows.sort((a, b) => b.count - a.count).map((r) => ({ ...r, pct: Math.round((r.count / total) * 100) }))
+}
