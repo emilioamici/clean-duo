@@ -84,7 +84,7 @@ const copyOf = (x: PersonalTask) => ({ title: x.title, notes: x.notes, dueAt: x.
  * Un task personale: cerchio da spuntare (colore = priorità), titolo, scadenza; le note sotto, su due righe.
  * Toccando il titolo si modifica; scorrendo verso sinistra compaiono «Duplica» ed «Elimina».
  */
-function Row({ task, onEdit }: { task: PersonalTask; onEdit: () => void }) {
+export function Row({ task, onEdit, badge }: { task: PersonalTask; onEdit: () => void; badge?: boolean }) {
   const { togglePersonalTask, savePersonalTask, deletePersonalTask, notify } = useApp()
   const done = !!task.doneAt
   const alarm = personalAlarmAt(task)
@@ -122,7 +122,10 @@ function Row({ task, onEdit }: { task: PersonalTask; onEdit: () => void }) {
             {done && <Check size={16} strokeWidth={3.2} />}
           </button>
           <button type="button" className="min-w-0 flex-1 text-left" onClick={guard(onEdit)} aria-label={t('Modifica «{name}»', { name: task.title })}>
-            <span className={`block truncate font-semibold ${done ? 'text-muted line-through' : ''}`}>{task.title}</span>
+            <span className="flex items-center gap-1.5">
+              <span className={`truncate font-semibold ${done ? 'text-muted line-through' : ''}`}>{task.title}</span>
+              {badge && <span className="shrink-0 rounded-full bg-brand/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand">{t('Personale')}</span>}
+            </span>
             {task.dueAt != null && (
               <span className={`inline-flex items-center gap-1 text-xs ${overdue ? 'font-semibold text-exp' : done ? 'text-muted' : startOfDay(task.dueAt) === startOfDay(Date.now()) ? 'font-semibold text-inc' : 'text-muted'}`}>
                 {personalDueLabel(task.dueAt)}{alarm !== null && <><AlarmClock size={12} aria-hidden className="ml-0.5" />{task.time}</>}
@@ -142,7 +145,7 @@ function Row({ task, onEdit }: { task: PersonalTask; onEdit: () => void }) {
   )
 }
 
-function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }) {
+export function EditForm({ task, onClose }: { task: PersonalTask; onClose: () => void }) {
   const { savePersonalTask, deletePersonalTask, notify } = useApp()
   const [title, setTitle] = useState(task.title)
   const [notes, setNotes] = useState(task.notes ?? '')
