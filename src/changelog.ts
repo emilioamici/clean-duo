@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.65', date: '2026-12-21',
+    title: { it: 'Niente più flash nelle stanze', en: 'No more flashing in rooms' },
+    items: [
+      { it: 'L’elenco delle stanze non lampeggia più quando lo apri: le carte compaiono subito, senza la doppia dissolvenza.', en: 'The rooms list no longer flashes when you open it: cards appear at once, without the double fade.' },
+    ],
+  },
+  {
     version: '1.0.64', date: '2026-12-20',
     title: { it: 'Torna all’elenco stanze', en: 'Back to the rooms list' },
     items: [
