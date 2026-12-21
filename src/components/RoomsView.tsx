@@ -31,13 +31,12 @@ function RoomGrid() {
       />
       <MascotPeek kind="mochi">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {db.rooms.map((r, i) => {
+          {db.rooms.map((r) => {
             const pct = roomCleanliness(r, db.tasks)
             const due = db.tasks.filter((x) => inRoom(x, r.id) && !isRunning(x) && ['overdue', 'today'].includes(urgencyOf(x, Date.now(), r.id))).length
             return (
               <motion.button
                 key={r.id}
-                initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => openRoom(r.id)}
                 className="card flex flex-col gap-3 p-4 text-left hover:scale-[1.01] transition"
