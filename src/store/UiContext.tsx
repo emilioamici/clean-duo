@@ -22,8 +22,8 @@ interface UiCtx {
   openRoomSheet: (s: { id?: string } | null) => void
   memberSheet: { id?: string } | null
   openMemberSheet: (s: { id?: string } | null) => void
-  automationSheet: { id?: string; kind?: 'cycle' | 'shortcut' | 'alexa' } | null
-  openAutomationSheet: (s: { id?: string; kind?: 'cycle' | 'shortcut' | 'alexa' } | null) => void
+  automationSheet: { id?: string; kind?: 'cycle' | 'shortcut' | 'alexa' | 'reminders' } | null
+  openAutomationSheet: (s: { id?: string; kind?: 'cycle' | 'shortcut' | 'alexa' | 'reminders' } | null) => void
   switcherOpen: boolean
   /** foglio «Nuovo task personale» (dal «+») */
   personalSheet: boolean
@@ -55,7 +55,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [tab, setTabState] = useState<TabId>('today')
   const [roomId, setRoomId] = useState<string | null>(null)
   const [taskSheet, openTaskSheet] = useState<TaskSheetState>(null)
-  const [roomSheet, openRoomSheet] = useState<{ id?: string; kind?: 'cycle' | 'shortcut' | 'alexa' } | null>(null)
+  const [roomSheet, openRoomSheet] = useState<{ id?: string; kind?: 'cycle' | 'shortcut' | 'alexa' | 'reminders' } | null>(null)
   const [memberSheet, openMemberSheet] = useState<{ id?: string } | null>(null)
   const [automationSheet, openAutomationSheet] = useState<{ id?: string } | null>(null)
   const [switcherOpen, openSwitcher] = useState(false)

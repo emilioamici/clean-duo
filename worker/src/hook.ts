@@ -16,7 +16,7 @@ const validRuleId = (s: unknown): s is string => typeof s === 'string' && /^[\w-
 
 interface HookRecord {
   /** `cycle` (inizio/fine di un dispositivo), `shortcut` (comandi da Shortcuts) o `alexa` (skill di Alexa): i codici valgono solo sulla propria rotta */
-  type?: 'cycle' | 'shortcut' | 'alexa'
+  type?: 'cycle' | 'shortcut' | 'alexa' | 'reminders'
   fileId: string; ruleId: string; recipients: string[]; title: string; body: string
   state: 'idle' | 'running'
   /** quando è partito l'ultimo ciclo */
@@ -44,7 +44,7 @@ export async function hookRegister(env: Env, req: Request): Promise<unknown> {
     await env.SUBS.put(hkr(body.fileId, body.ruleId), token)
   }
   const rec: HookRecord = {
-    type: body.type === 'shortcut' || body.type === 'alexa' ? body.type : 'cycle',
+    type: body.type === 'shortcut' || body.type === 'alexa' || body.type === 'reminders' ? body.type : 'cycle',
     fileId: body.fileId, ruleId: body.ruleId, recipients,
     title: typeof body.title === 'string' ? body.title.slice(0, 120) : 'Clean Duo',
     body: typeof body.body === 'string' ? body.body.slice(0, 300) : '',
@@ -114,6 +114,38 @@ export async function shortcutAct(env: Env, token: string, params: URLSearchPara
   await env.SUBS.put(dk, '1', { expirationTtl: 60 })
 
   const ev: AutomationEventItem = { id: `${rec.ruleId}-act-${now}-${await sha(`${task}|${act ?? ''}`)}`.slice(0, 120), ruleId: rec.ruleId, at: now, kind: 'act', task, ...(act ? { do: act as AutomationEventItem['do'] } : {}), ...(who ? { who } : {}) }
+  await pushEvent(env, rec.fileId, ev)
+  return { status: 200, body: { ok: true, queued: true } }
+}
+
+const DUE = /^(today|tomorrow|week|\d{4}-\d{2}-\d{2})$/
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+
+/**
+ * GET o POST /remind/<codice>?title=…&due=<today|tomorrow|week|AAAA-MM-GG>&time=<HH:MM>&priority=<1-4>&notes=…: crea un task personale
+ * (Claude, Alexa, Shortcuts, curl…). Come i comandi da Shortcuts, il Worker non conosce il database: mette il task in coda e lo crea l'app
+ * alla prossima apertura, per il membro scelto nell'automazione. Una richiesta uguale entro un minuto è un doppione e si ignora.
+ */
+export async function remindAdd(env: Env, token: string, params: URLSearchParams, now = Date.now()): Promise<{ status: number; body: Record<string, unknown> }> {
+  if (!TOKEN.test(token)) return { status: 404, body: { error: 'Non trovato' } }
+  const rec = await load(env, token)
+  if (!rec || rec.type !== 'reminders') return { status: 404, body: { error: 'Non trovato' } }
+  const title = (params.get('title') ?? '').trim().slice(0, 120)
+  if (!title) return { status: 400, body: { error: 'Manca il parametro title' } }
+  const due = (params.get('due') ?? '').trim()
+  if (due && !DUE.test(due)) return { status: 400, body: { error: 'due deve essere today, tomorrow, week o AAAA-MM-GG' } }
+  const time = (params.get('time') ?? '').trim()
+  if (time && !TIME.test(time)) return { status: 400, body: { error: 'time deve essere HH:MM' } }
+  if (time && !due) return { status: 400, body: { error: 'time richiede anche due' } }
+  const p = Number(params.get('priority') ?? 4)
+  if (![1, 2, 3, 4].includes(p)) return { status: 400, body: { error: 'priority deve essere da 1 (urgente) a 4' } }
+  const notes = (params.get('notes') ?? '').trim().slice(0, 300)
+
+  const dk = `rmd:${token}:${await sha(`${title}|${due}|${time}`)}`
+  if (await env.SUBS.get(dk)) return { status: 200, body: { ok: true, ignored: 'doppione' } }
+  await env.SUBS.put(dk, '1', { expirationTtl: 60 })
+
+  const ev: AutomationEventItem = { id: `${rec.ruleId}-pt-${now}-${await sha(`${title}|${due}|${time}`)}`.slice(0, 120), ruleId: rec.ruleId, at: now, kind: 'ptask', title, ...(notes ? { notes } : {}), ...(due ? { due } : {}), ...(time ? { time } : {}), priority: p as 1 | 2 | 3 | 4 }
   await pushEvent(env, rec.fileId, ev)
   return { status: 200, body: { ok: true, queued: true } }
 }

@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.67', date: '2026-12-22',
+    title: { it: 'Task personali da API', en: 'Personal tasks via API' },
+    items: [
+      { it: 'Nuova automazione «Task personali da API»: un indirizzo segreto crea task nel tuo elenco personale (titolo, data, ora, priorità, note). Lo puoi chiamare da Claude, Alexa, Shortcuts o curl; il task compare alla prossima apertura dell’app.', en: 'New “Personal tasks via API” automation: a secret address creates tasks in your personal list (title, date, time, priority, notes). You can call it from Claude, Alexa, Shortcuts or curl; the task appears the next time the app opens.' },
+    ],
+  },
+  {
     version: '1.0.65', date: '2026-12-21',
     title: { it: 'Niente più flash nelle stanze', en: 'No more flashing in rooms' },
     items: [

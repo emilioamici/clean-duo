@@ -136,10 +136,10 @@ export async function deleteTuyaRule(fileId: string, token: string, ruleId: stri
   await post('/tuya/rule/delete', token, { fileId, ruleId })
 }
 
-export interface ServerEvent { id: string; ruleId: string; at: number; kind?: 'start' | 'finish' | 'act'; task?: string; do?: 'todo' | 'complete' | 'start' | 'finish'; who?: string }
-/** `v: 3` = questa app sa applicare anche inizio/fine di un ciclo e i comandi da Shortcuts (le versioni vecchie non li ricevono, così non li confermano senza usarli). */
+export interface ServerEvent { id: string; ruleId: string; at: number; kind?: 'start' | 'finish' | 'act' | 'ptask'; task?: string; do?: 'todo' | 'complete' | 'start' | 'finish'; who?: string; title?: string; notes?: string; due?: string; time?: string; priority?: 1 | 2 | 3 | 4 }
+/** `v: 4` = sa anche creare i task personali arrivati dall'API. `v: 3` = questa app sa applicare anche inizio/fine di un ciclo e i comandi da Shortcuts (le versioni vecchie non li ricevono, così non li confermano senza usarli). */
 export async function pullAutomationEvents(fileId: string, token: string): Promise<ServerEvent[]> {
-  return ((await post('/automation/events', token, { fileId, v: 3 })) as { events?: ServerEvent[] }).events ?? []
+  return ((await post('/automation/events', token, { fileId, v: 4 })) as { events?: ServerEvent[] }).events ?? []
 }
 export async function ackAutomationEvents(fileId: string, token: string, ids: string[]): Promise<void> {
   await post('/automation/ack', token, { fileId, ids })
@@ -147,7 +147,7 @@ export async function ackAutomationEvents(fileId: string, token: string, ids: st
 
 /* ------------------------------------------------------------------ inizio e fine di un ciclo (es. Roomba via IFTTT) */
 
-export interface CycleHookPayload { ruleId: string; recipients: string[]; title: string; body: string; regenerate?: boolean; /** `shortcut`: indirizzo per i comandi da Shortcuts invece che per inizio/fine ciclo */ type?: 'shortcut' | 'alexa' }
+export interface CycleHookPayload { ruleId: string; recipients: string[]; title: string; body: string; regenerate?: boolean; /** `shortcut`: indirizzo per i comandi da Shortcuts invece che per inizio/fine ciclo */ type?: 'shortcut' | 'alexa' | 'reminders' }
 
 /** Crea (o aggiorna) il collegamento sul server e restituisce il codice segreto dell'indirizzo da chiamare. */
 export async function registerCycleHook(fileId: string, token: string, p: CycleHookPayload): Promise<string> {
@@ -165,6 +165,8 @@ export const shortcutUrl = (hookToken: string, task: string, action: string, who
   if (who) q.set('who', who)
   return `${pushUrl()}/do/${hookToken}?${q}`
 }
+/** Indirizzo per creare un task personale: `…/remind/<codice>?title=…&due=<today|tomorrow|week|AAAA-MM-GG>&time=<HH:MM>&priority=<1-4>&notes=…`. */
+export const remindUrl = (hookToken: string): string => `${pushUrl()}/remind/${hookToken}`
 /** Indirizzo della skill di Alexa: `…/alexa/<codice>[/<id del membro>]` (a quel membro vanno le stelle). */
 export const alexaUrl = (hookToken: string, who: string): string => `${pushUrl()}/alexa/${hookToken}${who ? `/${who}` : ''}`
 /** Indirizzo che il dispositivo (IFTTT, curl…) chiama per segnalare l'inizio o la fine del ciclo. */

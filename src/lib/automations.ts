@@ -1,11 +1,12 @@
-import type { ActivityLog, AppDatabase, Automation, Task } from '../types'
+import type { ActivityLog, AppDatabase, Automation, PersonalTask, Task } from '../types'
 import { t } from '../i18n'
 import { isOnDemand, triggerDependents } from './deps'
 import { applyCompletion, taskRooms } from './rooms'
+import { quickDue } from './personal'
 import { AUTO_RUN_MAX_MS, finalizeTimers, finishEarly, isRunning, startRunning } from './timers'
 
 /** Un segnale del dispositivo, consegnato dal server (Worker) all'app. `kind` solo per inizio/fine di un ciclo. */
-export interface AutomationEvent { id: string; ruleId: string; at: number; kind?: 'start' | 'finish' | 'act'; task?: string; do?: 'todo' | 'complete' | 'start' | 'finish'; who?: string }
+export interface AutomationEvent { id: string; ruleId: string; at: number; kind?: 'start' | 'finish' | 'act' | 'ptask'; task?: string; do?: 'todo' | 'complete' | 'start' | 'finish'; who?: string; title?: string; notes?: string; due?: string; time?: string; priority?: 1 | 2 | 3 | 4 }
 
 /** Identificativo stabile del completamento a fine ciclo: due dispositivi che applicano lo stesso segnale producono lo stesso. */
 export const cycleLogId = (ruleId: string, at: number): string => `l-auto-${ruleId}-${at}`
@@ -81,6 +82,23 @@ export function completeBy(db: AppDatabase, task: Task, who: string | null, id: 
 }
 
 /**
+ * Crea il task personale di un evento `ptask` per il membro dell'automazione. L'id deriva dall'evento: applicarlo due volte non crea doppioni.
+ * `due` = today | tomorrow | week | AAAA-MM-GG, riferito al momento della richiesta (non a quello in cui l'app lo applica).
+ */
+function addPersonalFromEvent(list: PersonalTask[] | undefined, db: AppDatabase, auto: Automation, e: AutomationEvent, now: number): { personal: PersonalTask[]; error?: string } {
+  const cur = list ?? []
+  const id = `pt-${e.id}`
+  if (cur.some((x) => x.id === id)) return { personal: cur }
+  if (!auto.assignTo || !db.members.some((m) => m.id === auto.assignTo)) return { personal: cur, error: t('Nessun membro scelto: il task «{title}» non è stato creato', { title: e.title ?? '' }) }
+  const title = (e.title ?? '').trim()
+  if (!title) return { personal: cur, error: t('Task senza titolo') }
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.due ?? '')
+  const dueAt = m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : e.due === 'today' || e.due === 'tomorrow' || e.due === 'week' ? quickDue(e.due, e.at) : null
+  const task: PersonalTask = { id, memberId: auto.assignTo, title, ...(e.notes ? { notes: e.notes } : {}), dueAt, ...(dueAt != null && e.time ? { time: e.time } : {}), priority: e.priority ?? 4, createdAt: e.at, updatedAt: now }
+  return { personal: [...cur, task] }
+}
+
+/**
  * Applica i segnali dei dispositivi.
  * - Tuya: l'azione collegata diventa «da fare» da quel momento (se lo era già resta la data più vecchia).
  * - Ciclo (`cycle`): `start` mette l'azione «in corso» (senza ora di fine); `finish` la completa, senza membro e senza stelle.
@@ -91,11 +109,20 @@ export function applyAutomationEvents(db: AppDatabase, events: AutomationEvent[]
   let tasks = db.tasks
   let logs = db.logs
   let automations = db.automations ?? []
+  let personal = db.personalTasks
   let changed = false
   const touch = (id: string, at: number) => { automations = automations.map((a) => (a.id === id ? { ...a, lastFiredAt: Math.max(a.lastFiredAt ?? 0, at), updatedAt: now } : a)) }
 
   for (const e of [...events].sort((a, b) => a.at - b.at)) {
     const auto = automations.find((a) => a.id === e.ruleId)
+    if (auto?.kind === 'reminders') {
+      if (e.kind !== 'ptask' || !auto.enabled) continue
+      const out = addPersonalFromEvent(personal, db, auto, e, now)
+      personal = out.personal
+      automations = automations.map((a) => (a.id === auto.id ? { ...a, lastFiredAt: Math.max(a.lastFiredAt ?? 0, e.at), lastError: out.error, updatedAt: now } : a))
+      changed = true
+      continue
+    }
     if (auto?.kind === 'shortcut' || auto?.kind === 'alexa') {
       if (e.kind !== 'act' || !auto.enabled) continue
       const out = runCommand({ ...db, tasks, logs, automations }, auto, e, now)
@@ -129,7 +156,7 @@ export function applyAutomationEvents(db: AppDatabase, events: AutomationEvent[]
     touch(e.ruleId, e.at)
     changed = true
   }
-  return changed ? { ...db, tasks, automations, logs } : db
+  return changed ? { ...db, tasks, automations, logs, ...(personal ? { personalTasks: personal } : {}) } : db
 }
 
 /** Le azioni collegate a un'automazione che non esiste più tornano normali. */
@@ -150,4 +177,4 @@ export const OP_LABEL: Record<Automation['op'], () => string> = {
 
 export const describeCondition = (a: Pick<Automation, 'code' | 'op' | 'value'>): string => `${a.code} ${OP_LABEL[a.op]()} ${a.value}`
 /** Descrizione breve per l'elenco delle automazioni. */
-export const describeAutomation = (a: Pick<Automation, 'kind' | 'code' | 'op' | 'value'>): string => (a.kind === 'cycle' ? t('Inizio e fine del ciclo') : a.kind === 'shortcut' ? t('Comandi da Shortcuts (iPhone)') : a.kind === 'alexa' ? t('Comandi vocali con Alexa') : describeCondition(a))
+export const describeAutomation = (a: Pick<Automation, 'kind' | 'code' | 'op' | 'value'>): string => (a.kind === 'cycle' ? t('Inizio e fine del ciclo') : a.kind === 'shortcut' ? t('Comandi da Shortcuts (iPhone)') : a.kind === 'alexa' ? t('Comandi vocali con Alexa') : a.kind === 'reminders' ? t('Task personali da API') : describeCondition(a))

@@ -1,5 +1,5 @@
 import { alexaHandle } from './alexa'
-import { hookDelete, hookRegister, hookTrigger, shortcutAct } from './hook'
+import { hookDelete, hookRegister, hookTrigger, remindAdd, shortcutAct } from './hook'
 import { bridgeAccess, bridgeEnabled, dbRead, dbWrite, houseMine, houseRegister } from './bridge'
 import { authCallback, authConfigured, authLogout, authRefresh, authStart } from './auth'
 import { OPS, TuyaError, deviceInfo, evalCondition, tuyaConfigured, type Condition, type Op } from './tuya'
@@ -310,7 +310,7 @@ interface TuyaRule extends Condition {
   active: boolean
 }
 /** `kind`: solo per gli inizi/fini di ciclo (hook); assente per i segnali dei dispositivi Tuya */
-export interface AutomationEventItem { id: string; ruleId: string; at: number; kind?: 'start' | 'finish' | 'act'; /** `act`: azione (id o nome), comando e membro */ task?: string; do?: 'todo' | 'complete' | 'start' | 'finish'; who?: string }
+export interface AutomationEventItem { id: string; ruleId: string; at: number; kind?: 'start' | 'finish' | 'act' | 'ptask'; /** `act`: azione (id o nome), comando e membro */ task?: string; do?: 'todo' | 'complete' | 'start' | 'finish'; who?: string; /** `ptask`: task personale da creare */ title?: string; notes?: string; due?: string; time?: string; priority?: 1 | 2 | 3 | 4 }
 
 const TU_INDEX = 'tu-index'
 const rulekey = (fileId: string, ruleId: string) => `tu:${fileId}:${ruleId}`
@@ -421,10 +421,10 @@ async function automationEvents(env: Env, req: Request): Promise<unknown> {
   const body = await readJson(req)
   if (!validFileId(body.fileId)) throw new HttpError(400, 'File non valido')
   await authenticate(env, req, body.fileId)
-  // gli eventi di ciclo li vedono solo le app che li sanno applicare (`v` >= 2), i comandi da Shortcuts quelle con `v` >= 3:
+  // gli eventi di ciclo li vedono solo le app che li sanno applicare (`v` >= 2), i comandi da Shortcuts quelle con `v` >= 3, i task personali `v` >= 4:
   // una versione vecchia li scaricherebbe e li confermerebbe senza usarli
   const v = typeof body.v === 'number' ? body.v : 1
-  return { events: (await readEvents(env, body.fileId)).filter((e) => !e.kind || (e.kind === 'act' ? v >= 3 : v >= 2)) }
+  return { events: (await readEvents(env, body.fileId)).filter((e) => !e.kind || (e.kind === 'ptask' ? v >= 4 : e.kind === 'act' ? v >= 3 : v >= 2)) }
 }
 
 async function automationAck(env: Env, req: Request): Promise<unknown> {
@@ -518,6 +518,14 @@ export default {
     if (hook && (req.method === 'GET' || req.method === 'POST')) { const r = await hookTrigger(env, hook[1], hook[2] as 'start' | 'finish'); return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }) }
     const act = /^\/do\/([\w-]{20,64})$/.exec(pathname)
     if (act && (req.method === 'GET' || req.method === 'POST')) { const r = await shortcutAct(env, act[1], new URL(req.url).searchParams); return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }) }
+    // promemoria da API (Claude, Alexa, curl…): crea un task personale; l'accesso è il codice segreto nell'indirizzo
+    const remind = /^\/remind\/([\w-]{20,64})$/.exec(pathname)
+    if (remind && (req.method === 'GET' || req.method === 'POST')) {
+      const params = new URL(req.url).searchParams
+      if (req.method === 'POST') { try { const b = (await req.json()) as Record<string, unknown>; for (const [k, v] of Object.entries(b ?? {})) if (typeof v === 'string' || typeof v === 'number') params.set(k, String(v)) } catch { /* corpo non JSON: valgono i parametri dell'indirizzo */ } }
+      const r = await remindAdd(env, remind[1], params)
+      return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
+    }
     // skill di Alexa: la chiama Amazon, niente `Origin`; l'accesso è il codice segreto nell'indirizzo
     const alexa = /^\/alexa\/([\w-]{20,64})(?:\/([\w-]{1,80}))?$/.exec(pathname)
     if (alexa && req.method === 'POST') {

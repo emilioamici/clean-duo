@@ -154,6 +154,9 @@ cd worker
 - *«Nessun accesso al database»* (403): l'account non ha accesso al file del database.
 - *La prova non arriva*: controlla il permesso notifiche del sito e che l'app sia in background (in primo piano compare la campanella). Log: `npx wrangler tail`.
 
+## Task personali da API (facoltativo)
+**Impostazioni → Automazioni → Nuova automazione → Task personali da API**: scegli di chi sono i task, salva e copia l'indirizzo segreto `GET|POST /remind/<codice>`. Parametri (query o JSON): `title` (obbligatorio), `due` (`today`, `tomorrow`, `week` o `AAAA-MM-GG`), `time` (`HH:MM`, serve `due`), `priority` (1 urgente … 4), `notes`. Esempio: `curl "<indirizzo>?title=Chiamare%20il%20medico&due=tomorrow&time=09:30"`. Come per Shortcuts, il Worker mette il task in coda (14 giorni) e lo crea l'app alla prossima apertura; una richiesta uguale entro un minuto è ignorata. Chi conosce l'indirizzo può aggiungere task: non condividerlo.
+
 ## Alexa (facoltativo)
 
 Una skill personale ti fa dire «Alexa, apri Casa pulita» e poi «ho avviato la lavastoviglie» (anche «ho finito…», «ho fatto…», «metti … da fare») e chiedere «Alexa, chiedi a Clean Duo cosa c'è da fare oggi». I comandi seguono la stessa strada di Shortcuts: il Worker li mette in coda e l'app li applica alla prossima apertura. Per il riepilogo e per riconoscere il nome dell'azione il Worker legge il database con il ponte (serve la casa collegata, vedi «Accesso persistente»); senza ponte i comandi funzionano lo stesso (conta il nome esatto) ma il riepilogo no.

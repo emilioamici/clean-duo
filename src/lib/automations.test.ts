@@ -286,3 +286,26 @@ describe('«finisci» subito dopo l\'avvio', () => {
     expect(later.logs).toHaveLength(1)
   })
 })
+
+describe('task personali da API', () => {
+  const rem = (over: Partial<Automation> = {}) => auto({ kind: 'reminders', taskId: '', assignTo: 'm1', ...over })
+  const dbWith = (a: Automation): AppDatabase => ({ ...createDemoDb(), automations: [a], personalTasks: [] })
+  const ev = { id: 'a1-pt-1', ruleId: 'a1', at: new Date(2026, 11, 22, 10).getTime(), kind: 'ptask' as const, title: 'Chiamare il medico', due: 'tomorrow', time: '09:30', priority: 2 as const }
+  it('crea il task personale per il membro, una volta sola', () => {
+    const db = dbWith(rem()); db.members = [{ ...db.members[0], id: 'm1' }, ...db.members.slice(1)]
+    const once = applyAutomationEvents(db, [ev], ev.at + 1000)
+    expect(once.personalTasks).toHaveLength(1)
+    expect(once.personalTasks![0]).toMatchObject({ memberId: 'm1', title: 'Chiamare il medico', time: '09:30', priority: 2, dueAt: new Date(2026, 11, 23).getTime() })
+    expect(applyAutomationEvents(once, [ev], ev.at + 2000).personalTasks).toHaveLength(1)
+  })
+  it('senza membro valido non crea nulla e lo segnala', () => {
+    const out = applyAutomationEvents(dbWith(rem({ assignTo: undefined })), [ev], ev.at + 1000)
+    expect(out.personalTasks).toHaveLength(0)
+    expect(out.automations![0].lastError).toContain('Chiamare il medico')
+  })
+  it('una data AAAA-MM-GG vale quel giorno; un\'automazione disattivata non fa nulla', () => {
+    const db = dbWith(rem()); db.members = [{ ...db.members[0], id: 'm1' }]
+    expect(applyAutomationEvents(db, [{ ...ev, due: '2027-01-05', time: undefined }], ev.at).personalTasks![0].dueAt).toBe(new Date(2027, 0, 5).getTime())
+    expect(applyAutomationEvents({ ...db, automations: [rem({ enabled: false })] }, [ev], ev.at).personalTasks).toHaveLength(0)
+  })
+})

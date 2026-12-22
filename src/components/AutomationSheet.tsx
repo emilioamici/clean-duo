@@ -4,7 +4,7 @@ import { describeCondition, OP_LABEL } from '../lib/automations'
 import { uid } from '../lib/clean'
 import { timeAgo } from '../lib/stats'
 import { t } from '../i18n'
-import { alexaUrl, cycleHookUrl, pushConfigured, shortcutUrl, tuyaStatus, type TuyaCondition, type TuyaDeviceInfo } from '../services/push'
+import { alexaUrl, cycleHookUrl, pushConfigured, remindUrl, shortcutUrl, tuyaStatus, type TuyaCondition, type TuyaDeviceInfo } from '../services/push'
 import * as drive from '../services/googleDriveService'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
@@ -480,6 +480,79 @@ function AlexaForm({ id, onClose }: { id?: string; onClose: () => void }) {
   )
 }
 
+/** Task personali da API: un indirizzo segreto che crea task nell'elenco personale del membro scelto (Claude, Alexa, Shortcuts, curl…). */
+function ReminderForm({ id, onClose }: { id?: string; onClose: () => void }) {
+  const app = useApp()
+  const { openAutomationSheet } = useUi()
+  const { db, me } = app
+  const existing = (db.automations ?? []).find((a) => a.id === id)
+  const [name, setName] = useState(existing?.name ?? t('Task personali da API'))
+  const [enabled, setEnabled] = useState(existing?.enabled ?? true)
+  const [who, setWho] = useState(existing ? (existing.assignTo ?? '') : (me?.id ?? db.members[0]?.id ?? ''))
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [copied, setCopied] = useState(false)
+  const server = pushConfigured() && app.mode === 'drive'
+  const dirty = !!existing && (name.trim() !== existing.name || enabled !== existing.enabled || who !== (existing.assignTo ?? ''))
+  const url = existing?.hookToken ? remindUrl(existing.hookToken) : ''
+  const example = url ? `${url}?title=${encodeURIComponent(t('Chiamare il medico'))}&due=tomorrow&time=09:30&priority=2` : ''
+
+  const save = async () => {
+    setErr(''); setBusy(true)
+    try {
+      const aid = existing?.id ?? uid('a')
+      const e = await app.saveAutomation({ id: aid, kind: 'reminders', name: name.trim(), deviceId: '', code: '', op: 'eq', value: '', taskId: '', enabled, hookToken: existing?.hookToken, assignTo: who || undefined })
+      if (e) { setErr(e); return }
+      if (!existing) openAutomationSheet({ id: aid })
+      else onClose()
+    } finally { setBusy(false) }
+  }
+
+  return (
+    <div>
+      {!server && <p className="mb-2 rounded-xl bg-brand/15 p-3 text-sm text-brand">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
+      <p className="rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Chi conosce l’indirizzo può aggiungere task al tuo elenco personale (da Claude, Alexa, Shortcuts o curl). Il task compare alla prossima apertura dell’app, con la notifica all’ora scelta.')}</p>
+
+      <label className="label">{t('Nome')}</label>
+      <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
+
+      <label className="label">{t('Di chi sono i task')}</label>
+      <select className="field" value={who} onChange={(e) => setWho(e.target.value)} aria-label={t('Di chi sono i task')}>
+        {db.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+      </select>
+
+      <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} /></div>
+
+      {!existing?.hookToken && <p className="mt-4 rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Salva l’automazione per ottenere l’indirizzo.')}</p>}
+      {existing?.hookToken && (
+        <div className="mt-4 rounded-2xl border border-line bg-bg/60 p-3">
+          {dirty && <p className="mb-2 rounded-xl bg-brand/15 p-2 text-xs font-semibold text-brand">{t('Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.')}</p>}
+          <p className="text-sm font-bold">{t('Indirizzo per creare un task')}</p>
+          <div className="mt-2 flex gap-2">
+            <input readOnly disabled={dirty} className="field font-mono !text-[11px] disabled:opacity-50" value={url} onFocus={(e) => e.currentTarget.select()} aria-label={t('Indirizzo per creare un task')} />
+            <button type="button" disabled={dirty} className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
+          </div>
+          <p className="mt-3 text-xs text-muted">{t('Parametri (GET o POST con JSON): title (obbligatorio), due = today, tomorrow, week o AAAA-MM-GG, time = HH:MM (serve due), priority = da 1 (urgente) a 4, notes. Esempio:')}</p>
+          <input readOnly className="field mt-1 font-mono !text-[11px]" value={example} onFocus={(e) => e.currentTarget.select()} aria-label={t('Esempio')} />
+          <p className="mt-2 text-xs text-muted">{t('L’indirizzo è segreto: chi lo conosce può dare comandi alla casa. Non condividerlo.')}</p>
+          {existing.lastError && <p className="mt-2 rounded-xl bg-exp/10 p-2 text-xs font-semibold text-exp">{t('Ultimo comando non applicato: {error}', { error: existing.lastError })}</p>}
+          <p className="mt-1 text-xs text-muted">{existing.lastFiredAt ? t('Ultimo comando: {when}', { when: timeAgo(existing.lastFiredAt) }) : t('Nessun comando ancora')}</p>
+        </div>
+      )}
+
+      {err && <p className="mt-3 rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
+
+      <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={busy || !name.trim() || !who || !server} onClick={() => void save()}>
+        {busy ? <Loader2 size={18} className="animate-spin" /> : null}{existing ? t('Salva modifiche') : t('Attiva l’indirizzo')}
+      </button>
+
+      {existing && (
+        <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
+      )}
+    </div>
+  )
+}
+
 export function AutomationSheet() {
   const { automationSheet, openAutomationSheet } = useUi()
   const { db } = useApp()
@@ -487,7 +560,9 @@ export function AutomationSheet() {
   const kind = (db.automations ?? []).find((a) => a.id === automationSheet?.id)?.kind ?? automationSheet?.kind ?? 'tuya'
   return (
     <Sheet open={!!automationSheet} onClose={close} title={automationSheet?.id ? t('Modifica automazione') : t('Collega un dispositivo')}>
-      {automationSheet && (kind === 'alexa'
+      {automationSheet && (kind === 'reminders'
+        ? <ReminderForm key={automationSheet.id ?? 'new-reminders'} id={automationSheet.id} onClose={close} />
+        : kind === 'alexa'
         ? <AlexaForm key={automationSheet.id ?? 'new-alexa'} id={automationSheet.id} onClose={close} />
         : kind === 'shortcut'
         ? <ShortcutForm key={automationSheet.id ?? 'new-shortcut'} id={automationSheet.id} onClose={close} />

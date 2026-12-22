@@ -156,3 +156,36 @@ describe('segnali ravvicinati', () => {
     expect((await t.post('/automation/events', { fileId: FILE, v: 3 })).json.events).toEqual([])
   })
 })
+
+describe('POST|GET /remind/<codice> (task personali da API)', () => {
+  const call = async (env: Env, token: string, qs: string, init?: RequestInit) => {
+    const r = await worker.fetch(new Request(`https://w.example/remind/${token}${qs}`, init), env)
+    return { status: r.status, json: (await r.json()) as any }
+  }
+  it('mette il task in coda, senza Origin, e ignora i doppioni', async () => {
+    const { env, kv, register } = await setup()
+    const token = await register({ type: 'reminders' })
+    const a = await call(env, token, '?title=Chiamare%20il%20medico&due=tomorrow&time=09:30&priority=2')
+    expect(a.json).toEqual({ ok: true, queued: true })
+    expect(queued(kv)[0]).toMatchObject({ kind: 'ptask', title: 'Chiamare il medico', due: 'tomorrow', time: '09:30', priority: 2 })
+    expect((await call(env, token, '?title=Chiamare%20il%20medico&due=tomorrow&time=09:30')).json.ignored).toBe('doppione')
+    expect(queued(kv)).toHaveLength(1)
+  })
+  it('accetta anche un corpo JSON', async () => {
+    const { env, kv, register } = await setup()
+    const token = await register({ type: 'reminders' })
+    await call(env, token, '', { method: 'POST', body: JSON.stringify({ title: 'Comprare il latte', notes: 'intero' }) })
+    expect(queued(kv)[0]).toMatchObject({ title: 'Comprare il latte', notes: 'intero', priority: 4 })
+  })
+  it('rifiuta parametri non validi e codici di altro tipo', async () => {
+    const { env, register } = await setup()
+    const token = await register({ type: 'reminders' })
+    expect((await call(env, token, '')).status).toBe(400)
+    expect((await call(env, token, '?title=x&due=ieri')).status).toBe(400)
+    expect((await call(env, token, '?title=x&time=9')).status).toBe(400)
+    expect((await call(env, token, '?title=x&time=09:00')).status).toBe(400)
+    expect((await call(env, token, '?title=x&priority=9')).status).toBe(400)
+    expect((await call(env, await register({ type: 'shortcut', ruleId: 'r2' }), '?title=x')).status).toBe(404)
+    expect((await call(env, 'x'.repeat(24), '?title=x')).status).toBe(404)
+  })
+})
