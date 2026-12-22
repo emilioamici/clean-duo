@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.68', date: '2026-12-22',
+    title: { it: 'Controllo della versione', en: 'Version check' },
+    items: [
+      { it: 'Su ogni pull request un controllo automatico verifica che la versione (package.json e package-lock.json) sia 1.0.<numero PR> e che il changelog abbia la voce corrispondente.', en: 'Every pull request now runs an automatic check that the version (package.json and package-lock.json) is 1.0.<PR number> and that the changelog has the matching entry.' },
+      { it: 'Aggiornamento automatico: la nuova versione si applica da sola appena apri l’app o quando va in background, mai mentre scrivi o hai un foglio aperto; altrimenti resta l’avviso «Aggiorna».', en: 'Automatic update: the new version applies by itself right after opening the app or when it goes to the background, never while you are typing or have a sheet open; otherwise the “Update” prompt stays.' },
+    ],
+  },
+  {
     version: '1.0.67', date: '2026-12-22',
     title: { it: 'Task personali da API', en: 'Personal tasks via API' },
     items: [

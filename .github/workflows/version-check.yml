@@ -1,0 +1,30 @@
+name: Controllo versione
+
+# Regola del progetto: a ogni PR verso main la versione diventa 1.0.<numero della PR> (vedi README, sezione «Versioni e Novità»).
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    # le PR di Dependabot aggiornano solo le dipendenze: non cambiano la versione dell'app né il changelog
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Versione = 1.0.<numero PR>
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          expected="1.0.${PR_NUMBER}"
+          actual=$(node -p "require('./package.json').version")
+          lock=$(node -p "require('./package-lock.json').version")
+          echo "attesa: $expected · package.json: $actual · package-lock.json: $lock"
+          if [ "$actual" != "$expected" ] || [ "$lock" != "$expected" ]; then
+            echo "::error::Imposta la versione a $expected in package.json e package-lock.json e aggiungi la voce in src/changelog.ts"
+            exit 1
+          fi
+          grep -q "version: '$expected'" src/changelog.ts || { echo "::error::Manca la voce $expected in src/changelog.ts"; exit 1; }

@@ -1,7 +1,18 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { APP_VERSION, BASELINE_VERSION, CHANGELOG, compareVersions, entriesSince, pendingNews } from './changelog'
 
+const read = (f: string) => JSON.parse(readFileSync(join(__dirname, '..', f), 'utf8')) as { version: string; packages?: Record<string, { version?: string }> }
+
 describe('novità e versioni', () => {
+  it('package.json, package-lock.json e voce in cima al changelog coincidono', () => {
+    const pkg = read('package.json'); const lock = read('package-lock.json')
+    expect(lock.version).toBe(pkg.version)
+    expect(lock.packages?.[''].version).toBe(pkg.version)
+    expect(CHANGELOG[0].version).toBe(pkg.version)
+  })
+
   it('le voci sono ben formate, in ordine decrescente e con versioni 1.0.N diverse', () => {
     expect(CHANGELOG.length).toBeGreaterThan(0)
     for (const e of CHANGELOG) {
