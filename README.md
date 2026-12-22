@@ -29,7 +29,7 @@ L'app ha una versione `1.0.N`, dove **N è il numero della pull request** (si re
 
 Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci successive all'ultima versione vista (chi installa l'app per la prima volta non la vede); da «Info sull'app» il pulsante «Novità» riapre tutta la cronologia.
 
-**Aggiornamenti dell'app**: quando c'è una versione nuova compare in alto l'avviso «Nuova versione disponibile» con «Aggiorna» e «Più tardi» (`src/components/UpdatePrompt.tsx`): l'app non si ricarica da sola. Cerca aggiornamenti ogni ora e a ogni ritorno in primo piano; l'avviso non compare se c'è un foglio aperto. Dopo l'aggiornamento si apre la finestra «Novità».
+**Aggiornamenti dell'app**: quando c'è una versione nuova compare in alto l'avviso «Nuova versione disponibile» con «Aggiorna» e «Più tardi» (`src/components/UpdatePrompt.tsx`): l'app si aggiorna da sola solo nei momenti sicuri (appena aperta, prima che tocchi qualcosa, o quando va in background; mai con un foglio aperto o una bozza, vedi `src/lib/updateGuard.ts`); altrimenti resta l'avviso. Cerca aggiornamenti ogni ora e a ogni ritorno in primo piano; l'avviso non compare se c'è un foglio aperto. Dopo l'aggiornamento si apre la finestra «Novità».
 
 **Release automatiche**: a ogni merge su `main`, `.github/workflows/release.yml` crea (se manca) il tag `v1.0.N` e la GitHub Release con il testo della voce in cima al changelog (`scripts/release-notes.mjs`).
 
