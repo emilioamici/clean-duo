@@ -35,7 +35,7 @@ Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci succes
 
 **Controlli e dipendenze**: su ogni PR la CI (`.github/workflows/ci.yml`) esegue test, build, `npm audit` (solo avviso) e le prove nel browser (e2e, sotto); Dependabot (`.github/dependabot.yml`) apre ogni settimana una PR raggruppata con gli aggiornamenti minori e patch, e a parte quelli di sicurezza.
 
-**Ogni PR aggiunge in cima a `src/changelog.ts` una voce** con la propria versione (`1.0.<numero della PR>`), un titolo e le novità in italiano e in inglese: un test (`src/changelog.test.ts`) controlla che le voci siano complete e in ordine.
+**Ogni PR aggiunge in cima a `src/changelog.ts` una voce** con la propria versione (`1.0.<numero della PR>`), un titolo e le novità in italiano e in inglese: un test (`src/changelog.test.ts`) controlla che le voci siano complete e in ordine e che `package.json`, `package-lock.json` e la voce in cima abbiano la stessa versione. Il workflow `.github/workflows/version-check.yml` controlla su ogni PR (tranne quelle di Dependabot) che la versione sia `1.0.<numero PR>` e che la voce esista.
 
 **Prove nel browser (e2e)**: gli script in `e2e/` aprono l'app in un Chromium vero con Playwright, nella demo locale (nessun account Google): prima pagina, schede, completare un'azione, reminders, tema e lingua, «Novità». In locale:
 
