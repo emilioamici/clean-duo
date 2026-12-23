@@ -1,92 +1,15 @@
+@import './theme/colors.css';
+@import './theme/tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Due temi, ognuno con i colori di un gattino:
-   - Modalità Mochi (chiara): il gatto bianco e arancione, crema e arancio bruciato
-   - Modalità Zenitsu (scura): il gatto grigio scuro, ardesia con il dorato del campanello
-   Senza scelta esplicita («Automatico») si segue il dispositivo. Stessa palette di MoneyDuo. */
-:root {
-  --bg: 255 247 238;
-  --surface: 255 253 249;
-  --ink: 67 50 42;
-  --muted: 125 106 93;
-  --line: 240 225 209;
-  --brand: 176 82 15;
-  --onbrand: 255 255 255;
-  --inc: 35 118 75;
-  --exp: 192 40 63;
-  --trf: 42 107 153;
-  --glass: 255 255 255 / 0.3;
-  --glass-strong: 255 253 249 / 0.72;
-  --glass-edge: 255 255 255 / 0.95;
-  --glass-edge-soft: 255 255 255 / 0.55;
-  --glass-shade: 67 50 42 / 0.1;
-  --glass-fill: 255 255 255 / 0.45;
-  --glass-fill-hover: 255 255 255 / 0.62;
-  --glass-sheen: 255 255 255 / 0.5;
-  --glass-lum: 1;
-  --glass-blob: 0.5;
-  color-scheme: light dark;
-}
-:root[data-theme='light'] { color-scheme: light; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: 22 24 29;
-    --surface: 33 36 43;
-    --ink: 236 238 242;
-    --muted: 163 169 181;
-    --line: 53 58 68;
-    --brand: 230 187 120;
-    --onbrand: 28 23 16;
-    --inc: 111 214 163;
-    --exp: 244 144 154;
-    --trf: 124 196 234;
-    --glass: 255 255 255 / 0.1;
-  --glass-strong: 38 41 49 / 0.62;
-  --glass-edge: 255 255 255 / 0.34;
-  --glass-edge-soft: 255 255 255 / 0.12;
-  --glass-shade: 0 0 0 / 0.36;
-  --glass-fill: 255 255 255 / 0.1;
-  --glass-fill-hover: 255 255 255 / 0.17;
-  --glass-sheen: 255 255 255 / 0.1;
-  --glass-lum: 1.1;
-  --glass-blob: 0.28;
-          color-scheme: dark;
-  }
-}
-:root[data-theme='dark'] {
-  --bg: 22 24 29;
-  --surface: 33 36 43;
-  --ink: 236 238 242;
-  --muted: 163 169 181;
-  --line: 53 58 68;
-  --brand: 230 187 120;
-  --onbrand: 28 23 16;
-  --inc: 111 214 163;
-  --exp: 244 144 154;
-  --trf: 124 196 234;
-  --glass: 255 255 255 / 0.1;
-  --glass-strong: 38 41 49 / 0.62;
-  --glass-edge: 255 255 255 / 0.34;
-  --glass-edge-soft: 255 255 255 / 0.12;
-  --glass-shade: 0 0 0 / 0.36;
-  --glass-fill: 255 255 255 / 0.1;
-  --glass-fill-hover: 255 255 255 / 0.17;
-  --glass-sheen: 255 255 255 / 0.1;
-  --glass-lum: 1.1;
-  --glass-blob: 0.28;
-  color-scheme: dark;
-}
-
-/* molla vera (supera il bersaglio, rimbalza e si ferma) dove il browser la supporta */
-:root { --spring: cubic-bezier(.34, 1.56, .64, 1); }
-@supports (transition-timing-function: linear(0, 1)) { :root { --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.1, 1.08 31.1%, 1.002 40.3%, 0.981 44.2%, 0.975 47.6%, 0.983 55.3%, 1.003 67.7%, 1.001 79%, 1); } }
-
+/* Material 3: i valori stanno in src/theme (token), qui ci sono solo i componenti che li usano. */
 html, body, #root { height: 100%; }
 html { overscroll-behavior: none; overflow-x: clip; }
 body {
-  @apply bg-bg text-ink font-sans antialiased;
+  @apply bg-surface font-sans text-body-medium text-on-surface antialiased;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   overscroll-behavior: none;
@@ -95,72 +18,131 @@ body {
 }
 input, textarea { -webkit-touch-callout: default; }
 @media (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }
-button { @apply select-none; }
 ::-webkit-scrollbar { display: none; }
 * { scrollbar-width: none; }
 
-@layer components {
-  .card { @apply rounded-3xl border border-line/80 bg-surface shadow-[0_1px_2px_rgb(var(--ink)/0.04),0_4px_14px_-6px_rgb(var(--ink)/0.08)]; }
-  /* Liquid Glass: velo traslucido, sfocatura, luce speculare sul bordo alto, ombra morbida */
-  .glass { @apply rounded-3xl; background: linear-gradient(180deg, rgb(var(--glass-sheen) / 0.5), rgb(var(--glass-sheen) / 0) 40%), rgb(var(--glass)); -webkit-backdrop-filter: blur(20px) saturate(1.5) brightness(var(--glass-lum)); backdrop-filter: blur(20px) saturate(1.5) brightness(var(--glass-lum));
-    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge)), inset 0 -0.5px 0.5px rgb(var(--glass-edge-soft)), 0 10px 30px -12px rgb(var(--glass-shade)); }
-  .glass-strong { @apply rounded-3xl; background: linear-gradient(180deg, rgb(var(--glass-sheen) / 0.5), rgb(var(--glass-sheen) / 0) 40%), rgb(var(--glass-strong)); -webkit-backdrop-filter: blur(32px) saturate(1.5) brightness(var(--glass-lum)); backdrop-filter: blur(32px) saturate(1.5) brightness(var(--glass-lum));
-    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge)), 0 -10px 40px -14px rgb(var(--glass-shade)); }
-  .glass-active { background: rgb(var(--brand) / 0.14); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), inset 0 0 0 1px rgb(var(--brand) / 0.12); }
+@layer base {
+  b, strong { font-weight: 500; }
 
-  /* Liquid Glass: i comandi (pulsanti, chip, barre, fogli) sono un materiale traslucido che sfoca e rifrange ciò che sta dietro, con una luce speculare sul bordo alto.
-     Il contenuto (le schede) resta opaco, sotto. Le dimensioni non cambiano: cambia solo il materiale. */
-  .glass-btn { @apply relative inline-flex select-none items-center justify-center gap-2 !rounded-full border px-4 py-2.5 text-sm font-semibold text-ink
-    disabled:pointer-events-none disabled:opacity-50;
-    transition: transform .55s var(--spring), filter .35s ease, background-color .25s ease, box-shadow .35s ease; touch-action: manipulation;
-    background: linear-gradient(180deg, rgb(var(--glass-sheen)), rgb(var(--glass-sheen) / 0) 55%), rgb(var(--glass-fill));
-    -webkit-backdrop-filter: blur(18px) saturate(1.5) brightness(var(--glass-lum)); backdrop-filter: blur(18px) saturate(1.5) brightness(var(--glass-lum));
-    border-color: rgb(var(--glass-edge-soft));
-    box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge)), inset 0 -0.5px 0.5px rgb(var(--glass-edge-soft)), 0 2px 10px -4px rgb(var(--glass-shade)); }
-  .glass-btn:hover { background: linear-gradient(180deg, rgb(var(--glass-sheen)), rgb(var(--glass-sheen) / 0) 55%), rgb(var(--glass-fill-hover)); }
-  /* Vetro colorato: il tono è quello del tema, con la stessa luce sul bordo */
-  .btn-primary { background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 55%), rgb(var(--brand) / 0.9); color: rgb(var(--onbrand)); border-color: rgb(255 255 255 / 0.3);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 6px 16px -6px rgb(var(--brand) / 0.6); }
-  .btn-primary:hover { background: linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0) 55%), rgb(var(--brand) / 0.98); }
-  /* pressione «Liquid Glass»: il vetro si gonfia (controlli piccoli) o si schiaccia appena (pulsanti larghi), si accende di luce
-     dal punto toccato (--px/--py, impostati da lib/glassTouch) e al rilascio torna a posto con un rimbalzo elastico */
-  .glass-btn::after, .chip::after {
-    content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .6s ease;
-    background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12) 45%, transparent 75%); mix-blend-mode: soft-light;
+  /* State layer su ogni controllo: ::before è il velo (hover, focus, pressione, trascinamento), ::after l'onda del tocco (lib/ripple.ts).
+     Il colore è quello del contenuto (`on-*`). `no-state` lo toglie dove lo stato si vede su una parte sola (es. lo switch). */
+  button:not(.no-state), a.btn, [data-state-layer] { position: relative; overflow: hidden; user-select: none; touch-action: manipulation; }
+  :where(button:not(.no-state), a.btn, [data-state-layer])::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: currentColor; opacity: 0;
+    transition: opacity var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
   }
-  .glass-btn:active::after, .chip:active::after { opacity: 1; transition-duration: .12s; }
-  .glass-btn:active, .chip:active { transform: scale(1.08); filter: brightness(1.08) saturate(1.1); transition-duration: .22s, .12s, .12s, .12s; }
-  .glass-btn.w-full:active { transform: scale(.98); }
-  .btn-danger { @apply text-exp; }
-  .field { @apply w-full rounded-2xl border border-line bg-bg/70 px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25; }
-  .label { @apply mb-1.5 mt-4 block px-1 text-xs font-semibold uppercase tracking-wide text-muted; }
-  .chip { @apply relative inline-flex shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium text-ink; transition: transform .55s var(--spring), filter .35s ease, background-color .25s ease; touch-action: manipulation;
-    background: linear-gradient(180deg, rgb(var(--glass-sheen)), rgb(var(--glass-sheen) / 0) 55%), rgb(var(--glass-fill)); -webkit-backdrop-filter: blur(16px) saturate(1.5) brightness(var(--glass-lum)); backdrop-filter: blur(16px) saturate(1.5) brightness(var(--glass-lum));
-    border-color: rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 3px 10px -6px rgb(var(--glass-shade)); }
-  .chip-active { color: rgb(var(--onbrand)); border-color: rgb(255 255 255 / 0.3); background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 55%), rgb(var(--brand) / 0.9); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 4px 12px -6px rgb(var(--brand) / 0.6); }
+  :where(button:not(.no-state), a.btn, [data-state-layer])::after {
+    content: ''; position: absolute; left: var(--ripple-x, 50%); top: var(--ripple-y, 50%); width: var(--ripple-size, 0px); height: var(--ripple-size, 0px);
+    border-radius: var(--md-sys-shape-corner-full); pointer-events: none; opacity: 0; transform: translate(-50%, -50%) scale(0.2);
+    background: radial-gradient(closest-side, currentColor 65%, transparent);
+  }
+  @media (hover: hover) { :where(button:not(.no-state), a.btn, [data-state-layer]):hover::before { opacity: var(--md-sys-state-hover-opacity); } }
+  :where(button:not(.no-state), a.btn, [data-state-layer]):focus-visible::before { opacity: var(--md-sys-state-focus-opacity); }
+  :where(button:not(.no-state), a.btn, [data-state-layer]):active::before { opacity: var(--md-sys-state-pressed-opacity); }
+  button:disabled { cursor: default; }
+  button:disabled::before, button:disabled::after { display: none; }
+
+  :focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
+  main :focus-visible:where([data-inset-focus], [role='tab']) { outline-offset: -3px; }
+}
+
+@layer components {
+  /* Contenitori */
+  .card { @apply rounded-md bg-surface-container-low shadow-1; }
+  .card-filled { @apply rounded-md bg-surface-container-highest; }
+  .card-outlined { @apply rounded-md border border-outline-variant; }
+  .notice { @apply rounded-md bg-secondary-container p-3 text-body-medium text-on-secondary-container; }
+  .notice-error { @apply rounded-md bg-error-container p-3 text-body-medium text-on-error-container; }
+  .notice-success { @apply rounded-md bg-success-container p-3 text-body-medium text-on-success-container; }
+  .section-label { @apply mb-2 mt-5 block text-label-large text-on-surface-variant; }
+  .badge { @apply inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 text-label-small text-on-error; }
+  .icon-tile { @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container; }
+
+  /* Bottoni: alti 40px (`btn-large` 56px). Alla pressione l'angolo si stringe, come in M3 Expressive. */
+  .btn { @apply relative inline-flex h-10 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-label-large;
+    transition: border-radius var(--md-sys-motion-spring-fast-spatial), background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard), box-shadow var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
+  .btn:active, .icon-btn:active { border-radius: var(--md-sys-shape-corner-small); }
+  .btn-large { @apply h-14 text-title-medium; }
+  .btn-filled { @apply bg-primary text-on-primary; }
+  .btn-tonal { @apply bg-secondary-container text-on-secondary-container; }
+  .btn-elevated { @apply bg-surface-container-low text-primary shadow-1; }
+  .btn-outlined { @apply border border-outline-variant text-on-surface-variant; }
+  .btn-outlined.btn-danger { @apply text-error; }
+  .btn-text { @apply px-3 text-primary; }
+  .btn-danger { @apply text-error; }
+  .btn-filled:disabled, .btn-tonal:disabled, .btn-elevated:disabled { @apply bg-on-surface/[.12] text-on-surface/[.38] shadow-none; }
+  .btn-outlined:disabled { @apply border-on-surface/[.12] text-on-surface/[.38]; }
+  .btn-text:disabled { @apply text-on-surface/[.38]; }
+
+  .icon-btn { @apply relative inline-flex h-10 w-10 shrink-0 select-none items-center justify-center rounded-full text-on-surface-variant;
+    transition: border-radius var(--md-sys-motion-spring-fast-spatial); }
+  .icon-btn-filled { @apply bg-primary text-on-primary; }
+  .icon-btn-tonal { @apply bg-secondary-container text-on-secondary-container; }
+  .icon-btn-outlined { @apply border border-outline-variant; }
+  .icon-btn:disabled { @apply text-on-surface/[.38]; }
+  .icon-btn-filled:disabled, .icon-btn-tonal:disabled { @apply bg-on-surface/[.12]; }
+
+  .fab { @apply relative inline-flex h-14 select-none items-center justify-center gap-3 rounded-lg bg-primary-container text-label-large text-on-primary-container shadow-3; }
+
+  /* Gruppo di bottoni connessi (in M3 Expressive ha preso il posto del segmented button): 2px tra l'uno e l'altro, angoli interni 8px, scelto = tondo */
+  .group-btn { @apply relative flex h-10 min-w-12 flex-auto select-none items-center justify-center gap-1.5 rounded-sm bg-secondary-container px-3 text-label-large text-on-secondary-container;
+    transition: border-radius var(--md-sys-motion-spring-fast-spatial), background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
+  .group-btn:first-child { border-top-left-radius: 1.25rem; border-bottom-left-radius: 1.25rem; }
+  .group-btn:last-child { border-top-right-radius: 1.25rem; border-bottom-right-radius: 1.25rem; }
+  .group-btn[aria-pressed='true'] { @apply bg-secondary text-on-secondary; border-radius: 1.25rem; }
+
+  /* Chip: 32px, angolo 8px; scelto = contenitore secondario */
+  .chip { @apply relative inline-flex h-8 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-outline-variant bg-transparent px-4 text-label-large text-on-surface-variant transition-colors; }
+  .chip-selected { @apply border-transparent bg-secondary-container text-on-secondary-container; }
+  .chip:focus-within { @apply border-primary; }
+  .chip:disabled { @apply border-on-surface/[.12] text-on-surface/[.38]; }
+
+  /* Voci di un elenco selezionabile (persone, stanze, opzioni) */
+  .option { @apply relative flex w-full items-center gap-3 rounded-md border border-outline-variant p-3 text-left text-on-surface transition-colors; }
+  .option-selected { @apply border-transparent bg-secondary-container text-on-secondary-container; }
+
+  /* Campo di testo «filled»: l'etichetta sta al posto del testo e sale quando il campo è attivo o pieno */
+  .tf { @apply relative block; }
+  .tf-input { @apply block h-14 w-full appearance-none rounded-none rounded-t-xs border-0 border-b border-on-surface-variant bg-surface-container-highest px-4 pb-2 pt-6 text-body-large text-on-surface outline-none; caret-color: var(--md-sys-color-primary);
+    transition: background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard), box-shadow var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
+  textarea.tf-input { @apply h-auto min-h-[6rem] resize-y; }
+  .tf-input::placeholder { color: transparent; transition: color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
+  .tf-input:focus::placeholder { color: var(--md-sys-color-on-surface-variant); }
+  @media (hover: hover) { .tf-input:hover:not(:disabled) { @apply border-on-surface; background-image: linear-gradient(color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) 0 0); } }
+  .tf-input:focus { border-color: var(--md-sys-color-primary); box-shadow: inset 0 -2px 0 var(--md-sys-color-primary); background-image: none; }
+  .tf-label { @apply pointer-events-none absolute left-4 right-4 top-2 z-10 truncate text-body-small text-on-surface-variant; transform-origin: left top;
+    transition: transform var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-emphasized), color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
+  .tf-input:placeholder-shown:not(:focus) ~ .tf-label { transform: translateY(0.65rem) scale(1.3333); }
+  .tf-input:focus ~ .tf-label { @apply text-primary; }
+  .tf-nolabel .tf-input { @apply py-4; }
+  .tf-nolabel .tf-input::placeholder { color: var(--md-sys-color-on-surface-variant); }
+  .tf-help { @apply mt-1 px-4 text-body-small text-on-surface-variant; }
+  .tf-error .tf-input { @apply border-error; }
+  .tf-error .tf-label, .tf-error .tf-help { @apply text-error; }
+  .tf-input:disabled { @apply border-on-surface/[.38] bg-on-surface/[.04] text-on-surface/[.38]; }
+  .tf-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 }
 
 .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
 .pt-safe { padding-top: env(safe-area-inset-top); }
 
-/* Senza sfocatura o con «Riduci trasparenza»: vetro pieno, stessa forma e stessi colori */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .glass-strong, .glass-btn, .chip { background: rgb(var(--surface)); }
-  .btn-primary, .chip-active { background: rgb(var(--brand)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .glass-btn, .chip { transition: filter .15s ease, background-color .15s ease; }
-  .glass-btn:active, .chip:active { transform: none; }
-  .glass-btn::after, .chip::after { display: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-strong, .glass-btn, .chip { background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .btn-primary, .chip-active { background: rgb(var(--brand)); }
-}
+/* Indicatore circolare indeterminato */
+@keyframes md-spin { to { transform: rotate(360deg); } }
+@keyframes md-arc { 0% { stroke-dasharray: 4 100; stroke-dashoffset: 0; } 50% { stroke-dasharray: 70 100; stroke-dashoffset: -15; } 100% { stroke-dasharray: 4 100; stroke-dashoffset: -98; } }
+.md-spinner { animation: md-spin 1.6s linear infinite; }
+.md-spinner circle { animation: md-arc 1.4s var(--md-sys-motion-easing-standard) infinite; }
 
 /* Gattino con la scopa sulla scheda «in corso»: la scopa spazza, il gattino ondeggia appena. Ferma con «Riduci movimento». */
 @keyframes broom-sweep { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
 @keyframes cat-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 .broom-sweep { transform-origin: 22% 8%; animation: broom-sweep 1.4s ease-in-out infinite; }
 .cat-bob { animation: cat-bob 1.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .broom-sweep, .cat-bob { animation: none; } }
+
+/* «Riduci movimento»: niente spostamenti né onde; restano i cambi di colore e l'indicatore di caricamento, più lento */
+@media (prefers-reduced-motion: reduce) {
+  .broom-sweep, .cat-bob, .md-spinner circle { animation: none; }
+  .md-spinner { animation-duration: 3s; }
+  .md-spinner circle { stroke-dasharray: 60 100; }
+  .btn, .icon-btn, .tf-label { transition-property: color, background-color; }
+  .btn:active, .icon-btn:active { border-radius: var(--md-sys-shape-corner-full); }
+}
