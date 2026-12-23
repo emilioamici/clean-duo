@@ -15,13 +15,13 @@ const load = (): Partial<Record<Section, boolean>> => { try { return JSON.parse(
 /** Sottosezione collassabile (più leggera dell'Accordion delle Impostazioni). */
 function Sub({ title, count, open, onToggle, children }: { title: string; count?: number; open: boolean; onToggle: () => void; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-bg/40">
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-2 px-3 py-3 text-left active:bg-line/30">
-        <span className="min-w-0 flex-1 text-sm font-bold">{title}</span>
-        {count !== undefined && <span className="rounded-full bg-brand/15 px-2 py-0.5 text-xs font-semibold text-brand">{count}</span>}
-        <ChevronDown size={18} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+    <section className="card-outlined">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-2 px-3 py-3 text-left">
+        <span className="min-w-0 flex-1 text-title-small">{title}</span>
+        {count !== undefined && <span className="rounded-full bg-secondary-container px-2 py-0.5 text-label-medium text-on-secondary-container">{count}</span>}
+        <ChevronDown size={18} className={`shrink-0 text-on-surface-variant transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div className="space-y-2 border-t border-line/60 p-2">{children}</div>}
+      {open && <div className="space-y-2 border-t border-outline-variant p-2">{children}</div>}
     </section>
   )
 }
@@ -46,23 +46,23 @@ export function AutomationsCard() {
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-muted">{t('Collega un dispositivo: quando segnala qualcosa (es. crocchette in esaurimento) un’azione va da sola tra le cose da fare e tutta la casa riceve una notifica.')}</p>
-      {!ready && <p className="rounded-xl bg-brand/15 p-3 text-sm text-brand">{t('Servono una casa su Drive e il server delle notifiche (vedi README).')}</p>}
+      <p className="text-body-small text-on-surface-variant">{t('Collega un dispositivo: quando segnala qualcosa (es. crocchette in esaurimento) un’azione va da sola tra le cose da fare e tutta la casa riceve una notifica.')}</p>
+      {!ready && <p className="notice">{t('Servono una casa su Drive e il server delle notifiche (vedi README).')}</p>}
 
       <Sub title={t('Automazioni attive')} count={list.length} open={!!open.active} onToggle={() => flip('active')}>
-        {list.length === 0 && <p className="py-1 text-sm text-muted">{t('Nessuna automazione ancora: creane una da «Nuova automazione».')}</p>}
+        {list.length === 0 && <p className="py-1 text-body-medium text-on-surface-variant">{t('Nessuna automazione ancora: creane una da «Nuova automazione».')}</p>}
         {list.map((a) => {
           const task = db.tasks.find((x) => x.id === a.taskId)
           return (
-            <div key={a.id} className="flex items-center gap-3 rounded-2xl border border-line bg-bg/60 p-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand/15 text-brand">{a.kind === 'alexa' ? <AlexaIcon size={20} /> : <Zap size={18} />}</span>
+            <div key={a.id} className="flex items-center gap-3 card-outlined p-3">
+              <span className="icon-tile">{a.kind === 'alexa' ? <AlexaIcon size={20} /> : <Zap size={18} />}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-bold">{a.name}{!a.enabled && <span className="ml-2 text-xs font-normal text-muted">{t('disattivata')}</span>}</p>
-                <p className="truncate text-xs text-muted">{describeAutomation(a)}{a.kind === 'shortcut' || a.kind === 'alexa' || a.kind === 'reminders' ? (a.kind === 'shortcut' && task ? ` → ${task.name}` : '') : ` → ${task?.name ?? '…'}`}</p>
-                {a.lastError && <p className="truncate text-[11px] font-semibold text-exp">{a.lastError}</p>}
-                <p className="text-[11px] text-muted">{a.lastFiredAt ? t('Ultimo segnale: {when}', { when: timeAgo(a.lastFiredAt) }) : t('Nessun segnale ancora')}</p>
+                <p className="truncate font-medium">{a.name}{!a.enabled && <span className="ml-2 text-body-small text-on-surface-variant">{t('disattivata')}</span>}</p>
+                <p className="truncate text-body-small text-on-surface-variant">{describeAutomation(a)}{a.kind === 'shortcut' || a.kind === 'alexa' || a.kind === 'reminders' ? (a.kind === 'shortcut' && task ? ` → ${task.name}` : '') : ` → ${task?.name ?? '…'}`}</p>
+                {a.lastError && <p className="truncate text-label-small text-error">{a.lastError}</p>}
+                <p className="text-body-small text-on-surface-variant">{a.lastFiredAt ? t('Ultimo segnale: {when}', { when: timeAgo(a.lastFiredAt) }) : t('Nessun segnale ancora')}</p>
               </div>
-              <button className="glass-btn !p-2" aria-label={t('Modifica {name}', { name: a.name })} onClick={() => openAutomationSheet({ id: a.id })}><Pencil size={15} /></button>
+              <button className="icon-btn" aria-label={t('Modifica {name}', { name: a.name })} onClick={() => openAutomationSheet({ id: a.id })}><Pencil size={15} /></button>
             </div>
           )
         })}
@@ -71,10 +71,10 @@ export function AutomationsCard() {
       <Sub title={t('Nuova automazione')} open={!!open.create} onToggle={() => flip('create')}>
         {kinds.map((k) => (
           <button key={k.id} type="button" disabled={!ready} onClick={k.onClick} aria-label={t('Crea: {name}', { name: k.name })}
-            className="flex w-full items-center gap-3 rounded-2xl border border-line bg-bg/60 p-3 text-left transition active:scale-[0.99] disabled:opacity-50">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand/15 text-brand">{k.icon}</span>
-            <span className="min-w-0 flex-1"><span className="block font-bold">{k.name}</span><span className="block text-xs text-muted">{k.text}</span></span>
-            <Plus size={18} className="shrink-0 text-muted" />
+            className="flex w-full items-center gap-3 card-outlined p-3 text-left disabled:opacity-50">
+            <span className="icon-tile">{k.icon}</span>
+            <span className="min-w-0 flex-1"><span className="block font-medium">{k.name}</span><span className="block text-body-small text-on-surface-variant">{k.text}</span></span>
+            <Plus size={18} className="shrink-0 text-on-surface-variant" />
           </button>
         ))}
       </Sub>

@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, CircleAlert, Copy, Loader2, Plug, Trash2 } from 'lucide-react'
+import { Check, CheckCircle2, CircleAlert, Copy, Plug, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { describeCondition, OP_LABEL } from '../lib/automations'
 import { uid } from '../lib/clean'
@@ -10,7 +10,7 @@ import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { Automation } from '../types'
 import { RoomIcon } from './icons'
-import { AlexaIcon, Sheet, SheetSave, Toggle } from './ui'
+import { AlexaIcon, Chip, SelectField, Sheet, SheetSave, Spinner, TextField, Toggle } from './ui'
 
 const OPS: Automation['op'][] = ['eq', 'ne', 'lt', 'gt', 'bit', 'contains']
 const show = (v: unknown): string => (Array.isArray(v) ? v.join(',') : String(v))
@@ -76,34 +76,32 @@ function AutomationForm({ id, onClose }: { id?: string; onClose: () => void }) {
 
   return (
     <div>
-      {!server && <p className="mb-2 rounded-xl bg-brand/15 p-3 text-sm text-brand">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
+      {!server && <p className="mb-2 notice">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
 
-      <label className="label !mt-0">{t('Nome')}</label>
-      <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
+      <TextField label={t('Nome')} value={name} onChange={(e) => setName(e.target.value)} />
 
-      <label className="label">{t('ID del dispositivo Tuya')}</label>
-      <div className="flex gap-2">
-        <input className="field font-mono !text-xs" placeholder="bf1234567890abcdef" value={deviceId} onChange={(e) => { setDeviceId(e.target.value); setInfo(null) }} autoCapitalize="none" autoCorrect="off" />
-        <button type="button" className="glass-btn" disabled={busy || !server || deviceId.trim().length < 8} onClick={() => void read(false)}>
-          {busy ? <Loader2 size={16} className="animate-spin" /> : <Plug size={16} />}{t('Leggi')}
+      <div className="mt-4 flex items-center gap-2">
+        <TextField label={t('ID del dispositivo Tuya')} code placeholder="bf1234567890abcdef" value={deviceId} onChange={(e) => { setDeviceId(e.target.value); setInfo(null) }} autoCapitalize="none" autoCorrect="off" />
+        <button type="button" className="btn btn-tonal" disabled={busy || !server || deviceId.trim().length < 8} onClick={() => void read(false)}>
+          {busy ? <Spinner size={18} /> : <Plug size={16} />}{t('Leggi')}
         </button>
       </div>
-      <p className="mt-1 px-1 text-xs text-muted">{t('Lo trovi su Tuya IoT Platform → il tuo progetto → Devices. «Leggi» mostra i dati veri del dispositivo.')}</p>
-      {err && <p className="mt-2 rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
+      <p className="mt-1 px-1 text-body-small text-on-surface-variant">{t('Lo trovi su Tuya IoT Platform → il tuo progetto → Devices. «Leggi» mostra i dati veri del dispositivo.')}</p>
+      {err && <p className="mt-2 notice-error">{err}</p>}
 
       {info && (
-        <div className="mt-3 rounded-2xl border border-line bg-bg/60 p-3">
-          <p className="flex items-center gap-2 text-sm font-bold">
-            {info.online ? <CheckCircle2 size={16} className="text-inc" /> : <CircleAlert size={16} className="text-exp" />}
-            {info.name} <span className="text-xs font-normal text-muted">· {info.online ? t('online') : t('non raggiungibile')}</span>
+        <div className="mt-3 card-outlined p-3">
+          <p className="flex items-center gap-2 text-title-small">
+            {info.online ? <CheckCircle2 size={16} className="text-success" /> : <CircleAlert size={16} className="text-error" />}
+            {info.name} <span className="text-body-small text-on-surface-variant">· {info.online ? t('online') : t('non raggiungibile')}</span>
           </p>
-          <p className="mb-2 mt-2 text-xs text-muted">{t('Tocca il dato che segnala «crocchette in esaurimento» (cambia mentre il serbatoio si svuota).')}</p>
-          <ul className="max-h-48 divide-y divide-line/60 overflow-y-auto">
+          <p className="mb-2 mt-2 text-body-small text-on-surface-variant">{t('Tocca il dato che segnala «crocchette in esaurimento» (cambia mentre il serbatoio si svuota).')}</p>
+          <ul className="max-h-48 divide-y divide-outline-variant overflow-y-auto">
             {info.status.map((s) => (
               <li key={s.code}>
-                <button type="button" className={`flex w-full items-center justify-between gap-3 py-2 text-left text-sm ${code === s.code ? 'font-bold text-brand' : ''}`} onClick={() => pick(s.code, s.value)}>
-                  <span className="truncate font-mono text-xs">{s.code}</span>
-                  <span className="shrink-0 font-mono text-xs text-muted">{show(s.value)}</span>
+                <button type="button" className={`flex w-full items-center justify-between gap-3 rounded-sm px-2 py-2 text-left text-body-medium ${code === s.code ? 'font-medium text-primary' : ''}`} onClick={() => pick(s.code, s.value)}>
+                  <span className="truncate font-mono text-body-small">{s.code}</span>
+                  <span className="shrink-0 font-mono text-body-small text-on-surface-variant">{show(s.value)}</span>
                 </button>
               </li>
             ))}
@@ -111,53 +109,53 @@ function AutomationForm({ id, onClose }: { id?: string; onClose: () => void }) {
         </div>
       )}
 
-      <label className="label">{t('Quando')}</label>
-      <div className="rounded-2xl border border-line bg-bg/60 p-3">
-        <input className="field font-mono !text-xs" placeholder={t('codice del dato (es. fault)')} value={code} onChange={(e) => { setCode(e.target.value); setCheck(null) }} autoCapitalize="none" autoCorrect="off" />
+      <p className="section-label">{t('Quando')}</p>
+      <div className="card-outlined p-3">
+        <TextField code label={t('codice del dato (es. fault)')} value={code} onChange={(e) => { setCode(e.target.value); setCheck(null) }} autoCapitalize="none" autoCorrect="off" />
         <div className="mt-2 flex gap-2">
-          <select className="field !w-auto" value={op} onChange={(e) => { setOp(e.target.value as Automation['op']); setCheck(null) }} aria-label={t('Condizione')}>
+          <SelectField className="!w-40 shrink-0" value={op} onChange={(e) => { setOp(e.target.value as Automation['op']); setCheck(null) }} label={t('Condizione')}>
             {OPS.map((o) => <option key={o} value={o}>{OP_LABEL[o]()}</option>)}
-          </select>
-          <input className="field" placeholder={op === 'bit' ? t('numero del bit (0, 1, 2…)') : t('valore')} value={value} onChange={(e) => { setValue(e.target.value); setCheck(null) }} autoCapitalize="none" autoCorrect="off" />
+          </SelectField>
+          <TextField label={op === 'bit' ? t('numero del bit (0, 1, 2…)') : t('valore')} value={value} onChange={(e) => { setValue(e.target.value); setCheck(null) }} autoCapitalize="none" autoCorrect="off" />
         </div>
-        {op === 'bit' && <p className="mt-1.5 text-xs text-muted">{t('Per i dati a bit (es. «fault»): il numero del bit che indica «cibo in esaurimento» dipende dal modello.')}</p>}
+        {op === 'bit' && <p className="mt-1.5 text-body-small text-on-surface-variant">{t('Per i dati a bit (es. «fault»): il numero del bit che indica «cibo in esaurimento» dipende dal modello.')}</p>}
         <div className="mt-3 flex items-center gap-3">
-          <button type="button" className="glass-btn !text-xs" disabled={busy || !server || !deviceId.trim() || !code.trim() || !value.trim()} onClick={() => void read(true)}>{t('Verifica ora')}</button>
-          {check && <span className={`text-sm font-semibold ${check.matched ? 'text-brand' : 'text-muted'}`}>{check.matched ? t('Soddisfatta adesso') : t('Non soddisfatta adesso')}</span>}
+          <button type="button" className="btn btn-tonal" disabled={busy || !server || !deviceId.trim() || !code.trim() || !value.trim()} onClick={() => void read(true)}>{t('Verifica ora')}</button>
+          {check && <span className={`text-title-small ${check.matched ? 'text-primary' : 'text-on-surface-variant'}`}>{check.matched ? t('Soddisfatta adesso') : t('Non soddisfatta adesso')}</span>}
         </div>
       </div>
 
-      <label className="label">{t('Allora metti tra le cose da fare')}</label>
-      <div className="rounded-2xl border border-line bg-bg/60 p-3">
+      <p className="section-label">{t('Allora metti tra le cose da fare')}</p>
+      <div className="card-outlined p-3">
         <div className="flex gap-2">
-          <button type="button" className={`chip ${!useExisting ? 'chip-active' : ''}`} onClick={() => setUseExisting(false)}>{t('Nuova azione')}</button>
-          <button type="button" className={`chip ${useExisting ? 'chip-active' : ''}`} onClick={() => setUseExisting(true)}>{t('Azione esistente')}</button>
+          <Chip selected={!useExisting} onClick={() => setUseExisting(false)}>{t('Nuova azione')}</Chip>
+          <Chip selected={useExisting} onClick={() => setUseExisting(true)}>{t('Azione esistente')}</Chip>
         </div>
         {useExisting ? (
-          <select className="field mt-2" value={taskId} onChange={(e) => setTaskId(e.target.value)} aria-label={t('Azione')}>
+          <SelectField className="mt-2" value={taskId} onChange={(e) => setTaskId(e.target.value)} label={t('Azione')}>
             {existingTask && !db.tasks.some((x) => x.id === existingTask.id) && <option value={existingTask.id}>{existingTask.name}</option>}
             {db.tasks.filter((x) => !x.archived && !x.afterTaskId && (!x.onEvent || x.onEvent === existing?.id)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
+          </SelectField>
         ) : (
           <>
-            <input className="field mt-2" value={newName} onChange={(e) => setNewName(e.target.value)} />
+            <TextField className="mt-2" label={t('Nuova azione')} value={newName} onChange={(e) => setNewName(e.target.value)} />
             <div className="mt-2 flex flex-wrap gap-2">
               {db.rooms.map((r) => (
-                <button key={r.id} type="button" className={`chip ${roomId === r.id ? 'chip-active' : ''}`} onClick={() => setRoomId(r.id)}><RoomIcon name={r.icon} size={14} />{r.name}</button>
+                <Chip key={r.id} selected={roomId === r.id} icon={<RoomIcon name={r.icon} size={18} />} onClick={() => setRoomId(r.id)}>{r.name}</Chip>
               ))}
             </div>
           </>
         )}
-        <p className="mt-2 text-xs text-muted">{t('L’azione resta in attesa finché il dispositivo non segnala; quando la completi torna in attesa del prossimo segnale.')}</p>
+        <p className="mt-2 text-body-small text-on-surface-variant">{t('L’azione resta in attesa finché il dispositivo non segnala; quando la completi torna in attesa del prossimo segnale.')}</p>
       </div>
 
       <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} hint={t('Il server controlla il dispositivo a intervalli regolari (di norma ogni ora), anche con l’app chiusa.')} /></div>
 
       <SheetSave label={existing ? t('Salva modifiche') : t('Collega dispositivo')} disabled={busy || !valid || !server} busy={busy} onClick={() => void save()} />
       {existing && (
-        <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
+        <button type="button" className="btn btn-outlined btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
       )}
-      {existing && <p className="mt-3 text-center text-xs text-muted">{describeCondition(existing)}</p>}
+      {existing && <p className="mt-3 text-center text-body-small text-on-surface-variant">{describeCondition(existing)}</p>}
     </div>
   )
 }
@@ -202,77 +200,74 @@ function CycleForm({ id, onClose }: { id?: string; onClose: () => void }) {
 
   const Row = ({ k, label, value }: { k: string; label: string; value: string }) => (
     <div className="mt-2">
-      <p className="px-1 text-xs font-semibold text-muted">{label}</p>
-      <div className="mt-1 flex gap-2">
-        <input readOnly className="field font-mono !text-[11px]" value={value} onFocus={(e) => e.currentTarget.select()} aria-label={label} />
-        <button type="button" className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => copy(k, value)}>{copied === k ? <Check size={16} /> : <Copy size={16} />}</button>
+      <div className="flex items-center gap-2">
+        <TextField readOnly code value={value} onFocus={(e) => e.currentTarget.select()} label={label} />
+        <button type="button" className="icon-btn" aria-label={t('Copia')} onClick={() => copy(k, value)}>{copied === k ? <Check size={16} /> : <Copy size={16} />}</button>
       </div>
     </div>
   )
 
   return (
     <div>
-      {!server && <p className="mb-2 rounded-xl bg-brand/15 p-3 text-sm text-brand">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
-      <p className="rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Quando il dispositivo segnala l’inizio del ciclo l’azione va «in corso»; quando segnala la fine si completa da sola (senza stelle) e tutti vengono avvisati.')}</p>
+      {!server && <p className="mb-2 notice">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
+      <p className="notice">{t('Quando il dispositivo segnala l’inizio del ciclo l’azione va «in corso»; quando segnala la fine si completa da sola (senza stelle) e tutti vengono avvisati.')}</p>
 
-      <label className="label">{t('Nome')}</label>
-      <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
+      <TextField label={t('Nome')} className="mt-4" value={name} onChange={(e) => setName(e.target.value)} />
 
-      <label className="label">{t('Azione collegata')}</label>
-      <div className="rounded-2xl border border-line bg-bg/60 p-3">
+      <p className="section-label">{t('Azione collegata')}</p>
+      <div className="card-outlined p-3">
         <div className="flex gap-2">
-          <button type="button" className={`chip ${!useExisting ? 'chip-active' : ''}`} onClick={() => setUseExisting(false)}>{t('Nuova azione')}</button>
-          <button type="button" className={`chip ${useExisting ? 'chip-active' : ''}`} onClick={() => setUseExisting(true)}>{t('Azione esistente')}</button>
+          <Chip selected={!useExisting} onClick={() => setUseExisting(false)}>{t('Nuova azione')}</Chip>
+          <Chip selected={useExisting} onClick={() => setUseExisting(true)}>{t('Azione esistente')}</Chip>
         </div>
         {useExisting ? (
-          <select className="field mt-2" value={taskId} onChange={(e) => setTaskId(e.target.value)} aria-label={t('Azione')}>
+          <SelectField className="mt-2" value={taskId} onChange={(e) => setTaskId(e.target.value)} label={t('Azione')}>
             {db.tasks.filter((x) => !x.archived && !x.afterTaskId && !x.onEvent).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
+          </SelectField>
         ) : (
           <>
-            <input className="field mt-2" value={newName} onChange={(e) => setNewName(e.target.value)} />
+            <TextField className="mt-2" label={t('Nuova azione')} value={newName} onChange={(e) => setNewName(e.target.value)} />
             <div className="mt-2 flex flex-wrap gap-2">
               {db.rooms.map((r) => (
-                <button key={r.id} type="button" className={`chip ${roomId === r.id ? 'chip-active' : ''}`} onClick={() => setRoomId(r.id)}><RoomIcon name={r.icon} size={14} />{r.name}</button>
+                <Chip key={r.id} selected={roomId === r.id} icon={<RoomIcon name={r.icon} size={18} />} onClick={() => setRoomId(r.id)}>{r.name}</Chip>
               ))}
             </div>
           </>
         )}
-        <p className="mt-2 text-xs text-muted">{t('L’azione tiene la sua ricorrenza; il ciclo del dispositivo la completa (puoi sempre completarla o annullarla a mano).')}</p>
+        <p className="mt-2 text-body-small text-on-surface-variant">{t('L’azione tiene la sua ricorrenza; il ciclo del dispositivo la completa (puoi sempre completarla o annullarla a mano).')}</p>
       </div>
 
-      <label className="label">{t('Quando parte, assegnala a')}</label>
-      <select className="field" value={assignTo} onChange={(e) => setAssignTo(e.target.value)} aria-label={t('Quando parte, assegnala a')}>
+      <SelectField label={t('Quando parte, assegnala a')} className="mt-4" value={assignTo} onChange={(e) => setAssignTo(e.target.value)}>
         <option value="">{t('Nessuno (si può assegnare dopo)')}</option>
         {db.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-      </select>
-      <p className="mt-1 px-1 text-xs text-muted">{t('Senza assegnatario l’azione «in corso» mostra un avviso con «Assegna a me»; chi la prende avrà le stelle a fine ciclo. Se resta senza, si completa senza stelle.')}</p>
+      </SelectField>
+      <p className="mt-1 px-1 text-body-small text-on-surface-variant">{t('Senza assegnatario l’azione «in corso» mostra un avviso con «Assegna a me»; chi la prende avrà le stelle a fine ciclo. Se resta senza, si completa senza stelle.')}</p>
 
       <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} /></div>
-      {err && <p className="mt-3 rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
+      {err && <p className="mt-3 notice-error">{err}</p>}
 
       <SheetSave label={existing ? t('Salva modifiche') : t('Collega dispositivo')} disabled={busy || !valid || !server} busy={busy} onClick={() => void save()} />
 
       {existing?.hookToken && (
-        <div className="mt-4 rounded-2xl border border-line bg-bg/60 p-3">
-          <p className="text-sm font-bold">{t('Indirizzi da far chiamare al dispositivo')}</p>
+        <div className="mt-4 card-outlined p-3">
+          <p className="text-title-small">{t('Indirizzi da far chiamare al dispositivo')}</p>
           <Row k="start" label={t('Quando parte')} value={startUrl} />
           <Row k="finish" label={t('Quando finisce')} value={finishUrl} />
-          <p className="mb-1 mt-3 text-xs font-semibold text-muted">{t('Con IFTTT (applet, azione «Webhooks → Make a web request», metodo GET):')}</p>
-          <ol className="list-decimal space-y-1 pl-5 text-xs text-muted">
+          <p className="mb-1 mt-3 text-label-medium text-on-surface-variant">{t('Con IFTTT (applet, azione «Webhooks → Make a web request», metodo GET):')}</p>
+          <ol className="list-decimal space-y-1 pl-5 text-body-small text-on-surface-variant">
             <li>{t('Se: iRobot → il robot avvia la pulizia. Allora: Webhooks → Make a web request con l’indirizzo «Quando parte».')}</li>
             <li>{t('Se: iRobot → il robot finisce una pulizia. Allora: Make a web request con l’indirizzo «Quando finisce».')}</li>
             <li>{t('IFTTT può metterci qualche minuto a segnalare.')}</li>
           </ol>
-          <p className="mb-1 mt-3 text-xs font-semibold text-muted">{t('Per provare senza IFTTT (da un computer):')}</p>
-          <div className="flex gap-2"><input readOnly className="field font-mono !text-[11px]" value={`curl "${startUrl}"`} onFocus={(e) => e.currentTarget.select()} aria-label="curl start" /><button type="button" className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => copy('c1', `curl "${startUrl}"`)}>{copied === 'c1' ? <Check size={16} /> : <Copy size={16} />}</button></div>
-          <div className="mt-2 flex gap-2"><input readOnly className="field font-mono !text-[11px]" value={`curl "${finishUrl}"`} onFocus={(e) => e.currentTarget.select()} aria-label="curl finish" /><button type="button" className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => copy('c2', `curl "${finishUrl}"`)}>{copied === 'c2' ? <Check size={16} /> : <Copy size={16} />}</button></div>
-          <p className="mt-2 text-xs text-muted">{t('Gli indirizzi sono segreti: chi li conosce può segnalare inizio e fine. Non condividerli.')}</p>
-          {existing.lastFiredAt ? <p className="mt-1 text-xs text-muted">{t('Ultimo segnale: {when}', { when: timeAgo(existing.lastFiredAt) })}</p> : <p className="mt-1 text-xs text-muted">{t('Nessun segnale ancora')}</p>}
+          <p className="mb-1 mt-3 text-label-medium text-on-surface-variant">{t('Per provare senza IFTTT (da un computer):')}</p>
+          <div className="flex items-center gap-2"><TextField readOnly code value={`curl "${startUrl}"`} onFocus={(e) => e.currentTarget.select()} label="curl start" /><button type="button" className="icon-btn" aria-label={t('Copia')} onClick={() => copy('c1', `curl "${startUrl}"`)}>{copied === 'c1' ? <Check size={16} /> : <Copy size={16} />}</button></div>
+          <div className="mt-2 flex items-center gap-2"><TextField readOnly code value={`curl "${finishUrl}"`} onFocus={(e) => e.currentTarget.select()} label="curl finish" /><button type="button" className="icon-btn" aria-label={t('Copia')} onClick={() => copy('c2', `curl "${finishUrl}"`)}>{copied === 'c2' ? <Check size={16} /> : <Copy size={16} />}</button></div>
+          <p className="mt-2 text-body-small text-on-surface-variant">{t('Gli indirizzi sono segreti: chi li conosce può segnalare inizio e fine. Non condividerli.')}</p>
+          {existing.lastFiredAt ? <p className="mt-1 text-body-small text-on-surface-variant">{t('Ultimo segnale: {when}', { when: timeAgo(existing.lastFiredAt) })}</p> : <p className="mt-1 text-body-small text-on-surface-variant">{t('Nessun segnale ancora')}</p>}
         </div>
       )}
       {existing && (
-        <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
+        <button type="button" className="btn btn-outlined btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
       )}
     </div>
   )
@@ -332,65 +327,60 @@ function ShortcutForm({ id, onClose }: { id?: string; onClose: () => void }) {
 
   return (
     <div>
-      {!server && <p className="mb-2 rounded-xl bg-brand/15 p-3 text-sm text-brand">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
-      <p className="rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Una automazione di Shortcuts chiama un indirizzo con l’azione e il comando: l’app lo applica alla prossima apertura (da qualunque dispositivo della casa).')}</p>
+      {!server && <p className="mb-2 notice">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
+      <p className="notice">{t('Una automazione di Shortcuts chiama un indirizzo con l’azione e il comando: l’app lo applica alla prossima apertura (da qualunque dispositivo della casa).')}</p>
 
-      <label className="label">{t('Nome')}</label>
-      <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
+      <TextField label={t('Nome')} className="mt-4" value={name} onChange={(e) => setName(e.target.value)} />
 
-      <label className="label">{t('Azione')}</label>
-      <select className="field" value={taskId} onChange={(e) => setTaskId(e.target.value)} aria-label={t('Azione')}>
+      <SelectField label={t('Azione')} className="mt-4" value={taskId} onChange={(e) => setTaskId(e.target.value)}>
         {existingTask && !db.tasks.some((x) => x.id === existingTask.id && !x.archived) && (
           <option value={existingTask.id}>{existingTask.name}</option>
         )}
         {db.tasks.filter((x) => !x.archived).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-      </select>
+      </SelectField>
 
-      <label className="label">{t('Cosa fare')}</label>
-      <select className="field" value={action} onChange={(e) => setAction(e.target.value)} aria-label={t('Cosa fare')}>
+      <SelectField label={t('Cosa fare')} className="mt-4" value={action} onChange={(e) => setAction(e.target.value)}>
         {ACTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
-      </select>
+      </SelectField>
 
-      <label className="label">{t('Per conto di (a lui vanno le stelle)')}</label>
-      <select className="field" value={who} onChange={(e) => setWho(e.target.value)} aria-label={t('Per conto di (a lui vanno le stelle)')}>
+      <SelectField label={t('Per conto di (a lui vanno le stelle)')} className="mt-4" value={who} onChange={(e) => setWho(e.target.value)}>
         <option value="">{t('Nessuno (si può assegnare dopo)')}</option>
         {db.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-      </select>
-      {!who && <p className="mt-1 px-1 text-xs text-muted">{t('Senza membro, completare non dà stelle; un’azione a tempo parte «in corso» senza assegnatario e chi la prende dall’app con «Assegna a me» avrà le stelle.')}</p>}
+      </SelectField>
+      {!who && <p className="mt-1 px-1 text-body-small text-on-surface-variant">{t('Senza membro, completare non dà stelle; un’azione a tempo parte «in corso» senza assegnatario e chi la prende dall’app con «Assegna a me» avrà le stelle.')}</p>}
 
       <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} /></div>
 
       {!existing?.hookToken && (
-        <p className="mt-4 rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Salva l’automazione per ottenere gli indirizzi (Shortcuts e Alexa).')}</p>
+        <p className="mt-4 notice">{t('Salva l’automazione per ottenere gli indirizzi (Shortcuts e Alexa).')}</p>
       )}
       {existing?.hookToken && (
-        <div className="mt-4 rounded-2xl border border-line bg-bg/60 p-3">
-          {dirty && <p className="mb-2 rounded-xl bg-brand/15 p-2 text-xs font-semibold text-brand">{t('Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.')}</p>}
-          <p className="text-sm font-bold">{t('Crea il link per Shortcuts')}</p>
-          <p className="mb-1 mt-2 text-xs font-semibold text-muted">{t('Indirizzo da incollare in Shortcuts')}</p>
-          <div className="flex gap-2">
-            <input readOnly disabled={dirty} className="field font-mono !text-[11px] disabled:opacity-50" value={url} onFocus={(e) => e.currentTarget.select()} aria-label={t('Indirizzo da incollare in Shortcuts')} />
-            <button type="button" disabled={dirty} className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
+        <div className="mt-4 card-outlined p-3">
+          {dirty && <p className="mb-2 notice text-label-medium">{t('Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.')}</p>}
+          <p className="text-title-small">{t('Crea il link per Shortcuts')}</p>
+          <div className="mt-2 flex items-center gap-2">
+            <TextField readOnly disabled={dirty} code value={url} onFocus={(e) => e.currentTarget.select()} label={t('Indirizzo da incollare in Shortcuts')} />
+            <button type="button" disabled={dirty} className="icon-btn" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
           </div>
-          <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs text-muted">
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-body-small text-on-surface-variant">
             <li>{t('Shortcuts → Automazione → «+» → scegli quando (un orario, un luogo, un tag NFC, la ricarica…).')}</li>
             <li>{t('Aggiungi l’azione «Ottieni contenuti dell’URL» e incolla l’indirizzo (metodo GET).')}</li>
             <li>{t('Disattiva «Chiedi prima di eseguire» così parte da sola.')}</li>
           </ol>
-          <p className="mt-2 text-xs text-muted">{t('Al posto dell’id puoi scrivere il nome esatto dell’azione (se è uno solo). Per «secchiello pieno → da fare» scegli «Segna da fare».')}</p>
-          {task && <p className="mt-1 text-xs text-muted">{t('Azione scelta: «{name}»', { name: task.name })}</p>}
-          <p className="mt-2 text-xs text-muted">{t('Gli indirizzi sono segreti: chi li conosce può dare comandi alla casa. Non condividerli.')}</p>
-          {existing.lastError && <p className="mt-2 rounded-xl bg-exp/10 p-2 text-xs font-semibold text-exp">{t('Ultimo comando non applicato: {error}', { error: existing.lastError })}</p>}
-          <p className="mt-1 text-xs text-muted">{existing.lastFiredAt ? t('Ultimo comando: {when}', { when: timeAgo(existing.lastFiredAt) }) : t('Nessun comando ancora')}</p>
+          <p className="mt-2 text-body-small text-on-surface-variant">{t('Al posto dell’id puoi scrivere il nome esatto dell’azione (se è uno solo). Per «secchiello pieno → da fare» scegli «Segna da fare».')}</p>
+          {task && <p className="mt-1 text-body-small text-on-surface-variant">{t('Azione scelta: «{name}»', { name: task.name })}</p>}
+          <p className="mt-2 text-body-small text-on-surface-variant">{t('Gli indirizzi sono segreti: chi li conosce può dare comandi alla casa. Non condividerli.')}</p>
+          {existing.lastError && <p className="mt-2 notice-error text-label-medium">{t('Ultimo comando non applicato: {error}', { error: existing.lastError })}</p>}
+          <p className="mt-1 text-body-small text-on-surface-variant">{existing.lastFiredAt ? t('Ultimo comando: {when}', { when: timeAgo(existing.lastFiredAt) }) : t('Nessun comando ancora')}</p>
         </div>
       )}
 
-      {err && <p className="mt-3 rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
+      {err && <p className="mt-3 notice-error">{err}</p>}
 
       <SheetSave label={existing ? t('Salva modifiche') : t('Attiva i comandi')} disabled={busy || !name.trim() || !server} busy={busy} onClick={() => void save()} />
 
       {existing && (
-        <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
+        <button type="button" className="btn btn-outlined btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
       )}
     </div>
   )
@@ -426,47 +416,45 @@ function AlexaForm({ id, onClose }: { id?: string; onClose: () => void }) {
 
   return (
     <div>
-      {!server && <p className="mb-2 rounded-xl bg-brand/15 p-3 text-sm text-brand">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
-      <p className="flex items-start gap-3 rounded-xl bg-brand/10 p-3 text-sm text-muted"><span className="mt-0.5 shrink-0"><AlexaIcon size={22} /></span><span>{t('Una skill di Alexa chiama questo indirizzo: dici «Alexa, apri Casa pulita» e poi «ho avviato la lavastoviglie», e l’azione si aggiorna alla prossima apertura dell’app. Il nome dell’azione lo dici a voce.')}</span></p>
+      {!server && <p className="mb-2 notice">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
+      <p className="flex items-start gap-3 notice"><span className="mt-0.5 shrink-0"><AlexaIcon size={22} /></span><span>{t('Una skill di Alexa chiama questo indirizzo: dici «Alexa, apri Casa pulita» e poi «ho avviato la lavastoviglie», e l’azione si aggiorna alla prossima apertura dell’app. Il nome dell’azione lo dici a voce.')}</span></p>
 
-      <label className="label">{t('Nome')}</label>
-      <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
+      <TextField label={t('Nome')} className="mt-4" value={name} onChange={(e) => setName(e.target.value)} />
 
-      <label className="label">{t('Se Alexa non riconosce chi parla (a lui vanno le stelle)')}</label>
-      <select className="field" value={who} onChange={(e) => setWho(e.target.value)} aria-label={t('Se Alexa non riconosce chi parla (a lui vanno le stelle)')}>
+      <SelectField label={t('Se Alexa non riconosce chi parla (a lui vanno le stelle)')} className="mt-4" value={who} onChange={(e) => setWho(e.target.value)}>
         <option value="">{t('Nessuno (si può assegnare dopo)')}</option>
         {db.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-      </select>
+      </SelectField>
 
       <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} /></div>
 
-      {!existing?.hookToken && <p className="mt-4 rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Salva l’automazione per ottenere l’indirizzo da incollare nella skill di Alexa.')}</p>}
-      <p className="mt-3 px-1 text-xs text-muted">{t('Alexa riconosce già le voci: la prima volta apri la skill e dì «sono Sara»; da lì in poi le stelle vanno a chi parla. Serve il permesso della personalizzazione per la skill (guida: worker/README.md, sezione Alexa) e il riconoscimento vocale attivo nell’app Alexa.')}</p>
+      {!existing?.hookToken && <p className="mt-4 notice">{t('Salva l’automazione per ottenere l’indirizzo da incollare nella skill di Alexa.')}</p>}
+      <p className="mt-3 px-1 text-body-small text-on-surface-variant">{t('Alexa riconosce già le voci: la prima volta apri la skill e dì «sono Sara»; da lì in poi le stelle vanno a chi parla. Serve il permesso della personalizzazione per la skill (guida: worker/README.md, sezione Alexa) e il riconoscimento vocale attivo nell’app Alexa.')}</p>
       {existing?.hookToken && (
-        <div className="mt-4 rounded-2xl border border-line bg-bg/60 p-3">
-          {dirty && <p className="mb-2 rounded-xl bg-brand/15 p-2 text-xs font-semibold text-brand">{t('Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.')}</p>}
-          <p className="text-sm font-bold">{t('Indirizzo per la skill di Alexa')}</p>
-          <div className="mt-2 flex gap-2">
-            <input readOnly disabled={dirty} className="field font-mono !text-[11px] disabled:opacity-50" value={url} onFocus={(e) => e.currentTarget.select()} aria-label={t('Indirizzo per la skill di Alexa')} />
-            <button type="button" disabled={dirty} className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
+        <div className="mt-4 card-outlined p-3">
+          {dirty && <p className="mb-2 notice text-label-medium">{t('Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.')}</p>}
+          <p className="text-title-small">{t('Indirizzo per la skill di Alexa')}</p>
+          <div className="mt-2 flex items-center gap-2">
+            <TextField readOnly disabled={dirty} code value={url} onFocus={(e) => e.currentTarget.select()} label={t('Indirizzo per la skill di Alexa')} />
+            <button type="button" disabled={dirty} className="icon-btn" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
           </div>
-          <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs text-muted">
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-body-small text-on-surface-variant">
             <li>{t('Console Alexa (developer.amazon.com/alexa/console/ask) → la tua skill → Build → Endpoint.')}</li>
             <li>{t('Scegli HTTPS, incolla l’indirizzo nel campo «Default Region» e salva l’endpoint.')}</li>
             <li>{t('Prova nella scheda Test, poi sull’Echo: «Alexa, apri Casa pulita» e poi «ho avviato la lavastoviglie». Guida completa: worker/README.md, sezione Alexa.')}</li>
           </ol>
-          <p className="mt-2 text-xs text-muted">{t('L’indirizzo è segreto: chi lo conosce può dare comandi alla casa. Non condividerlo.')}</p>
-          {existing.lastError && <p className="mt-2 rounded-xl bg-exp/10 p-2 text-xs font-semibold text-exp">{t('Ultimo comando non applicato: {error}', { error: existing.lastError })}</p>}
-          <p className="mt-1 text-xs text-muted">{existing.lastFiredAt ? t('Ultimo comando: {when}', { when: timeAgo(existing.lastFiredAt) }) : t('Nessun comando ancora')}</p>
+          <p className="mt-2 text-body-small text-on-surface-variant">{t('L’indirizzo è segreto: chi lo conosce può dare comandi alla casa. Non condividerlo.')}</p>
+          {existing.lastError && <p className="mt-2 notice-error text-label-medium">{t('Ultimo comando non applicato: {error}', { error: existing.lastError })}</p>}
+          <p className="mt-1 text-body-small text-on-surface-variant">{existing.lastFiredAt ? t('Ultimo comando: {when}', { when: timeAgo(existing.lastFiredAt) }) : t('Nessun comando ancora')}</p>
         </div>
       )}
 
-      {err && <p className="mt-3 rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
+      {err && <p className="mt-3 notice-error">{err}</p>}
 
       <SheetSave label={existing ? t('Salva modifiche') : t('Attiva i comandi')} disabled={busy || !name.trim() || !server} busy={busy} onClick={() => void save()} />
 
       {existing && (
-        <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
+        <button type="button" className="btn btn-outlined btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
       )}
     </div>
   )
@@ -502,42 +490,40 @@ function ReminderForm({ id, onClose }: { id?: string; onClose: () => void }) {
 
   return (
     <div>
-      {!server && <p className="mb-2 rounded-xl bg-brand/15 p-3 text-sm text-brand">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
-      <p className="rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Chi conosce l’indirizzo può aggiungere task al tuo elenco personale (da Claude, Alexa, Shortcuts o curl). Il task compare alla prossima apertura dell’app, con la notifica all’ora scelta.')}</p>
+      {!server && <p className="mb-2 notice">{t('Per collegare un dispositivo serve una casa su Drive e il server delle notifiche (vedi README).')}</p>}
+      <p className="notice">{t('Chi conosce l’indirizzo può aggiungere task al tuo elenco personale (da Claude, Alexa, Shortcuts o curl). Il task compare alla prossima apertura dell’app, con la notifica all’ora scelta.')}</p>
 
-      <label className="label">{t('Nome')}</label>
-      <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
+      <TextField label={t('Nome')} className="mt-4" value={name} onChange={(e) => setName(e.target.value)} />
 
-      <label className="label">{t('Di chi sono i task')}</label>
-      <select className="field" value={who} onChange={(e) => setWho(e.target.value)} aria-label={t('Di chi sono i task')}>
+      <SelectField label={t('Di chi sono i task')} className="mt-4" value={who} onChange={(e) => setWho(e.target.value)}>
         {db.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-      </select>
+      </SelectField>
 
       <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} /></div>
 
-      {!existing?.hookToken && <p className="mt-4 rounded-xl bg-brand/10 p-3 text-sm text-muted">{t('Salva l’automazione per ottenere l’indirizzo.')}</p>}
+      {!existing?.hookToken && <p className="mt-4 notice">{t('Salva l’automazione per ottenere l’indirizzo.')}</p>}
       {existing?.hookToken && (
-        <div className="mt-4 rounded-2xl border border-line bg-bg/60 p-3">
-          {dirty && <p className="mb-2 rounded-xl bg-brand/15 p-2 text-xs font-semibold text-brand">{t('Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.')}</p>}
-          <p className="text-sm font-bold">{t('Indirizzo per creare un task')}</p>
-          <div className="mt-2 flex gap-2">
-            <input readOnly disabled={dirty} className="field font-mono !text-[11px] disabled:opacity-50" value={url} onFocus={(e) => e.currentTarget.select()} aria-label={t('Indirizzo per creare un task')} />
-            <button type="button" disabled={dirty} className="glass-btn !px-3" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
+        <div className="mt-4 card-outlined p-3">
+          {dirty && <p className="mb-2 notice text-label-medium">{t('Hai modifiche non salvate: salva per aggiornare gli indirizzi, poi copiali.')}</p>}
+          <p className="text-title-small">{t('Indirizzo per creare un task')}</p>
+          <div className="mt-2 flex items-center gap-2">
+            <TextField readOnly disabled={dirty} code value={url} onFocus={(e) => e.currentTarget.select()} label={t('Indirizzo per creare un task')} />
+            <button type="button" disabled={dirty} className="icon-btn" aria-label={t('Copia')} onClick={() => { void navigator.clipboard?.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
           </div>
-          <p className="mt-3 text-xs text-muted">{t('Parametri (GET o POST con JSON): title (obbligatorio), due = today, tomorrow, week o AAAA-MM-GG, time = HH:MM (serve due), priority = da 1 (urgente) a 4, notes. Esempio:')}</p>
-          <input readOnly className="field mt-1 font-mono !text-[11px]" value={example} onFocus={(e) => e.currentTarget.select()} aria-label={t('Esempio')} />
-          <p className="mt-2 text-xs text-muted">{t('L’indirizzo è segreto: chi lo conosce può dare comandi alla casa. Non condividerlo.')}</p>
-          {existing.lastError && <p className="mt-2 rounded-xl bg-exp/10 p-2 text-xs font-semibold text-exp">{t('Ultimo comando non applicato: {error}', { error: existing.lastError })}</p>}
-          <p className="mt-1 text-xs text-muted">{existing.lastFiredAt ? t('Ultimo comando: {when}', { when: timeAgo(existing.lastFiredAt) }) : t('Nessun comando ancora')}</p>
+          <p className="mt-3 text-body-small text-on-surface-variant">{t('Parametri (GET o POST con JSON): title (obbligatorio), due = today, tomorrow, week o AAAA-MM-GG, time = HH:MM (serve due), priority = da 1 (urgente) a 4, notes. Esempio:')}</p>
+          <TextField readOnly className="mt-1" code value={example} onFocus={(e) => e.currentTarget.select()} label={t('Esempio')} />
+          <p className="mt-2 text-body-small text-on-surface-variant">{t('L’indirizzo è segreto: chi lo conosce può dare comandi alla casa. Non condividerlo.')}</p>
+          {existing.lastError && <p className="mt-2 notice-error text-label-medium">{t('Ultimo comando non applicato: {error}', { error: existing.lastError })}</p>}
+          <p className="mt-1 text-body-small text-on-surface-variant">{existing.lastFiredAt ? t('Ultimo comando: {when}', { when: timeAgo(existing.lastFiredAt) }) : t('Nessun comando ancora')}</p>
         </div>
       )}
 
-      {err && <p className="mt-3 rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
+      {err && <p className="mt-3 notice-error">{err}</p>}
 
       <SheetSave label={existing ? t('Salva modifiche') : t('Attiva l’indirizzo')} disabled={busy || !name.trim() || !who || !server} busy={busy} onClick={() => void save()} />
 
       {existing && (
-        <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
+        <button type="button" className="btn btn-outlined btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
       )}
     </div>
   )
@@ -549,7 +535,7 @@ export function AutomationSheet() {
   const close = () => openAutomationSheet(null)
   const kind = (db.automations ?? []).find((a) => a.id === automationSheet?.id)?.kind ?? automationSheet?.kind ?? 'tuya'
   return (
-    <Sheet open={!!automationSheet} onClose={close} title={automationSheet?.id ? t('Modifica automazione') : t('Collega un dispositivo')}>
+    <Sheet form open={!!automationSheet} onClose={close} title={automationSheet?.id ? t('Modifica automazione') : t('Collega un dispositivo')}>
       {automationSheet && (kind === 'reminders'
         ? <ReminderForm key={automationSheet.id ?? 'new-reminders'} id={automationSheet.id} onClose={close} />
         : kind === 'alexa'

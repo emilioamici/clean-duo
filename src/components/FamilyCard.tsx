@@ -6,17 +6,17 @@ import { tb } from '../i18n/rich'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import { bridgeAvailable } from '../services/bridge'
-import { Avatar } from './ui'
+import { Avatar, Chip, TextField } from './ui'
 
 const validEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim())
 
-export function CommitInput({ value, onCommit, ...rest }: { value: string; onCommit: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
+export function CommitInput({ value, onCommit, ...rest }: { value: string; onCommit: (v: string) => void; label: string } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
   const [v, setV] = useState(value)
   useEffect(() => setV(value), [value])
-  return <input {...rest} className="field" value={v} onChange={(e) => setV(e.target.value)} onBlur={() => v !== value && onCommit(v)} />
+  return <TextField {...rest} value={v} onChange={(e) => setV(e.target.value)} onBlur={() => v !== value && onCommit(v)} />
 }
 
-const Box = ({ children }: { children: React.ReactNode }) => <div className="rounded-2xl border border-line bg-bg/60 p-3">{children}</div>
+const Box = ({ children }: { children: React.ReactNode }) => <div className="card-outlined p-3">{children}</div>
 
 /** Casa e membri in un'unica scheda (come in Money Duo): nome, membri, invito via email, posizione del database. */
 export function FamilyCard() {
@@ -62,91 +62,89 @@ export function FamilyCard() {
   return (
     <div className="space-y-3">
       <div>
-        <label className="label !mt-0">{t('Nome della casa')}</label>
-        <CommitInput value={db.houseName} onCommit={(v) => app.updateSettings({ houseName: v.trim() || db.houseName })} />
+        <CommitInput label={t('Nome della casa')} value={db.houseName} onCommit={(v) => app.updateSettings({ houseName: v.trim() || db.houseName })} />
       </div>
 
       <div>
-        <p className="label !mt-0">{t('Membri')}</p>
-        <ul className="divide-y divide-line/60">
+        <p className="section-label !mt-0">{t('Membri')}</p>
+        <ul className="divide-y divide-outline-variant">
           {db.members.map((m) => {
             const mine = me?.id === m.id
             return (
               <li key={m.id} className="flex items-center gap-3 py-2.5">
                 <Avatar member={m} size={40} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">{m.name}</p>
-                  <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+                  <p className="truncate font-medium">{m.name}</p>
+                  <p className="flex flex-wrap items-center gap-x-2 text-body-small text-on-surface-variant">
                     <span className="truncate">{m.email || t('nessuna email')}</span>
-                    {isOwner(m.email) && <span className="flex items-center gap-0.5 font-semibold text-exp"><Crown size={12} />{t('Capofamiglia')}</span>}
-                    {mine && <span className="font-semibold text-brand">{t('Tu')}</span>}
+                    {isOwner(m.email) && <span className="flex items-center gap-0.5 font-medium text-error"><Crown size={12} />{t('Capofamiglia')}</span>}
+                    {mine && <span className="font-medium text-primary">{t('Tu')}</span>}
                   </p>
                 </div>
-                {!mine && !m.email && <button className="chip" onClick={() => app.setMeId(m.id)}>{t('Sono io')}</button>}
-                <button className="glass-btn !p-2" onClick={() => openMemberSheet({ id: m.id })} aria-label={t('Modifica {name}', { name: m.name })}><Pencil size={15} /></button>
+                {!mine && !m.email && <Chip onClick={() => app.setMeId(m.id)}>{t('Sono io')}</Chip>}
+                <button className="icon-btn" onClick={() => openMemberSheet({ id: m.id })} aria-label={t('Modifica {name}', { name: m.name })}><Pencil size={15} /></button>
               </li>
             )
           })}
         </ul>
-        {!me && <p className="mt-1 text-xs text-muted">{t('Scegli «Sono io» per attribuirti le stelle.')}</p>}
+        {!me && <p className="mt-1 text-body-small text-on-surface-variant">{t('Scegli «Sono io» per attribuirti le stelle.')}</p>}
         {inDrive && user && !db.members.some((m) => m.email?.toLowerCase() === user.email.toLowerCase()) && (
-          <button className="glass-btn btn-primary mt-2 w-full" onClick={() => { const id = app.upsertMember({ name: user.name.split(' ')[0] || t('Io'), email: user.email, avatar: '🐙', color: '#c0506a' }); app.setMeId(id) }}>
+          <button className="btn btn-filled mt-2 w-full" onClick={() => { const id = app.upsertMember({ name: user.name.split(' ')[0] || t('Io'), email: user.email, avatar: '🐙', color: '#c0506a' }); app.setMeId(id) }}>
             <UserPlus size={16} /> {t('Aggiungi me')}
           </button>
         )}
       </div>
 
-      <div className="flex items-center justify-between rounded-2xl border border-line bg-bg/60 px-4 py-2">
+      <div className="flex items-center justify-between card-outlined px-4 py-2">
         <span className="font-medium">{t('Obiettivo a testa: {n} ⭐/sett.', { n: db.settings.weeklyGoal })}</span>
         <span className="flex gap-2">
-          <button className="glass-btn !p-2" aria-label="-" onClick={() => app.updateSettings({ weeklyGoal: Math.max(1, db.settings.weeklyGoal - 1) })}><Minus size={16} /></button>
-          <button className="glass-btn !p-2" aria-label="+" onClick={() => app.updateSettings({ weeklyGoal: db.settings.weeklyGoal + 1 })}><Plus size={16} /></button>
+          <button className="icon-btn icon-btn-tonal" aria-label="-" onClick={() => app.updateSettings({ weeklyGoal: Math.max(1, db.settings.weeklyGoal - 1) })}><Minus size={20} /></button>
+          <button className="icon-btn icon-btn-tonal" aria-label="+" onClick={() => app.updateSettings({ weeklyGoal: db.settings.weeklyGoal + 1 })}><Plus size={20} /></button>
         </span>
       </div>
 
       {!inDrive ? (
         <Box>
-          <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><Mail size={16} className="text-brand" />{t('Aggiungi membro')}</p>
-          <button className="glass-btn w-full" onClick={() => openMemberSheet({})}><Plus size={16} /> {t('Aggiungi membro')}</button>
-          <p className="mt-2 text-xs text-muted">{t('Per invitare qualcuno via email collega prima la casa a Google Drive (Sincronizzazione e account).')}</p>
+          <p className="mb-2 flex items-center gap-2 text-title-small"><Mail size={16} className="text-primary" />{t('Aggiungi membro')}</p>
+          <button className="btn btn-tonal w-full" onClick={() => openMemberSheet({})}><Plus size={16} /> {t('Aggiungi membro')}</button>
+          <p className="mt-2 text-body-small text-on-surface-variant">{t('Per invitare qualcuno via email collega prima la casa a Google Drive (Sincronizzazione e account).')}</p>
         </Box>
       ) : viaBridge ? (
-        <p className="rounded-xl bg-bg/60 p-3 text-xs text-muted">{t('Sei entrato dall’invito: gli inviti ai nuovi membri li fa chi ha creato la casa.')}</p>
+        <p className="notice text-body-small">{t('Sei entrato dall’invito: gli inviti ai nuovi membri li fa chi ha creato la casa.')}</p>
       ) : canInvite ? (
         <Box>
-          <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><Mail size={16} className="text-brand" />{t('Aggiungi membro')}</p>
+          <p className="mb-2 flex items-center gap-2 text-title-small"><Mail size={16} className="text-primary" />{t('Aggiungi membro')}</p>
           <div className="space-y-2">
-            <input className="field" type="email" inputMode="email" autoCapitalize="none" placeholder={t('Email Google della persona')} value={email} onChange={(e) => setEmail(e.target.value)} />
-            <input className="field" placeholder={t('Nome (facoltativo)')} value={name} onChange={(e) => setName(e.target.value)} />
-            <button className="glass-btn btn-primary w-full !py-3" disabled={busy || !validEmail(email)} onClick={() => void invite()}>{t('Invia invito')}</button>
+            <TextField type="email" inputMode="email" autoCapitalize="none" label={t('Email Google della persona')} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <TextField label={t('Nome (facoltativo)')} value={name} onChange={(e) => setName(e.target.value)} />
+            <button className="btn btn-filled w-full" disabled={busy || !validEmail(email)} onClick={() => void invite()}>{t('Invia invito')}</button>
           </div>
-          {bridge && !app.persistent && <p className="mt-2 rounded-xl bg-brand/10 p-2 text-xs text-brand">{t('Per far entrare gli invitati senza il selettore di Google attiva l’accesso persistente (Sincronizzazione e account).')}</p>}
-          <p className="mt-2 text-xs text-muted">{tb('L’invito dà accesso in modifica al database su Drive e arriva per email con il link per entrare: la persona deve solo aprirlo e accedere con quell’account Google. Se l’app Google è in modalità <b>Testing</b>, aggiungi la stessa email anche tra gli <b>utenti di prova</b> in Google Cloud Console, altrimenti non potrà accedere.')}</p>
+          {bridge && !app.persistent && <p className="mt-2 notice text-body-small">{t('Per far entrare gli invitati senza il selettore di Google attiva l’accesso persistente (Sincronizzazione e account).')}</p>}
+          <p className="mt-2 text-body-small text-on-surface-variant">{tb('L’invito dà accesso in modifica al database su Drive e arriva per email con il link per entrare: la persona deve solo aprirlo e accedere con quell’account Google. Se l’app Google è in modalità <b>Testing</b>, aggiungi la stessa email anche tra gli <b>utenti di prova</b> in Google Cloud Console, altrimenti non potrà accedere.')}</p>
         </Box>
       ) : (
-        <p className="rounded-xl bg-bg/60 p-3 text-xs text-muted">{t('Solo il capofamiglia ({owner}) può invitare nuovi membri.', { owner })}</p>
+        <p className="notice text-body-small">{t('Solo il capofamiglia ({owner}) può invitare nuovi membri.', { owner })}</p>
       )}
       {inDrive && fileId && !viaBridge && (
         <Box>
-          <label className="label !mt-0">{t('ID famiglia')}</label>
           <div className="flex gap-2">
-            <input readOnly className="field font-mono !text-xs" value={fileId} onFocus={(e) => e.currentTarget.select()} />
-            <button className="glass-btn !px-3" aria-label={t('Copia ID')} onClick={() => { void navigator.clipboard?.writeText(fileId); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
+            <TextField label={t('ID famiglia')} readOnly code value={fileId} onFocus={(e) => e.currentTarget.select()} />
+            <button className="icon-btn" aria-label={t('Copia ID')} onClick={() => { void navigator.clipboard?.writeText(fileId); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
           </div>
-          <p className="mt-1.5 px-1 text-xs text-muted">{t('Il codice da dare a chi entra: dopo l’invito lo incolla all’accesso come «ID famiglia».')}</p>
+          <p className="mt-1.5 px-1 text-body-small text-on-surface-variant">{t('Il codice da dare a chi entra: dopo l’invito lo incolla all’accesso come «ID famiglia».')}</p>
         </Box>
       )}
-      {err && <p className="rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
-      {info && <p className="flex items-center gap-2 rounded-xl bg-inc/10 p-3 text-sm text-inc"><Check size={16} className="shrink-0" />{info}</p>}
+      {err && <p className="notice-error">{err}</p>}
+      {info && <p className="notice-success flex items-center gap-2"><Check size={16} className="shrink-0" />{info}</p>}
 
       {inDrive && fileId && !viaBridge && (
-        <div className="flex items-center gap-3 border-t border-line/70 pt-3 text-sm">
-          <FolderOpen size={18} className="shrink-0 text-brand" />
+        <div className="flex items-center gap-3 border-t border-outline-variant pt-3 text-body-medium">
+          <FolderOpen size={18} className="shrink-0 text-primary" />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold">{t('Posizione del database')}</p>
-            <p className="truncate text-xs text-muted">{drive.DB_FILE_NAME}</p>
+            <p className="font-medium">{t('Posizione del database')}</p>
+            <p className="truncate text-body-small text-on-surface-variant">{drive.DB_FILE_NAME}</p>
           </div>
-          <a className="inline-flex items-center gap-1 text-xs font-semibold text-brand" href={`https://drive.google.com/file/d/${fileId}/view`} target="_blank" rel="noreferrer"><ExternalLink size={12} /> {t('Apri su Drive')}</a>
+          <a className="inline-flex items-center gap-1 text-label-medium text-primary" href={`https://drive.google.com/file/d/${fileId}/view`} target="_blank" rel="noreferrer"><ExternalLink size={12} /> {t('Apri su Drive')}</a>
         </div>
       )}
     </div>

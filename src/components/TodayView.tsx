@@ -33,19 +33,19 @@ function GoalCard({ todoCount, overdueCount, runningCount, myStars, goal, pct }:
     <div className="card p-4">
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-4xl font-extrabold leading-none">{todoCount}</p>
-          <p className="mt-1 text-sm text-muted">
+          <p className="text-display-small">{todoCount}</p>
+          <p className="mt-1 text-body-medium text-on-surface-variant">
             {todoCount === 0 ? t('nulla da fare, che meraviglia') : todoCount === 1 ? t('azione da fare') : t('azioni da fare')}
-            {overdueCount > 0 && <span className="font-semibold text-exp"> · {t('{n} in ritardo', { n: overdueCount })}</span>}
-            {runningCount > 0 && <span className="font-semibold text-brand"> · {t('{n} in corso', { n: runningCount })}</span>}
+            {overdueCount > 0 && <span className="font-medium text-error"> · {t('{n} in ritardo', { n: overdueCount })}</span>}
+            {runningCount > 0 && <span className="font-medium text-primary"> · {t('{n} in corso', { n: runningCount })}</span>}
           </p>
         </div>
         <div className="text-right">
-          <p className="flex items-center justify-end gap-1 text-2xl font-extrabold">
-            {myStars}<span className="text-base font-semibold text-muted">/{goal}</span>
-            <Star size={20} className="fill-brand text-brand" />
+          <p className="flex items-center justify-end gap-1 text-headline-small">
+            {myStars}<span className="text-title-medium text-on-surface-variant">/{goal}</span>
+            <Star size={20} className="fill-primary text-primary" />
           </p>
-          <p className="text-xs text-muted">{t('obiettivo settimanale')}</p>
+          <p className="text-body-small text-on-surface-variant">{t('obiettivo settimanale')}</p>
         </div>
       </div>
       <div className="mt-3"><CleanBar pct={pct} height={10} /></div>
@@ -67,14 +67,14 @@ function RunningPanel({ tasks }: { tasks: Task[] }) {
       {/* la scopa oscilla con il manico come perno, sul bordo della scheda */}
       <span className="broom-sweep pointer-events-none absolute left-[5.4rem] top-0 z-10 block"><MascotImg kind="broom" className="h-[2.9rem] w-auto" /></span>
       <section className="card relative overflow-hidden">
-        <button type="button" onClick={flip} aria-expanded={open} className="flex w-full items-center gap-3 p-4 text-left active:bg-line/30">
+        <button type="button" onClick={flip} aria-expanded={open} data-inset-focus className="flex w-full items-center gap-3 rounded-md p-4 text-left">
           <span className="min-w-0 flex-1">
-            <span className="block text-lg font-extrabold leading-tight">{title}</span>
-            {!open && <span className="block truncate text-xs text-muted">{tasks.map((x) => x.name).join(' · ')}</span>}
+            <span className="block text-title-large">{title}</span>
+            {!open && <span className="block truncate text-body-small text-on-surface-variant">{tasks.map((x) => x.name).join(' · ')}</span>}
           </span>
-          <ChevronDown size={20} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+          <ChevronDown size={20} className={`shrink-0 text-on-surface-variant transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
-        {open && <div className="space-y-3 border-t border-line/60 p-3">{tasks.map((x) => <TaskRow key={x.id} task={x} />)}</div>}
+        {open && <div className="space-y-3 border-t border-outline-variant p-3">{tasks.map((x) => <TaskRow key={x.id} task={x} />)}</div>}
       </section>
     </div>
   )
@@ -157,12 +157,12 @@ export function TodayView() {
             />
           </div>
 
-          {/* stile minimal: solo testo, con una sottolineatura sulla voce attiva (niente pillole) */}
-          <div role="tablist" className="no-scrollbar -mx-4 lg:mx-0 flex gap-5 overflow-x-auto border-b border-line px-4 lg:px-0">
+          {/* tab secondarie: testo e una sottolineatura sulla voce attiva */}
+          <div role="tablist" className="-mx-4 flex overflow-x-auto border-b border-outline-variant px-2 md:-mx-6 md:px-4 xl:mx-0 xl:px-0">
             {[{ id: 'all', name: t('Tutte le stanze'), icon: null as string | null }, ...db.rooms.map((r) => ({ id: r.id, name: r.name, icon: r.icon }))].map((r) => (
               <button key={r.id} role="tab" aria-selected={room === r.id} onClick={() => setRoom(r.id)}
-                className={`-mb-px flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 pb-2 text-sm transition ${room === r.id ? 'border-brand font-semibold text-ink' : 'border-transparent font-medium text-muted'}`}>
-                {r.icon && <RoomIcon name={r.icon} size={14} />}{r.name}
+                className={`-mb-px flex h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 text-title-small transition-colors ${room === r.id ? 'border-primary text-on-surface' : 'border-transparent text-on-surface-variant'}`}>
+                {r.icon && <RoomIcon name={r.icon} size={18} />}{r.name}
               </button>
             ))}
           </div>
@@ -174,8 +174,8 @@ export function TodayView() {
             {list.length === 0 && personal.length === 0 && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card flex flex-col items-center gap-3 px-6 py-10 text-center">
                 <MascotImg kind={todoCount === 0 ? 'spray' : 'zenitsu'} className="h-20 w-auto" />
-                <p className="text-lg font-bold">{db.tasks.length === 0 ? t('Nessuna azione ancora') : t('Tutto in ordine!')}</p>
-                <p className="text-sm text-muted max-w-sm">
+                <p className="text-title-large">{db.tasks.length === 0 ? t('Nessuna azione ancora') : t('Tutto in ordine!')}</p>
+                <p className="text-body-medium text-on-surface-variant max-w-sm">
                   {db.tasks.length === 0 ? t('Crea una stanza e aggiungi la prima faccenda.') : t('Niente da fare in questa vista.')}
                 </p>
               </motion.div>
@@ -193,22 +193,22 @@ export function TodayView() {
             <div className="flex items-center gap-3">
               <MascotImg kind="broom" className="h-16 w-auto shrink-0" />
               <div>
-                <h4 className="font-bold text-ink">{t('Pulizie di casa')}</h4>
-                <p className="text-xs text-muted">{t('Piccole abitudini quotidiane per una casa che splende.')}</p>
+                <h4 className="font-medium text-on-surface">{t('Pulizie di casa')}</h4>
+                <p className="text-body-small text-on-surface-variant">{t('Piccole abitudini quotidiane per una casa che splende.')}</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3 pt-1">
-              <div className="rounded-2xl bg-bg/80 p-3 border border-line/60">
-                <p className="text-xs font-semibold text-muted">{t('Da fare oggi')}</p>
-                <p className="text-xl font-extrabold text-brand mt-0.5">{todoCount}</p>
+              <div className="card-filled p-3">
+                <p className="text-label-medium text-on-surface-variant">{t('Da fare oggi')}</p>
+                <p className="text-title-large text-primary mt-0.5">{todoCount}</p>
               </div>
-              <div className="rounded-2xl bg-bg/80 p-3 border border-line/60">
-                <p className="text-xs font-semibold text-muted">{t('In corso')}</p>
-                <p className="text-xl font-extrabold text-inc mt-0.5">{runningCount}</p>
+              <div className="card-filled p-3">
+                <p className="text-label-medium text-on-surface-variant">{t('In corso')}</p>
+                <p className="text-title-large text-success mt-0.5">{runningCount}</p>
               </div>
             </div>
             {overdueCount > 0 && (
-              <div className="rounded-2xl bg-exp/10 p-3 border border-exp/20 text-xs font-semibold text-exp flex items-center gap-2">
+              <div className="notice-error text-label-medium flex items-center gap-2">
                 <MascotImg kind="spray" className="h-7 w-auto shrink-0" />
                 <span>{t('{n} azioni richiedono attenzione!', { n: overdueCount })}</span>
               </div>
@@ -217,7 +217,7 @@ export function TodayView() {
         </div>
       </div>
 
-      <Sheet open={!!editing} onClose={() => setEditId(null)} title={t('Modifica reminder')}>
+      <Sheet form open={!!editing} onClose={() => setEditId(null)} title={t('Modifica reminder')}>
         {editing && <EditForm key={editing.id} task={editing} onClose={() => setEditId(null)} />}
       </Sheet>
 

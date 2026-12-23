@@ -42,17 +42,17 @@ export function WhatsNew() {
             {entries.map((e) => (
               <li key={e.version}>
                 <p className="flex items-baseline gap-2">
-                  <span className="rounded-full bg-brand/15 px-2 py-0.5 text-xs font-bold text-brand">v{e.version}</span>
-                  <span className="font-bold">{pick(e.title)}</span>
+                  <span className="rounded-full bg-secondary-container px-2 py-0.5 text-label-medium text-on-secondary-container">v{e.version}</span>
+                  <span className="font-medium">{pick(e.title)}</span>
                 </p>
-                {e.date && <p className="mt-0.5 text-xs text-muted">{dateLabel(e.date)}</p>}
-                <ul className="mt-2 space-y-1.5 text-sm">
-                  {e.items.map((it, i) => <li key={i} className="flex gap-2"><Sparkles size={14} className="mt-0.5 shrink-0 text-brand" /><span>{pick(it)}</span></li>)}
+                {e.date && <p className="mt-0.5 text-body-small text-on-surface-variant">{dateLabel(e.date)}</p>}
+                <ul className="mt-2 space-y-1.5 text-body-medium">
+                  {e.items.map((it, i) => <li key={i} className="flex gap-2"><Sparkles size={14} className="mt-0.5 shrink-0 text-primary" /><span>{pick(it)}</span></li>)}
                 </ul>
               </li>
             ))}
           </ul>
-          <button type="button" className="glass-btn btn-primary mt-6 w-full !py-3.5" onClick={close}>{all ? t('Chiudi') : t('Ho capito')}</button>
+          <button type="button" className="btn btn-filled mt-6 w-full" onClick={close}>{all ? t('Chiudi') : t('Ho capito')}</button>
         </div>
       )}
     </Sheet>
