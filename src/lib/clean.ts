@@ -44,10 +44,9 @@ export function roomCleanliness(room: Room, tasks: Task[], now = Date.now()): nu
   return Math.round((sum / weight) * 100)
 }
 
+/** Colore dello stato di pulizia, dai ruoli del tema: sporco = errore, a metà = primario, pulito = successo. */
 export function cleanColor(pct: number): string {
-  // 0 = rosso (0°), 100 = verde (140°)
-  const hue = Math.round((Math.max(0, Math.min(100, pct)) / 100) * 140)
-  return `hsl(${hue} 58% 48%)`
+  return `var(--md-sys-color-${pct < 35 ? 'error' : pct < 70 ? 'primary' : 'success'})`
 }
 
 /** «25 nov», con l'anno se non è quello in corso. */

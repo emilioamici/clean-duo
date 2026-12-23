@@ -12,13 +12,15 @@ import { taskMonthShares } from '../lib/stats'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import { RoomIcon } from './icons'
+import { SPATIAL } from '../lib/motion'
+import { askConfirm } from './Confirm'
 import { Avatar, Stars } from './ui'
 
 const URGENCY_STYLE: Record<Urgency, string> = {
-  overdue: 'bg-exp/15 text-exp',
-  today: 'bg-brand/15 text-brand',
-  soon: 'bg-trf/15 text-trf',
-  later: 'bg-line/70 text-muted',
+  overdue: 'bg-error-container text-on-error-container',
+  today: 'bg-primary-container text-on-primary-container',
+  soon: 'bg-tertiary-container text-on-tertiary-container',
+  later: 'bg-surface-container-highest text-on-surface-variant',
 }
 
 /** Larghezza dei pulsanti che compaiono scorrendo il task verso sinistra (Modifica, Elimina). */
@@ -37,7 +39,7 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
   const [open, setOpen] = useState(false)
   const sx = useMotionValue(0)
   const dragged = useRef(false) // dopo un trascinamento il tocco che lo chiude non deve aprire il task
-  const snap = (o: boolean) => { setOpen(o); void animate(sx, o ? -SWIPE_W : 0, { type: 'spring', stiffness: 520, damping: 42 }) }
+  const snap = (o: boolean) => { setOpen(o); void animate(sx, o ? -SWIPE_W : 0, SPATIAL) }
   const guard = (fn: () => void) => () => { if (dragged.current) return; if (open) { snap(false); return } fn() }
   const now = useNow(15_000)
   const running = isRunning(task)
@@ -63,17 +65,17 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: 90, scale: 0.92, transition: { duration: 0.28 } }}
-      transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+      transition={SPATIAL}
       className="card"
     >
       <div className="relative overflow-hidden rounded-[inherit]">
-      {unassigned && <div aria-hidden className="absolute inset-0 flex items-center justify-end gap-2 bg-inc/20 pr-5 text-sm font-bold text-inc"><Check size={18} strokeWidth={3} />{t('Completa ora')}</div>}
+      {unassigned && <div aria-hidden className="absolute inset-0 flex items-center justify-end gap-2 bg-success-container pr-5 text-title-small text-on-success-container"><Check size={18} strokeWidth={3} />{t('Completa ora')}</div>}
       {!unassigned && (
         <div className="absolute inset-y-0 right-0 flex" style={{ width: SWIPE_W }} aria-hidden={!open}>
-          <button type="button" tabIndex={open ? 0 : -1} onClick={() => { snap(false); openTaskSheet({ id: task.id }) }} className="flex flex-1 flex-col items-center justify-center gap-1 bg-trf/20 text-xs font-bold text-trf active:opacity-80">
+          <button type="button" tabIndex={open ? 0 : -1} onClick={() => { snap(false); openTaskSheet({ id: task.id }) }} className="flex flex-1 flex-col items-center justify-center gap-1 bg-tertiary-container text-label-medium text-on-tertiary-container">
             <Pencil size={18} />{t('Modifica')}
           </button>
-          <button type="button" tabIndex={open ? 0 : -1} onClick={() => { if (window.confirm(t('Eliminare «{task}»?', { task: task.name }))) { deleteTask(task.id); notify(t('Task eliminato')) } else snap(false) }} className="flex flex-1 flex-col items-center justify-center gap-1 bg-exp/20 text-xs font-bold text-exp active:opacity-80">
+          <button type="button" tabIndex={open ? 0 : -1} onClick={() => void askConfirm({ title: t('Eliminare «{task}»?', { task: task.name }), confirm: t('Elimina'), danger: true }).then((yes) => { if (yes) { deleteTask(task.id); notify(t('Task eliminato')) } else snap(false) })} className="flex flex-1 flex-col items-center justify-center gap-1 bg-error-container text-label-medium text-on-error-container">
             <Trash2 size={18} />{t('Elimina')}
           </button>
         </div>
@@ -88,35 +90,35 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
           else snap(sx.get() < -SWIPE_W / 2 || info.velocity.x < -500)
           window.setTimeout(() => { dragged.current = false }, 50)
         }}
-        className="relative bg-surface" data-swipe
+        className="relative bg-surface-container-low" data-swipe
       >
       <div className="flex items-center gap-3 p-3">
       <button className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-expanded={expanded} onClick={guard(() => setExpanded((e) => !e))}>
         {(showRoom || task.icon) && room && (
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-inner" style={{ background: `linear-gradient(135deg, ${room.color}, ${room.color}aa)` }}>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-on-custom" style={{ background: room.color }}>
             <RoomIcon name={task.icon ?? room.icon} size={20} />
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold leading-tight">{task.name}</span>
-          <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted">
+          <span className="line-clamp-2 text-title-small">{task.name}</span>
+          <span className="mt-0.5 flex items-center gap-1.5 truncate text-body-small text-on-surface-variant">
             {showRoom && room && <span className="truncate">{roomNames}</span>}
             {showRoom && <span>·</span>}
             <Repeat size={11} /> <span className="truncate">{task.onEvent ? t('Quando lo segnala «{name}»', { name: device?.name ?? '…' }) : task.afterTaskId ? t('Dopo «{task}»', { task: before?.name ?? '…' }) : recurrenceLabel(task)}</span>
           </span>
           <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
             {running ? (
-              <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-semibold text-brand">
+              <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-secondary-container px-2 py-0.5 text-label-small text-on-secondary-container">
                 <Timer size={11} />{isAutoRunning(task)
                   ? t('In corso dalle {time} · attende la fine', { time: timeOfDay(task.autoRunSince!) })
                   : t('In corso · finisce alle {time} ({left})', { time: timeOfDay(task.runningUntil!), left: remainingLabel(remainingMs(task, now)) })}
               </span>
             ) : waiting ? (
-              <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-line/70 px-2 py-0.5 text-[11px] font-semibold text-muted"><Link2 size={11} />{task.onEvent ? t('In attesa del dispositivo «{name}»', { name: device?.name ?? '…' }) : t('In attesa di «{task}»', { task: before?.name ?? '…' })}</span>
+              <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-surface-container-highest px-2 py-0.5 text-label-small text-on-surface-variant"><Link2 size={11} />{task.onEvent ? t('In attesa del dispositivo «{name}»', { name: device?.name ?? '…' }) : t('In attesa di «{task}»', { task: before?.name ?? '…' })}</span>
             ) : (
-              <span className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${URGENCY_STYLE[u]}`}>{dueLabel(task, now, roomId)}</span>
+              <span className={`max-w-full truncate rounded-full px-2 py-0.5 text-label-small ${URGENCY_STYLE[u]}`}>{dueLabel(task, now, roomId)}</span>
             )}
-            {!running && task.durationMin ? <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-muted"><Timer size={11} />{durationLabel(task.durationMin)}</span> : null}
+            {!running && task.durationMin ? <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-label-small text-on-surface-variant"><Timer size={11} />{durationLabel(task.durationMin)}</span> : null}
             <Stars value={task.stars} size={12} />
           </span>
         </span>
@@ -125,18 +127,16 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
       {running ? (
         <span className="flex shrink-0 items-center gap-2">
           <motion.button
-            whileTap={{ scale: 0.85 }}
-            onClick={() => { if (window.confirm(t('Annullare «{task}»? Non verrà completata.', { task: task.name }))) cancelTimer(task.id) }}
-            className="glass-btn !h-10 !w-10 !p-0 text-muted"
+            onClick={() => void askConfirm({ title: t('Interrompere l’azione?'), text: t('«{task}» non verrà completata.', { task: task.name }), confirm: t('Interrompi') }).then((yes) => { if (yes) cancelTimer(task.id) })}
+            className="icon-btn"
             aria-label={t('Annulla {name}', { name: task.name })}
           >
             <X size={18} strokeWidth={2.6} />
           </motion.button>
           {unassigned ? (
             <motion.button
-              whileTap={{ scale: 0.82 }}
               onClick={() => assignRunning(task.id)}
-              className="glass-btn btn-primary !h-12 !w-12 !p-0"
+              className="icon-btn icon-btn-filled !h-12 !w-12"
               aria-label={t('Assegna «{name}» a me', { name: task.name })}
               title={t('Assegna a me')}
             >
@@ -144,12 +144,11 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
             </motion.button>
           ) : (
             <motion.button
-              whileTap={{ scale: 0.82 }}
               onClick={(e) => {
                 const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
                 finish(task.id, { x: r.left + r.width / 2, y: r.top + r.height / 2 })
               }}
-              className="glass-btn btn-primary !h-12 !w-12 !p-0"
+              className="icon-btn icon-btn-filled !h-12 !w-12"
               aria-label={t('Completa ora {name}', { name: task.name })}
             >
               <Check size={24} strokeWidth={3} />
@@ -160,9 +159,8 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
         <span className="flex shrink-0 items-center gap-2">
         {isOnDemand(task) && nextDue(task, roomId) === null && (
           <motion.button
-            whileTap={{ scale: 0.82 }}
             onClick={() => { markTodo(task.id); try { navigator.vibrate?.(15) } catch { /* non supportato (iOS) */ } }}
-            className="glass-btn !h-10 !w-10 shrink-0 !p-0 text-muted"
+            className="icon-btn"
             aria-label={t('Segna «{name}» da fare', { name: task.name })}
             title={t('Segna da fare')}
           >
@@ -171,9 +169,8 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
         )}
         {canClearTodo(task, inTodo) && (
           <motion.button
-            whileTap={{ scale: 0.85 }}
             onClick={() => { unmarkTodo(task.id); try { navigator.vibrate?.(15) } catch { /* non supportato (iOS) */ } }}
-            className="glass-btn !h-10 !w-10 shrink-0 !p-0 text-muted"
+            className="icon-btn"
             aria-label={skip ? t('Salta «{name}» questa volta', { name: task.name }) : t('Togli «{name}» dai to-do', { name: task.name })}
             title={skip ? t('Salta questa volta') : t('Togli dai to-do')}
           >
@@ -181,12 +178,11 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
           </motion.button>
         )}
         <motion.button
-          whileTap={{ scale: 0.82 }}
           onClick={(e) => {
             const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
             complete(task.id, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, roomId)
           }}
-          className="glass-btn btn-primary !h-12 !w-12 shrink-0 !p-0"
+          className="icon-btn icon-btn-filled !h-12 !w-12"
           aria-label={task.durationMin ? t('Avvia {name}', { name: task.name }) : t('Completa {name}', { name: task.name })}
         >
           {task.durationMin ? <Play size={22} strokeWidth={2.6} className="fill-current" /> : <Check size={24} strokeWidth={3} />}
@@ -197,13 +193,13 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
       {expanded && <TaskMonthBar taskId={task.id} onEdit={guard(() => openTaskSheet({ id: task.id }))} />}
       </motion.div>
       {unassigned && (
-        <div className="relative flex items-center gap-2 border-t border-line/60 bg-brand/10 px-3 py-2 text-xs font-semibold text-brand"><UserX size={13} className="shrink-0" />{t('Nessuno ci sta lavorando: assegnala a te per avere le stelle. Scorri a sinistra per completarla ora.')}</div>
+        <div className="relative flex items-center gap-2 bg-secondary-container px-3 py-2 text-label-medium text-on-secondary-container"><UserX size={13} className="shrink-0" />{t('Nessuno ci sta lavorando: assegnala a te per avere le stelle. Scorri a sinistra per completarla ora.')}</div>
       )}
       </div>
       {task.notes && (
         <button type="button" onClick={() => setNoteOpen((o) => !o)} aria-expanded={noteOpen}
-          className={`flex w-full items-start gap-2 border-t border-line/60 px-3 py-2 text-left text-xs text-muted ${noteOpen ? '' : ''}`}>
-          <StickyNote size={13} className="mt-0.5 shrink-0 text-brand" />
+          className={`flex w-full items-start gap-2 border-t border-outline-variant px-3 py-2 text-left text-body-small text-on-surface-variant`}>
+          <StickyNote size={13} className="mt-0.5 shrink-0 text-primary" />
           <span className={noteOpen ? 'whitespace-pre-wrap' : 'line-clamp-1'}>{task.notes}</span>
         </button>
       )}
@@ -216,21 +212,21 @@ function TaskMonthBar({ taskId, onEdit }: { taskId: string; onEdit: () => void }
   const { db } = useApp()
   const shares = taskMonthShares(db.logs, taskId, db.members)
   return (
-    <div className="space-y-2 border-t border-line/60 px-3 py-3" data-testid="task-month-bar">
-      <div className="flex items-center justify-between text-xs font-semibold text-muted">
+    <div className="space-y-2 border-t border-outline-variant px-3 py-3" data-testid="task-month-bar">
+      <div className="flex items-center justify-between text-label-medium text-on-surface-variant">
         <span className="inline-flex items-center gap-1"><ChevronDown size={13} />{t('Chi lo fa di più questo mese')}</span>
-        <button type="button" onClick={onEdit} className="inline-flex items-center gap-1 text-brand"><Pencil size={12} />{t('Modifica')}</button>
+        <button type="button" onClick={onEdit} className="btn btn-text -my-1 !h-8"><Pencil size={12} />{t('Modifica')}</button>
       </div>
       {shares.length === 0 ? (
-        <p className="text-xs text-muted">{t('Nessuno l\'ha ancora fatto questo mese.')}</p>
+        <p className="text-body-small text-on-surface-variant">{t('Nessuno l\'ha ancora fatto questo mese.')}</p>
       ) : (
         <>
-          <div className="flex h-3 w-full overflow-hidden rounded-full bg-line/70" role="img" aria-label={shares.map((s) => `${db.members.find((m) => m.id === s.id)?.name} ${s.pct}%`).join(', ')}>
+          <div className="flex h-3 w-full overflow-hidden rounded-full bg-surface-container-highest" role="img" aria-label={shares.map((s) => `${db.members.find((m) => m.id === s.id)?.name} ${s.pct}%`).join(', ')}>
             {shares.map((s) => <span key={s.id} style={{ width: `${s.pct}%`, background: db.members.find((m) => m.id === s.id)?.color }} />)}
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-label-medium">
             {shares.map((s) => { const m = db.members.find((x) => x.id === s.id); return (
-              <span key={s.id} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: m?.color }} />{m?.name} {s.pct}% <span className="font-normal text-muted">({s.count})</span></span>
+              <span key={s.id} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: m?.color }} />{m?.name} {s.pct}% <span className="text-on-surface-variant">({s.count})</span></span>
             ) })}
           </div>
         </>

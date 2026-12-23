@@ -34,14 +34,14 @@ export function MonthWinnerBanner() {
         {members.slice(0, 3).map((m) => <Avatar key={m.id} member={m} size={40} />)}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 font-bold leading-tight"><Trophy size={16} className="shrink-0 text-brand" />
+        <p className="flex items-center gap-1.5 font-medium"><Trophy size={16} className="shrink-0 text-primary" />
           <span className="truncate">{members.length === 1 ? t('{names} ha vinto {month}!', { names, month }) : t('{names} hanno vinto {month} a pari merito!', { names, month })}</span>
         </p>
-        <p className="mt-0.5 text-xs text-muted">
+        <p className="mt-0.5 text-body-small text-on-surface-variant">
           {win.stars} ⭐{prize ? <> · {t('Premio:')} {prizeEmoji} <b>{prize}</b></> : null}
         </p>
       </div>
-      <button type="button" className="glass-btn !h-9 !w-9 shrink-0 !p-0 text-muted" aria-label={t('Chiudi')} onClick={close}><X size={16} /></button>
+      <button type="button" className="icon-btn" aria-label={t('Chiudi')} onClick={close}><X size={16} /></button>
     </div>
   )
 }

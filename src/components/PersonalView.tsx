@@ -9,19 +9,20 @@ import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { PersonalTask } from '../types'
 import { Fab, MeChip, NotificationBell, SyncPill } from './Chrome'
-import { CleanBar, PageHeader, Sheet, SheetSave } from './ui'
+import { Chip, CleanBar, PageHeader, Sheet, SheetSave, TextArea, TextField } from './ui'
+import { SPATIAL } from '../lib/motion'
 import { MascotPeek } from './Mascots'
 import { useNow } from '../lib/useNow'
 import { icsFileName, personalTaskIcs } from '../lib/calendar'
 import { icsEndpointAvailable, openIcs } from '../services/calendar'
 
 const PRIORITIES: PersonalPriority[] = [1, 2, 3, 4]
-/** Colori come in Todoist: p1 rosso, p2 arancio, p3 azzurro, p4 nessuno. */
+/** Colori come in Todoist: p1 errore (rosso), p2 primario (arancio), p3 terziario (oliva), p4 nessuno. */
 const PRIO_STYLE: Record<PersonalPriority, { ring: string; fill: string; text: string }> = {
-  1: { ring: 'border-exp', fill: 'bg-exp/15', text: 'text-exp' },
-  2: { ring: 'border-brand', fill: 'bg-brand/15', text: 'text-brand' },
-  3: { ring: 'border-trf', fill: 'bg-trf/15', text: 'text-trf' },
-  4: { ring: 'border-muted/60', fill: 'bg-transparent', text: 'text-muted' },
+  1: { ring: 'border-error', fill: 'bg-error/[.12]', text: 'text-error' },
+  2: { ring: 'border-primary', fill: 'bg-primary/[.12]', text: 'text-primary' },
+  3: { ring: 'border-tertiary', fill: 'bg-tertiary/[.12]', text: 'text-tertiary' },
+  4: { ring: 'border-outline', fill: 'bg-transparent', text: 'text-on-surface-variant' },
 }
 const prioLabel = (p: PersonalPriority) => t('Priorità {n}', { n: p })
 
@@ -51,22 +52,22 @@ function DuePriority({ due, onDue, time, onTime, prio, onPrio }: { due: number |
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        {quick.map((c) => <button key={c.id} type="button" className={`chip ${c.value === due ? 'chip-active' : ''}`} onClick={() => setDue(c.value)}>{c.label()}</button>)}
-        <input type="date" aria-label={t('Scadenza')} className={`chip !py-1 ${due !== null && !isQuick ? 'chip-active' : ''}`} value={toInput(due)} onChange={(e) => setDue(fromInput(e.target.value))} />
+        {quick.map((c) => <Chip key={c.id} selected={c.value === due} onClick={() => setDue(c.value)}>{c.label()}</Chip>)}
+        <input type="date" aria-label={t('Scadenza')} className={`chip !px-3 ${due !== null && !isQuick ? 'chip-selected' : ''}`} value={toInput(due)} onChange={(e) => setDue(fromInput(e.target.value))} />
       </div>
       <div className="flex items-center gap-2">
-        <label className={`chip flex items-center gap-1.5 !py-1 ${time ? 'chip-active' : ''}`}>
-          <AlarmClock size={15} aria-hidden />
+        <label className={`chip !px-2 ${time ? 'chip-selected' : ''}`}>
+          <AlarmClock size={18} aria-hidden />
           <input type="time" aria-label={t('Ora (con notifica)')} className="bg-transparent outline-none" value={time ?? ''} onChange={(e) => setTime(e.target.value)} />
         </label>
-        {time ? <button type="button" className="chip" onClick={() => onTime(null)}>{t('Senza ora')}</button> : <span className="text-xs text-muted">{t('Aggiungi un\'ora per ricevere una notifica')}</span>}
+        {time ? <Chip onClick={() => onTime(null)}>{t('Senza ora')}</Chip> : <span className="text-body-small text-on-surface-variant">{t('Aggiungi un\'ora per ricevere una notifica')}</span>}
       </div>
-      {notifOff && <p className="px-1 text-xs text-exp">{t('Per ricevere l\'avviso attiva le notifiche in Impostazioni → Notifiche.')}</p>}
+      {notifOff && <p className="px-1 text-body-small text-error">{t('Per ricevere l\'avviso attiva le notifiche in Impostazioni → Notifiche.')}</p>}
       <div className="flex gap-2" role="radiogroup" aria-label={t('Priorità')}>
         {PRIORITIES.map((p) => (
           <button key={p} type="button" role="radio" aria-checked={prio === p} aria-label={prioLabel(p)} onClick={() => onPrio(p)}
-            className={`flex h-9 flex-1 items-center justify-center gap-1 rounded-full border text-xs font-bold transition active:scale-95 ${prio === p ? `${PRIO_STYLE[p].ring} ${PRIO_STYLE[p].fill} ${PRIO_STYLE[p].text}` : 'border-line text-muted'}`}>
-            <Flag size={14} className={prio === p ? 'fill-current' : ''} />{p}
+            className={`chip flex-1 !gap-1 !px-0 ${prio === p ? `${PRIO_STYLE[p].ring} ${PRIO_STYLE[p].fill} !text-on-surface` : ''}`}>
+            <Flag size={16} className={prio === p ? `fill-current ${PRIO_STYLE[p].text}` : ''} />{p}
           </button>
         ))}
       </div>
@@ -96,38 +97,38 @@ export function Row({ task, onEdit, badge }: { task: PersonalTask; onEdit: () =>
   const x = useMotionValue(0)
   // dopo un trascinamento il tocco che lo chiude non deve aprire il task o spuntarlo
   const dragged = useRef(false)
-  const snap = (o: boolean) => { setOpen(o); void animate(x, o ? -SWIPE_W : 0, { type: 'spring', stiffness: 520, damping: 42 }) }
+  const snap = (o: boolean) => { setOpen(o); void animate(x, o ? -SWIPE_W : 0, SPATIAL) }
   const guard = (fn: () => void) => () => { if (dragged.current) return; if (open) { snap(false); return } fn() }
   const duplicate = () => { snap(false); if (savePersonalTask(copyOf(task))) notify(t('Reminder duplicato')) }
   const remove = () => { deletePersonalTask(task.id); notify(t('Reminder eliminato')) }
   return (
     <motion.li layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -60 }} className="card relative overflow-hidden">
       <div className="absolute inset-y-0 right-0 flex" style={{ width: SWIPE_W }} aria-hidden={!open}>
-        <button type="button" tabIndex={open ? 0 : -1} onClick={duplicate} className="flex flex-1 flex-col items-center justify-center gap-1 bg-trf/20 text-xs font-bold text-trf active:opacity-80">
+        <button type="button" tabIndex={open ? 0 : -1} onClick={duplicate} className="flex flex-1 flex-col items-center justify-center gap-1 bg-tertiary-container text-label-medium text-on-tertiary-container">
           <Copy size={18} />{t('Duplica')}
         </button>
-        <button type="button" tabIndex={open ? 0 : -1} onClick={remove} className="flex flex-1 flex-col items-center justify-center gap-1 bg-exp/20 text-xs font-bold text-exp active:opacity-80">
+        <button type="button" tabIndex={open ? 0 : -1} onClick={remove} className="flex flex-1 flex-col items-center justify-center gap-1 bg-error-container text-label-medium text-on-error-container">
           <Trash2 size={18} />{t('Elimina')}
         </button>
       </div>
       <motion.div
-        style={{ x }} className="relative bg-surface" data-swipe
+        style={{ x }} className="relative bg-surface-container-low" data-swipe
         drag="x" dragDirectionLock dragMomentum={false} dragConstraints={{ left: -SWIPE_W, right: 0 }} dragElastic={{ left: 0.15, right: 0 }}
         onDragStart={() => { dragged.current = true }}
         onDragEnd={(_, info) => { snap(x.get() < -SWIPE_W / 2 || info.velocity.x < -500); window.setTimeout(() => { dragged.current = false }, 50) }}
       >
         <div className="flex items-center gap-3 p-3">
           <button type="button" aria-label={done ? t('Rimetti «{name}» da fare', { name: task.title }) : t('Completa «{name}»', { name: task.title })} onClick={guard(() => { togglePersonalTask(task.id); try { navigator.vibrate?.(15) } catch { /* non supportato (iOS) */ } })}
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition active:scale-90 ${done ? 'border-transparent bg-inc text-onbrand' : `${st.ring} ${st.fill}`}`}>
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${done ? 'border-transparent bg-success text-on-success' : `${st.ring} ${st.fill}`}`}>
             {done && <Check size={16} strokeWidth={3.2} />}
           </button>
           <button type="button" className="min-w-0 flex-1 text-left" onClick={guard(onEdit)} aria-label={t('Modifica «{name}»', { name: task.title })}>
             <span className="flex items-center gap-1.5">
-              <span className={`truncate font-semibold ${done ? 'text-muted line-through' : ''}`}>{task.title}</span>
-              {badge && <span className="shrink-0 rounded-full bg-brand/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand">{t('Personale')}</span>}
+              <span className={`truncate font-medium ${done ? 'text-on-surface-variant line-through' : ''}`}>{task.title}</span>
+              {badge && <span className="shrink-0 rounded-full bg-secondary-container px-2 py-0.5 text-label-small text-on-secondary-container">{t('Personale')}</span>}
             </span>
             {task.dueAt != null && (
-              <span className={`inline-flex items-center gap-1 text-xs ${overdue ? 'font-semibold text-exp' : done ? 'text-muted' : startOfDay(task.dueAt) === startOfDay(Date.now()) ? 'font-semibold text-inc' : 'text-muted'}`}>
+              <span className={`inline-flex items-center gap-1 text-body-small ${overdue ? 'font-medium text-error' : done ? 'text-on-surface-variant' : startOfDay(task.dueAt) === startOfDay(Date.now()) ? 'font-medium text-success' : 'text-on-surface-variant'}`}>
                 {personalDueLabel(task.dueAt)}{alarm !== null && <><AlarmClock size={12} aria-hidden className="ml-0.5" />{task.time}</>}
               </span>
             )}
@@ -135,8 +136,8 @@ export function Row({ task, onEdit, badge }: { task: PersonalTask; onEdit: () =>
           {!done && task.priority < 4 && <Flag size={15} className={`shrink-0 fill-current ${st.text}`} aria-label={prioLabel(task.priority)} />}
         </div>
         {task.notes && (
-          <button type="button" onClick={guard(() => setNoteOpen((o) => !o))} aria-expanded={noteOpen} className="flex w-full items-start gap-2 border-t border-line/60 px-3 py-2 text-left text-xs text-muted">
-            <StickyNote size={13} className="mt-0.5 shrink-0 text-brand" />
+          <button type="button" onClick={guard(() => setNoteOpen((o) => !o))} aria-expanded={noteOpen} className="flex w-full items-start gap-2 border-t border-outline-variant px-3 py-2 text-left text-body-small text-on-surface-variant">
+            <StickyNote size={13} className="mt-0.5 shrink-0 text-primary" />
             <span className={noteOpen ? 'whitespace-pre-wrap' : 'line-clamp-2'}>{task.notes}</span>
           </button>
         )}
@@ -162,20 +163,18 @@ export function EditForm({ task, onClose }: { task: PersonalTask; onClose: () =>
   }
   return (
     <div>
-      <label className="label">{t('Task')}</label>
-      <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
-      <label className="label">{t('Note')}</label>
-      <textarea className="field min-h-[96px]" placeholder={t('Descrizione, dettagli, link…')} value={notes} onChange={(e) => setNotes(e.target.value)} />
-      <label className="label">{t('Scadenza, ora e priorità')}</label>
+      <TextField label={t('Task')} className="mt-4" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+      <TextArea label={t('Note')} className="mt-4" placeholder={t('Descrizione, dettagli, link…')} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      <p className="section-label">{t('Scadenza, ora e priorità')}</p>
       <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
       <SheetSave label={t('Salva')} disabled={!title.trim()} onClick={save} />
-      <button type="button" className="glass-btn mt-3 w-full" disabled={due === null} onClick={toCalendar}><CalendarPlus size={16} /> {t('Aggiungi al calendario')}</button>
-      <p className="mt-1.5 px-1 text-xs text-muted">
+      <button type="button" className="btn btn-tonal mt-3 w-full" disabled={due === null} onClick={toCalendar}><CalendarPlus size={16} /> {t('Aggiungi al calendario')}</button>
+      <p className="mt-1.5 px-1 text-body-small text-on-surface-variant">
         {due === null ? t('Scegli una scadenza per aggiungerlo al calendario.') : time ? t('Il calendario del telefono ti avvisa con il suo suono all’ora del task, anche con l’app chiusa.') : t('Senza ora diventa un evento di tutto il giorno, con l’avviso del calendario alle 9.')}
       </p>
       <div className="mt-3 flex gap-2">
-        <button type="button" className="glass-btn flex-1" onClick={() => { if (savePersonalTask(copyOf(task))) notify(t('Reminder duplicato')); onClose() }}><Copy size={16} /> {t('Duplica')}</button>
-        <button type="button" className="glass-btn btn-danger flex-1" onClick={() => { deletePersonalTask(task.id); onClose() }}><Trash2 size={16} /> {t('Elimina')}</button>
+        <button type="button" className="btn btn-tonal flex-1" onClick={() => { if (savePersonalTask(copyOf(task))) notify(t('Reminder duplicato')); onClose() }}><Copy size={16} /> {t('Duplica')}</button>
+        <button type="button" className="btn btn-outlined btn-danger flex-1" onClick={() => { deletePersonalTask(task.id); onClose() }}><Trash2 size={16} /> {t('Elimina')}</button>
       </div>
     </div>
   )
@@ -187,19 +186,19 @@ function SummaryCard({ s }: { s: PersonalSummary }) {
     <div className="card p-4" data-testid="personal-summary">
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-4xl font-extrabold leading-none">{s.todo}</p>
-          <p className="mt-1 text-sm text-muted">
+          <p className="text-display-small">{s.todo}</p>
+          <p className="mt-1 text-body-medium text-on-surface-variant">
             {s.todo === 0 ? t('nulla da fare oggi') : t('da fare oggi')}
-            {s.late > 0 && <span className="font-semibold text-exp"> · {t('{n} in ritardo', { n: s.late })}</span>}
+            {s.late > 0 && <span className="font-medium text-error"> · {t('{n} in ritardo', { n: s.late })}</span>}
           </p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="flex items-center justify-end gap-1 text-2xl font-extrabold">{s.doneToday}<Check size={20} strokeWidth={3} className="text-inc" /></p>
-          <p className="text-xs text-muted">{t('completati oggi')}</p>
+          <p className="flex items-center justify-end gap-1 text-headline-small">{s.doneToday}<Check size={20} strokeWidth={3} className="text-success" /></p>
+          <p className="text-body-small text-on-surface-variant">{t('completati oggi')}</p>
         </div>
       </div>
       <div className="mt-3"><CleanBar pct={s.pct} height={10} /></div>
-      {s.week > 0 && <p className="mt-2 text-xs text-muted">{s.week === 1 ? t('1 in arrivo nei prossimi 7 giorni') : t('{n} in arrivo nei prossimi 7 giorni', { n: s.week })}</p>}
+      {s.week > 0 && <p className="mt-2 text-body-small text-on-surface-variant">{s.week === 1 ? t('1 in arrivo nei prossimi 7 giorni') : t('{n} in arrivo nei prossimi 7 giorni', { n: s.week })}</p>}
     </div>
   )
 }
@@ -208,7 +207,7 @@ function Section({ title, count, tone, children }: { title: string; count: numbe
   if (count === 0) return null
   return (
     <section>
-      <h3 className={`mb-2 flex items-center gap-2 px-1 text-sm font-bold ${tone ?? ''}`}>{title}<span className="text-xs font-semibold text-muted">{count}</span></h3>
+      <h3 className={`mb-2 flex items-center gap-2 px-1 text-title-small ${tone ?? ''}`}>{title}<span className="text-label-medium text-on-surface-variant">{count}</span></h3>
       <ul className="space-y-2">{children}</ul>
     </section>
   )
@@ -231,13 +230,13 @@ export function PersonalAddForm({ onAdded, autoFocus }: { onAdded?: () => void; 
   }
   return (
     <form onSubmit={add} className={onAdded ? 'space-y-3' : 'card space-y-3 p-3'}>
-      <div className="flex gap-2">
-        <input className="field" placeholder={t('Aggiungi un reminder')} value={title} onChange={(e) => setTitle(e.target.value)} aria-label={t('Aggiungi un reminder')} autoFocus={autoFocus} />
-        <button type="submit" className="glass-btn btn-primary !px-3.5" disabled={!title.trim()} aria-label={t('Aggiungi')}><Plus size={20} strokeWidth={2.8} /></button>
+      <div className="flex items-start gap-2">
+        <TextField value={title} onChange={(e) => setTitle(e.target.value)} label={t('Aggiungi un reminder')} autoFocus={autoFocus} />
+        <button type="submit" className="icon-btn icon-btn-filled !h-14 !w-14 !rounded-lg" disabled={!title.trim()} aria-label={t('Aggiungi')}><Plus size={20} strokeWidth={2.8} /></button>
       </div>
       {/* nella pagina le note compaiono quando si inizia a scrivere il titolo; nel foglio del «+» ci sono sempre */}
       {(onAdded || title.trim() || notes) && (
-        <textarea className="field min-h-[64px] text-sm" placeholder={t('Note (facoltative): descrizione, dettagli, link…')} aria-label={t('Note')} value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <TextArea placeholder={t('Note (facoltative): descrizione, dettagli, link…')} label={t('Note')} value={notes} onChange={(e) => setNotes(e.target.value)} />
       )}
       <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
     </form>
@@ -253,8 +252,8 @@ export function PersonalAddSheet() {
     <Sheet open={personalSheet} onClose={close} title={t('Nuovo reminder')}>
       {me ? <PersonalAddForm autoFocus onAdded={close} /> : (
         <div className="text-center">
-          <p className="text-sm text-muted">{t('Scegli prima chi sei per vedere i tuoi reminder.')}</p>
-          <button type="button" className="glass-btn btn-primary mt-3" onClick={() => { close(); openSwitcher(true) }}>{t('Chi sei?')}</button>
+          <p className="text-body-medium text-on-surface-variant">{t('Scegli prima chi sei per vedere i tuoi reminder.')}</p>
+          <button type="button" className="btn btn-filled mt-3" onClick={() => { close(); openSwitcher(true) }}>{t('Chi sei?')}</button>
         </div>
       )}
     </Sheet>
@@ -286,26 +285,26 @@ export function PersonalView() {
 
       {!me ? (
         <div className="card p-4 text-center">
-          <p className="text-sm text-muted">{t('Scegli prima chi sei per vedere i tuoi reminder.')}</p>
-          <button type="button" className="glass-btn btn-primary mt-3" onClick={() => openSwitcher(true)}>{t('Chi sei?')}</button>
+          <p className="text-body-medium text-on-surface-variant">{t('Scegli prima chi sei per vedere i tuoi reminder.')}</p>
+          <button type="button" className="btn btn-filled mt-3" onClick={() => openSwitcher(true)}>{t('Chi sei?')}</button>
         </div>
       ) : (
         <div className="mx-auto max-w-2xl space-y-5">
           <MascotPeek kind="zenitsu"><SummaryCard s={summary} /></MascotPeek>
           <PersonalAddForm />
 
-          {total === 0 && groups.done.length === 0 && <p className="px-2 py-6 text-center text-sm text-muted">{t('Nessun reminder: aggiungi il primo qui sopra.')}</p>}
-          {total === 0 && groups.done.length > 0 && <p className="px-2 py-4 text-center text-sm text-muted">{t('Tutto fatto! 🎉')}</p>}
+          {total === 0 && groups.done.length === 0 && <p className="px-2 py-6 text-center text-body-medium text-on-surface-variant">{t('Nessun reminder: aggiungi il primo qui sopra.')}</p>}
+          {total === 0 && groups.done.length > 0 && <p className="px-2 py-4 text-center text-body-medium text-on-surface-variant">{t('Tutto fatto! 🎉')}</p>}
 
-          <Section title={t('In ritardo')} count={groups.overdue.length} tone="text-exp">{groups.overdue.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>
+          <Section title={t('In ritardo')} count={groups.overdue.length} tone="text-error">{groups.overdue.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>
           <Section title={t('Oggi')} count={groups.today.length}>{groups.today.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>
           <Section title={t('In arrivo')} count={groups.upcoming.length}>{groups.upcoming.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>
           <Section title={t('Senza data')} count={groups.nodate.length}>{groups.nodate.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>
 
           {groups.done.length > 0 && (
             <section>
-              <button type="button" className="mb-2 flex w-full items-center gap-2 px-1 text-left text-sm font-bold text-muted" aria-expanded={showDone} onClick={() => setShowDone((v) => !v)}>
-                {t('Completati')}<span className="text-xs font-semibold">{groups.done.length}</span>
+              <button type="button" className="mb-2 flex h-10 w-full items-center gap-2 rounded-sm px-2 text-left text-title-small text-on-surface-variant" aria-expanded={showDone} onClick={() => setShowDone((v) => !v)}>
+                {t('Completati')}<span className="text-label-medium">{groups.done.length}</span>
                 <ChevronDown size={16} className={`ml-auto transition-transform ${showDone ? 'rotate-180' : ''}`} />
               </button>
               {showDone && <ul className="space-y-2">{groups.done.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</ul>}
@@ -315,7 +314,7 @@ export function PersonalView() {
       )}
 
       <Fab label={t('Nuova azione')} onClick={() => openTaskSheet({})} />
-      <Sheet open={!!editing} onClose={() => setEditId(null)} title={t('Modifica reminder')}>
+      <Sheet form open={!!editing} onClose={() => setEditId(null)} title={t('Modifica reminder')}>
         {editing && <EditForm key={editing.id} task={editing} onClose={() => setEditId(null)} />}
       </Sheet>
     </div>

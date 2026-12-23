@@ -5,7 +5,7 @@ stanze con indicatore di pulizia, azioni ricorrenti, stelle, classifica settiman
 Il database è **un singolo file JSON su Google Drive**, condiviso tra i membri della casa. Nessun backend.
 
 - **Stack:** React 19 · Vite · TypeScript · Tailwind CSS · Framer Motion · Lucide · `vite-plugin-pwa`
-- **Design:** *Liquid Glass* (vetro traslucido, nav fluttuante con indicatore a "goccia") con la stessa palette di MoneyDuo: **Modalità Mochi** (chiara, crema e arancio), **Modalità Zenitsu** (scura, ardesia e oro) o automatica. Si sceglie in Impostazioni → Aspetto.
+- **Design:** *Material Design 3* con i principi di M3 Expressive. I colori nascono da un solo seed (`#B0520F`): `npm run theme -- #RRGGBB` rigenera `src/theme/colors.css` (poi aggiorna i colori della barra di stato in `index.html`, `src/lib/theme.ts` e `vite.config.ts`: un test controlla che coincidano). Tipografia, forme, elevazione, stati e motion sono in `src/theme/tokens.css`; Tailwind li espone come classi (`bg-primary`, `rounded-lg`, `text-title-large`…). Temi: **Modalità Mochi** (chiara), **Modalità Zenitsu** (scura) o automatica, in Impostazioni → Aspetto.
 - **Prima pagina:** «Accedi con Google». Dopo l'accesso la casa viene ritrovata su Drive; se non c'è si crea o ci si unisce con il Picker. «Prova senza accedere» apre la demo con dati di esempio salvati in locale.
 
 ---
@@ -189,7 +189,7 @@ src/
   services/googleDriveService.ts  GIS OAuth, Drive v3, Picker, condivisione
   store/AppContext.tsx          stato, cache locale, sync
   store/UiContext.tsx           navigazione, sheet, completamento + animazione
-  components/                   Oggi, Stanze, Sfida, Impostazioni, Liquid Glass UI
+  components/                   Oggi, Stanze, Sfida, Impostazioni, componenti Material 3
 ```
 
 ## Risoluzione problemi

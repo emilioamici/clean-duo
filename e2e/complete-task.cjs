@@ -2,7 +2,7 @@
 const { ok, open, run, ready, tab, shot } = require('./helpers.cjs')
 
 const TASK = 'Lavare i piatti' // nella demo è quotidiana: è sempre da fare oggi
-const badge = async (p) => Number((await tab(p, 'Oggi').innerText()).trim() || 0)
+const badge = async (p) => Number((await tab(p, 'Oggi').innerText()).match(/\d+/)?.[0] ?? 0) // il testo è «4 Oggi»: badge ed etichetta
 
 run(async (b) => {
   const { page: p, errors } = await open(b); await ready(p)

@@ -1,4 +1,3 @@
-import { RefreshCw } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { t } from '../i18n'
@@ -50,11 +49,12 @@ export function UpdatePrompt() {
   }, [])
   if (!needRefresh || !calm) return null
   return (
-    <div className="glass-strong fixed inset-x-4 top-3 z-[60] flex items-center gap-3 p-3" style={{ marginTop: 'env(safe-area-inset-top)' }} role="status" aria-live="polite">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-brand"><RefreshCw size={18} /></span>
-      <p className="min-w-0 flex-1 text-sm font-semibold leading-tight">{t('Nuova versione disponibile')}</p>
-      <button type="button" className="glass-btn !px-3 !py-1.5 !text-xs" onClick={() => setNeedRefresh(false)}>{t('Più tardi')}</button>
-      <button type="button" className="glass-btn btn-primary !px-3 !py-1.5 !text-xs" onClick={() => void updateServiceWorker(true)}>{t('Aggiorna')}</button>
+    <div className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-[560px] flex-wrap items-center justify-end gap-x-2 rounded-xs bg-inverse-surface py-1 pl-4 pr-2 text-inverse-on-surface shadow-3 md:bottom-6" role="status" aria-live="polite">
+      <p className="min-w-0 flex-1 whitespace-nowrap py-2.5 text-body-medium">{t('Nuova versione disponibile')}</p>
+      <span className="flex">
+        <button type="button" className="btn btn-text !text-inverse-on-surface" onClick={() => setNeedRefresh(false)}>{t('Più tardi')}</button>
+        <button type="button" className="btn btn-text !text-inverse-primary" onClick={() => void updateServiceWorker(true)}>{t('Aggiorna')}</button>
+      </span>
     </div>
   )
 }
