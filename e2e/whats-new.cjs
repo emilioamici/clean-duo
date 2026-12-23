@@ -13,7 +13,7 @@ run(async (b) => {
   const { page: p, errors } = await open(b, { storage: { 'cleanduo:seenVersion': '1.0.1' } }); await ready(p)
   await novita(p).waitFor({ timeout: 5000 }).catch(() => {})
   const title = await novita(p).count() ? await novita(p).innerText() : ''
-  ok(/^Novità · v1\.0\.\d+$/.test(title), `dopo un aggiornamento compare «${title}»`)
+  ok(/^Novità · v2\.0\.\d+$/.test(title), `dopo un aggiornamento compare «${title}»`)
   await shot(p, 'whats-new')
   await p.getByRole('button', { name: 'Ho capito' }).click()
   await novita(p).waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
