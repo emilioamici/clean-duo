@@ -1,6 +1,6 @@
 name: Controllo versione
 
-# Regola del progetto: a ogni PR verso main la versione diventa 1.0.<numero della PR> (vedi README, sezione «Versioni e Novità»).
+# Regola del progetto: a ogni PR verso main la versione diventa 2.0.<numero della PR>; la PR 72 è la 2.0.0 (vedi README, sezione «Versioni e Novità»).
 on:
   pull_request:
     branches: [main]
@@ -15,11 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Versione = 1.0.<numero PR>
+      - name: Versione = 2.0.<numero PR>
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          expected="1.0.${PR_NUMBER}"
+          expected="2.0.${PR_NUMBER}"
+          if [ "$PR_NUMBER" = "72" ]; then expected="2.0.0"; fi # il passaggio alla 2.0
           actual=$(node -p "require('./package.json').version")
           lock=$(node -p "require('./package-lock.json').version")
           echo "attesa: $expected · package.json: $actual · package-lock.json: $lock"

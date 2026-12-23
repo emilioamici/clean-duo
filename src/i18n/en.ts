@@ -431,7 +431,7 @@ export const EN: Record<string, string> = {
   "Modalità Mochi": "Mochi mode",
   "Modalità Zenitsu": "Zenitsu mode",
   "Chiara, crema e arancio come il gatto bianco e arancione": "Light, cream and orange like the white and orange cat",
-  "Scura, con gli stessi toni caldi": "Dark, with the same warm tones",
+  "Scura, nera con l’arancio di Clean Duo": "Dark, black with Clean Duo’s orange",
   "Segue la modalità del telefono": "Follows the phone’s mode",
   "{n} min": "{n} min",
   "{n} h": "{n} h",

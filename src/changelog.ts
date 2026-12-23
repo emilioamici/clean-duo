@@ -1,5 +1,5 @@
 /**
- * Novità dell'app («What's new»), dalla più recente. La versione è `1.0.<numero della PR>` finché non si passa alla 2.0.
+ * Novità dell'app («What's new»), dalla più recente. La versione è `2.0.<numero della PR>` (era `1.0.<numero della PR>` fino alla PR 71; la PR 72 è la 2.0.0).
  * Ogni PR aggiunge in cima una voce con la sua versione: la versione dell'app è quella della voce in cima (`APP_VERSION`).
  * Il file non importa nulla dall'app: lo legge anche `scripts/release-notes.mjs` (GitHub Release) con Node.
  */
@@ -12,6 +12,14 @@ export interface ChangeEntry {
 }
 
 export const CHANGELOG: ChangeEntry[] = [
+  {
+    version: '2.0.0', date: '2026-12-23',
+    title: { it: 'Clean Duo 2.0', en: 'Clean Duo 2.0' },
+    items: [
+      { it: 'La nuova veste Material 3 diventa la versione 2.0: navigazione che si adatta a telefono, tablet e computer, pulsanti e moduli rinnovati, animazioni più naturali.', en: 'The new Material 3 look becomes version 2.0: navigation that adapts to phone, tablet and computer, redesigned buttons and forms, more natural animations.' },
+      { it: 'Nella modalità scura (Zenitsu) sfondi, schede e pulsanti secondari sono neri e grigi invece che marroni; l’arancio di Clean Duo resta. La modalità chiara non cambia.', en: 'In dark mode (Zenitsu), backgrounds, cards and secondary buttons are black and gray instead of brown; Clean Duo’s orange stays. Light mode is unchanged.' },
+    ],
+  },
   {
     version: '1.0.71', date: '2026-12-23',
     title: { it: 'Nuovo look Material 3', en: 'New Material 3 look' },

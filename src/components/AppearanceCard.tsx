@@ -8,7 +8,7 @@ import { useState } from 'react'
 
 const OPTIONS: Array<{ id: Theme; hint: string }> = [
   { id: 'light', hint: 'Chiara, crema e arancio come il gatto bianco e arancione' },
-  { id: 'dark', hint: 'Scura, con gli stessi toni caldi' },
+  { id: 'dark', hint: 'Scura, nera con l’arancio di Clean Duo' },
   { id: 'auto', hint: 'Segue la modalità del telefono' },
 ]
 

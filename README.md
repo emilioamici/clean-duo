@@ -25,17 +25,17 @@ Le credenziali Google si inseriscono dall'app (**Impostazioni → Google Drive**
 ---
 
 ## Versioni e «Novità»
-L'app ha una versione `1.0.N`, dove **N è il numero della pull request** (si resta alla 1.0 finché non si decide la 2.0). La versione corrente è quella della voce in cima a `src/changelog.ts` (`APP_VERSION`); compare in **Impostazioni → Info sull'app** (con il logo, la tagline, il pulsante «Novità» e i riferimenti dell'autore, in `src/lib/about.ts`).
+L'app ha una versione `2.0.N`, dove **N è il numero della pull request** (la 2.0.0 è la PR 72; fino alla PR 71 le versioni erano `1.0.N`). La versione corrente è quella della voce in cima a `src/changelog.ts` (`APP_VERSION`); compare in **Impostazioni → Info sull'app** (con il logo, la tagline, il pulsante «Novità» e i riferimenti dell'autore, in `src/lib/about.ts`).
 
 Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci successive all'ultima versione vista (chi installa l'app per la prima volta non la vede); da «Info sull'app» il pulsante «Novità» riapre tutta la cronologia.
 
 **Aggiornamenti dell'app**: quando c'è una versione nuova compare in alto l'avviso «Nuova versione disponibile» con «Aggiorna» e «Più tardi» (`src/components/UpdatePrompt.tsx`): l'app si aggiorna da sola solo nei momenti sicuri (appena aperta, prima che tocchi qualcosa, o quando va in background; mai con un foglio aperto o una bozza, vedi `src/lib/updateGuard.ts`); altrimenti resta l'avviso. Cerca aggiornamenti ogni ora e a ogni ritorno in primo piano; l'avviso non compare se c'è un foglio aperto. Dopo l'aggiornamento si apre la finestra «Novità».
 
-**Release automatiche**: a ogni merge su `main`, `.github/workflows/release.yml` crea (se manca) il tag `v1.0.N` e la GitHub Release con il testo della voce in cima al changelog (`scripts/release-notes.mjs`).
+**Release automatiche**: a ogni merge su `main`, `.github/workflows/release.yml` crea (se manca) il tag `v2.0.N` e la GitHub Release con il testo della voce in cima al changelog (`scripts/release-notes.mjs`).
 
 **Controlli e dipendenze**: su ogni PR la CI (`.github/workflows/ci.yml`) esegue test, build, `npm audit` (solo avviso) e le prove nel browser (e2e, sotto); Dependabot (`.github/dependabot.yml`) apre ogni settimana una PR raggruppata con gli aggiornamenti minori e patch, e a parte quelli di sicurezza.
 
-**Ogni PR aggiunge in cima a `src/changelog.ts` una voce** con la propria versione (`1.0.<numero della PR>`), un titolo e le novità in italiano e in inglese: un test (`src/changelog.test.ts`) controlla che le voci siano complete e in ordine e che `package.json`, `package-lock.json` e la voce in cima abbiano la stessa versione. Il workflow `.github/workflows/version-check.yml` controlla su ogni PR (tranne quelle di Dependabot) che la versione sia `1.0.<numero PR>` e che la voce esista.
+**Ogni PR aggiunge in cima a `src/changelog.ts` una voce** con la propria versione (`2.0.<numero della PR>`), un titolo e le novità in italiano e in inglese: un test (`src/changelog.test.ts`) controlla che le voci siano complete e in ordine e che `package.json`, `package-lock.json` e la voce in cima abbiano la stessa versione. Il workflow `.github/workflows/version-check.yml` controlla su ogni PR (tranne quelle di Dependabot) che la versione sia `1.0.<numero PR>` e che la voce esista.
 
 **Prove nel browser (e2e)**: gli script in `e2e/` aprono l'app in un Chromium vero con Playwright, nella demo locale (nessun account Google): prima pagina, schede, completare un'azione, reminders, tema e lingua, «Novità». In locale:
 
