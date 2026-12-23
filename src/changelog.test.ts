@@ -13,10 +13,10 @@ describe('novità e versioni', () => {
     expect(CHANGELOG[0].version).toBe(pkg.version)
   })
 
-  it('le voci sono ben formate, in ordine decrescente e con versioni 1.0.N diverse', () => {
+  it('le voci sono ben formate, in ordine decrescente e con versioni 1.0.N o 2.0.N diverse', () => {
     expect(CHANGELOG.length).toBeGreaterThan(0)
     for (const e of CHANGELOG) {
-      expect(e.version).toMatch(/^1\.0\.\d+$/)
+      expect(e.version).toMatch(/^[12]\.0\.\d+$/)
       expect(e.title.it.trim() && e.title.en.trim()).toBeTruthy()
       expect(e.items.length).toBeGreaterThan(0)
       for (const it of e.items) expect(it.it.trim() && it.en.trim()).toBeTruthy()

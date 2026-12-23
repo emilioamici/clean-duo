@@ -26,6 +26,11 @@ const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 function roles(dark) {
   const scheme = new SchemeTonalSpot(Hct.fromInt(argbFromHex(SEED)), dark, 0)
   const out = ROLES.map((r) => [kebab(r), hexFromArgb(scheme[r])])
+  if (dark) {
+    // nello scuro sfondi, superfici, bordi e contenitori secondari sono neri e grigi neutri (non bruni): stessi toni M3, senza tinta
+    const grey = TonalPalette.fromHueAndChroma(0, 0)
+    for (const role of out) if (/surface|outline|secondary-container/.test(role[0])) role[1] = hexFromArgb(grey.tone(Hct.fromInt(argbFromHex(role[1])).tone))
+  }
   const success = TonalPalette.fromInt(Blend.harmonize(argbFromHex(SUCCESS), argbFromHex(SEED)))
   const tones = dark ? [80, 20, 30, 90] : [40, 100, 90, 30]
   ;['success', 'on-success', 'success-container', 'on-success-container'].forEach((n, i) => out.push([n, hexFromArgb(success.tone(tones[i]))]))
