@@ -11,7 +11,7 @@ import { canDependOn } from '../lib/deps'
 import { lastFor, taskRooms } from '../lib/rooms'
 import { timeAgo } from '../lib/stats'
 import { DURATION_PRESETS, MAX_DURATION_MIN, durationLabel } from '../lib/timers'
-import { Avatar, Segmented, Sheet, Stars, Toggle } from './ui'
+import { Avatar, Segmented, Sheet, SheetSave, Stars, Toggle } from './ui'
 
 function DeleteButton({ onConfirm, label }: { onConfirm: () => void; label: string }) {
   const [armed, setArmed] = useState(false)
@@ -204,7 +204,7 @@ function TaskForm({ taskId, roomId, onClose }: { taskId?: string; roomId?: strin
         </>
       )}
 
-      <button type="button" className="glass-btn btn-primary mt-6 w-full !py-3.5" onClick={save} disabled={!name.trim() || !room}>{existing ? t('Salva modifiche') : t('Crea azione')}</button>
+      <SheetSave label={existing ? t('Salva modifiche') : t('Crea azione')} onClick={save} disabled={!name.trim() || !room} />
       {existing && <DeleteButton label={t('Elimina azione')} onConfirm={() => { deleteTask(existing.id); onClose() }} />}
     </div>
   )
@@ -247,9 +247,7 @@ function RoomForm({ id, onClose }: { id?: string; onClose: () => void }) {
           <button key={c} type="button" aria-label={c} onClick={() => setColor(c)} className={`h-10 w-10 rounded-full border-2 transition active:scale-90 ${color === c ? 'scale-110 border-surface ring-2 ring-brand' : 'border-surface'}`} style={{ background: c }} />
         ))}
       </div>
-      <button type="button" className="glass-btn btn-primary mt-6 w-full !py-3.5" disabled={!name.trim()} onClick={() => { upsertRoom({ id: existing?.id, name: name.trim(), icon, color }); onClose() }}>
-        {existing ? t('Salva modifiche') : t('Crea stanza')}
-      </button>
+      <SheetSave label={existing ? t('Salva modifiche') : t('Crea stanza')} disabled={!name.trim()} onClick={() => { upsertRoom({ id: existing?.id, name: name.trim(), icon, color }); onClose() }} />
       {existing && <DeleteButton label={t('Elimina stanza e azioni')} onConfirm={() => { if (roomId === existing.id) openRoom(null); deleteRoom(existing.id); onClose() }} />}
     </div>
   )
@@ -293,11 +291,11 @@ function MemberForm({ id, onClose }: { id?: string; onClose: () => void }) {
           <button key={c} type="button" aria-label={c} onClick={() => setColor(c)} className={`h-10 w-10 rounded-full border-2 transition active:scale-90 ${color === c ? 'scale-110 border-surface ring-2 ring-brand' : 'border-surface'}`} style={{ background: c }} />
         ))}
       </div>
-      <button type="button" className="glass-btn btn-primary mt-6 w-full !py-3.5" disabled={!name.trim()} onClick={() => {
+      <SheetSave label={existing ? t('Salva modifiche') : t('Aggiungi membro')} disabled={!name.trim()} onClick={() => {
         const newId = upsertMember({ id: existing?.id, name: name.trim(), email: email.trim() || undefined, avatar, color })
         if (!meId) setMeId(newId)
         onClose()
-      }}>{existing ? t('Salva modifiche') : t('Aggiungi membro')}</button>
+      }} />
       {existing && <DeleteButton label={t('Rimuovi membro')} onConfirm={() => { deleteMember(existing.id); onClose() }} />}
     </div>
   )

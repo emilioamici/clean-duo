@@ -10,7 +10,7 @@ import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { Automation } from '../types'
 import { RoomIcon } from './icons'
-import { AlexaIcon, Sheet, Toggle } from './ui'
+import { AlexaIcon, Sheet, SheetSave, Toggle } from './ui'
 
 const OPS: Automation['op'][] = ['eq', 'ne', 'lt', 'gt', 'bit', 'contains']
 const show = (v: unknown): string => (Array.isArray(v) ? v.join(',') : String(v))
@@ -153,9 +153,7 @@ function AutomationForm({ id, onClose }: { id?: string; onClose: () => void }) {
 
       <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} hint={t('Il server controlla il dispositivo a intervalli regolari (di norma ogni ora), anche con l’app chiusa.')} /></div>
 
-      <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={busy || !valid || !server} onClick={() => void save()}>
-        {busy ? <Loader2 size={18} className="animate-spin" /> : null}{existing ? t('Salva modifiche') : t('Collega dispositivo')}
-      </button>
+      <SheetSave label={existing ? t('Salva modifiche') : t('Collega dispositivo')} disabled={busy || !valid || !server} busy={busy} onClick={() => void save()} />
       {existing && (
         <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
       )}
@@ -253,9 +251,7 @@ function CycleForm({ id, onClose }: { id?: string; onClose: () => void }) {
       <div className="mt-3"><Toggle checked={enabled} onChange={setEnabled} label={t('Automazione attiva')} /></div>
       {err && <p className="mt-3 rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
 
-      <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={busy || !valid || !server} onClick={() => void save()}>
-        {busy ? <Loader2 size={18} className="animate-spin" /> : null}{existing ? t('Salva modifiche') : t('Collega dispositivo')}
-      </button>
+      <SheetSave label={existing ? t('Salva modifiche') : t('Collega dispositivo')} disabled={busy || !valid || !server} busy={busy} onClick={() => void save()} />
 
       {existing?.hookToken && (
         <div className="mt-4 rounded-2xl border border-line bg-bg/60 p-3">
@@ -391,9 +387,7 @@ function ShortcutForm({ id, onClose }: { id?: string; onClose: () => void }) {
 
       {err && <p className="mt-3 rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
 
-      <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={busy || !name.trim() || !server} onClick={() => void save()}>
-        {busy ? <Loader2 size={18} className="animate-spin" /> : null}{existing ? t('Salva modifiche') : t('Attiva i comandi')}
-      </button>
+      <SheetSave label={existing ? t('Salva modifiche') : t('Attiva i comandi')} disabled={busy || !name.trim() || !server} busy={busy} onClick={() => void save()} />
 
       {existing && (
         <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
@@ -469,9 +463,7 @@ function AlexaForm({ id, onClose }: { id?: string; onClose: () => void }) {
 
       {err && <p className="mt-3 rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
 
-      <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={busy || !name.trim() || !server} onClick={() => void save()}>
-        {busy ? <Loader2 size={18} className="animate-spin" /> : null}{existing ? t('Salva modifiche') : t('Attiva i comandi')}
-      </button>
+      <SheetSave label={existing ? t('Salva modifiche') : t('Attiva i comandi')} disabled={busy || !name.trim() || !server} busy={busy} onClick={() => void save()} />
 
       {existing && (
         <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>
@@ -542,9 +534,7 @@ function ReminderForm({ id, onClose }: { id?: string; onClose: () => void }) {
 
       {err && <p className="mt-3 rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
 
-      <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={busy || !name.trim() || !who || !server} onClick={() => void save()}>
-        {busy ? <Loader2 size={18} className="animate-spin" /> : null}{existing ? t('Salva modifiche') : t('Attiva l’indirizzo')}
-      </button>
+      <SheetSave label={existing ? t('Salva modifiche') : t('Attiva l’indirizzo')} disabled={busy || !name.trim() || !who || !server} busy={busy} onClick={() => void save()} />
 
       {existing && (
         <button type="button" className="glass-btn btn-danger mt-3 w-full" onClick={() => { void app.deleteAutomation(existing.id); onClose() }}><Trash2 size={16} /> {t('Elimina automazione')}</button>

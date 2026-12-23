@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { ChevronDown, Star, X } from 'lucide-react'
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { Check, ChevronDown, Loader2, Star, X } from 'lucide-react'
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import type { Member } from '../types'
 import { cleanColor } from '../lib/clean'
 import { t } from '../i18n'
@@ -96,9 +97,25 @@ function useKeyboardArea(active: boolean): CSSProperties | null {
   return area
 }
 
+/** Dove `SheetSave` mette il pulsante di conferma: lo slot in alto a destra del foglio. */
+const SheetSlot = createContext<HTMLElement | null>(null)
+
+/** Conferma del foglio (✓ in alto a destra, come nei moduli iOS): la X a sinistra annulla, il ✓ a destra salva. */
+export function SheetSave({ label, onClick, disabled, busy }: { label: string; onClick: () => void; disabled?: boolean; busy?: boolean }) {
+  const slot = useContext(SheetSlot)
+  if (!slot) return null
+  return createPortal(
+    <button type="button" className="glass-btn btn-primary !h-10 !w-10 !p-0" aria-label={label} title={label} disabled={disabled || busy} onClick={onClick}>
+      {busy ? <Loader2 size={18} className="animate-spin" /> : <Check size={20} strokeWidth={3} />}
+    </button>,
+    slot,
+  )
+}
+
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const controls = useDragControls()
   const keyboard = useKeyboardArea(open)
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -119,13 +136,15 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             onDragEnd={(_, i) => { if (i.offset.y > 120 || i.velocity.y > 600) onClose() }}
           >
             <div className="flex cursor-grab touch-none justify-center pb-1 pt-3 md:hidden" onPointerDown={(e) => controls.start(e)}><div className="h-1.5 w-10 rounded-full bg-muted/50" /></div>
-            <div className="flex items-center justify-between px-5 pb-1 md:pt-4">
-              <h2 className="text-xl font-bold">{title}</h2>
-              <button onClick={onClose} className="glass-btn !p-2" aria-label={t('Chiudi')}><X size={18} /></button>
+            {/* intestazione come nei fogli iOS: X (annulla) a sinistra, titolo al centro, ✓ (salva) a destra */}
+            <div className="grid grid-cols-[2.5rem_1fr_2.5rem] items-center gap-2 px-4 pb-2 pt-1 md:pt-4">
+              <button onClick={onClose} className="glass-btn !h-10 !w-10 !p-0" aria-label={t('Chiudi')}><X size={20} /></button>
+              <h2 className="truncate text-center text-base font-bold">{title}</h2>
+              <div ref={setSlot} className="flex h-10 w-10 items-center justify-center" />
             </div>
-            <div className="overflow-y-auto px-5 pb-8 pt-1 pb-safe"
+            <SheetSlot.Provider value={slot}><div className="overflow-y-auto px-5 pb-8 pt-1 pb-safe"
               // il campo che si sta scrivendo resta in vista quando la tastiera si apre (si aspetta la fine della sua animazione)
-              onFocusCapture={(e) => { const el = e.target as HTMLElement; if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) window.setTimeout(() => el.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 320) }}>{children}</div>
+              onFocusCapture={(e) => { const el = e.target as HTMLElement; if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) window.setTimeout(() => el.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 320) }}>{children}</div></SheetSlot.Provider>
           </motion.div>
         </div>
       )}
