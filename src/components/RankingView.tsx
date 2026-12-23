@@ -9,7 +9,7 @@ import { MeChip, NotificationBell, SyncPill } from './Chrome'
 import { CommitInput } from './FamilyCard'
 import { MascotPeek } from './Mascots'
 import { RoomIcon } from './icons'
-import { Accordion, Avatar, PageHeader, Segmented, Sheet } from './ui'
+import { Accordion, Avatar, PageHeader, Segmented, Sheet, SheetSave } from './ui'
 
 type Period = 'month' | 'year'
 type Section = 'prize' | 'history'
@@ -66,7 +66,7 @@ function ContributorsForm({ log, onClose }: { log: ActivityLog; onClose: () => v
       <p className="mt-3 rounded-xl bg-brand/10 p-3 text-sm font-semibold text-brand">
         {shown.length === 0 ? t('Le stelle vanno tutte a {who}.', { who: who?.name ?? t('Ex membro') }) : t('Ognuno prende {n} ⭐ ({count} persone).', { n: each, count: 1 + shown.length })}
       </p>
-      <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={!owner} onClick={save}>{t('Salva')}</button>
+      <SheetSave label={t('Salva')} disabled={!owner} onClick={save} />
     </div>
   )
 }

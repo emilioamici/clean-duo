@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.69', date: '2026-12-23',
+    title: { it: 'Fogli in stile Liquid Glass', en: 'Liquid Glass sheets' },
+    items: [
+      { it: 'Tutti i moduli (azione, stanza, membro, reminder, automazioni, contributi) hanno ora l’intestazione dei fogli iOS: la X in alto a sinistra annulla e il ✓ in alto a destra salva.', en: 'All forms (task, room, member, reminder, automations, contributors) now use the iOS sheet header: X at the top left cancels and ✓ at the top right saves.' },
+    ],
+  },
+  {
     version: '1.0.68', date: '2026-12-22',
     title: { it: 'Controllo della versione', en: 'Version check' },
     items: [

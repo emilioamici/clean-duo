@@ -9,7 +9,7 @@ import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { PersonalTask } from '../types'
 import { Fab, MeChip, NotificationBell, SyncPill } from './Chrome'
-import { CleanBar, PageHeader, Sheet } from './ui'
+import { CleanBar, PageHeader, Sheet, SheetSave } from './ui'
 import { MascotPeek } from './Mascots'
 import { useNow } from '../lib/useNow'
 import { icsFileName, personalTaskIcs } from '../lib/calendar'
@@ -168,7 +168,7 @@ export function EditForm({ task, onClose }: { task: PersonalTask; onClose: () =>
       <textarea className="field min-h-[96px]" placeholder={t('Descrizione, dettagli, link…')} value={notes} onChange={(e) => setNotes(e.target.value)} />
       <label className="label">{t('Scadenza, ora e priorità')}</label>
       <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
-      <button type="button" className="glass-btn btn-primary mt-4 w-full !py-3.5" disabled={!title.trim()} onClick={save}>{t('Salva')}</button>
+      <SheetSave label={t('Salva')} disabled={!title.trim()} onClick={save} />
       <button type="button" className="glass-btn mt-3 w-full" disabled={due === null} onClick={toCalendar}><CalendarPlus size={16} /> {t('Aggiungi al calendario')}</button>
       <p className="mt-1.5 px-1 text-xs text-muted">
         {due === null ? t('Scegli una scadenza per aggiungerlo al calendario.') : time ? t('Il calendario del telefono ti avvisa con il suo suono all’ora del task, anche con l’app chiusa.') : t('Senza ora diventa un evento di tutto il giorno, con l’avviso del calendario alle 9.')}
