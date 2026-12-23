@@ -13,6 +13,15 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.71', date: '2026-12-23',
+    title: { it: 'Nuovo look Material 3', en: 'New Material 3 look' },
+    items: [
+      { it: 'Tutta l’app passa allo stile Material 3 di Google: colori ricavati dall’arancio di Clean Duo, in chiaro (Mochi) e in scuro (Zenitsu, ora con toni caldi).', en: 'The whole app moves to Google’s Material 3 style: colors derived from Clean Duo’s orange, in light (Mochi) and dark (Zenitsu, now with warm tones).' },
+      { it: 'Navigazione che si adatta allo schermo: barra in basso con i nomi sul telefono, barra laterale compatta su tablet, menu laterale completo su computer.', en: 'Navigation that adapts to the screen: a labeled bottom bar on phones, a compact side rail on tablets, a full side menu on computers.' },
+      { it: 'Nei moduli «Salva» è scritto per esteso; le conferme si aprono dentro l’app e i messaggi brevi compaiono in basso.', en: 'Forms now have a written “Save” button; confirmations open inside the app and short messages appear at the bottom.' },
+    ],
+  },
+  {
     version: '1.0.70', date: '2026-12-23',
     title: { it: 'Liquid Glass più fedele', en: 'More faithful Liquid Glass' },
     items: [

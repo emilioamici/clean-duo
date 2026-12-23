@@ -1,10 +1,10 @@
-// E2E: barra di navigazione (in basso sul telefono, laterale su desktop) e Impostazioni — demo locale, nessun account.
+// E2E: barra di navigazione (barra in basso sul telefono, rail su tablet, drawer su desktop) e Impostazioni — demo locale, nessun account.
 const { ok, open, run, ready, tab, shot } = require('./helpers.cjs')
 
 const PAGES = [['Oggi', /^Ciao .+!/], ['Stanze', 'Stanze'], ['Reminders', 'Reminders'], ['Sfida', 'Sfida']]
 
 run(async (b) => {
-  for (const [label, w, h] of [['telefono', 390, 844], ['desktop', 1280, 800]]) {
+  for (const [label, w, h] of [['telefono', 390, 844], ['tablet', 744, 1000], ['desktop', 1280, 800]]) {
     const { page: p, errors } = await open(b, { width: w, height: h }); await ready(p)
     ok(await p.getByRole('navigation').filter({ visible: true }).count() === 1, `${label}: una sola barra di navigazione visibile`)
     for (const [name, heading] of PAGES) {
