@@ -55,7 +55,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
       {options.map((o) => (
         <button key={o.id} type="button" onClick={() => onChange(o.id)} className="relative flex-1 rounded-full whitespace-nowrap px-3 py-1.5 text-sm font-semibold transition active:scale-95">
           {value === o.id && (
-            <motion.span layoutId={`seg-${options.map((x) => x.id).join('-')}`} className="absolute inset-0 rounded-full border border-line bg-surface" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
+            <motion.span layoutId={`seg-${options.map((x) => x.id).join('-')}`} className="absolute inset-0 rounded-full border border-line bg-surface" transition={{ type: 'spring', stiffness: 420, damping: 24 }} />
           )}
           <span className={`relative ${value === o.id ? 'text-brand' : 'text-muted'}`}>{o.label}</span>
         </button>
@@ -130,8 +130,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
           <motion.div className="absolute inset-0 bg-ink/30 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
             className="glass-strong relative z-10 flex max-h-[92%] w-full max-w-md md:max-w-xl flex-col rounded-t-3xl rounded-b-none md:rounded-3xl shadow-2xl"
-            initial={{ y: 48, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '100%', opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+            style={{ transformOrigin: '50% 100%' }} initial={{ y: 60, scale: 0.94, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: '100%', scale: 0.96, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 340, damping: 28 }}
             drag="y" dragControls={controls} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, i) => { if (i.offset.y > 120 || i.velocity.y > 600) onClose() }}
           >

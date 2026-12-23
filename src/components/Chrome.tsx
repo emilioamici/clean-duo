@@ -50,14 +50,14 @@ export function Fab({ label, onClick }: { label: string; onClick: () => void }) 
       <div className="pointer-events-none absolute right-5 flex flex-col items-end gap-3 md:hidden" style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}>
         <AnimatePresence>
           {open && items.map((it, i) => (
-            <motion.button key={it.id} type="button" initial={{ opacity: 0, y: 12, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }} transition={{ delay: (items.length - 1 - i) * 0.04 }}
+            <motion.button key={it.id} type="button" style={{ transformOrigin: 'bottom right' }} initial={{ opacity: 0, scale: 0.4, y: 28, filter: 'blur(6px)' }} animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.5, y: 18, filter: 'blur(6px)' }} transition={{ type: 'spring', stiffness: 420, damping: 22, delay: (items.length - 1 - i) * 0.04 }}
               onClick={it.run} className="glass-strong pointer-events-auto flex items-center gap-2 !rounded-2xl py-3 pl-4 pr-5 text-sm font-semibold">
               {it.icon}{it.label}
             </motion.button>
           ))}
         </AnimatePresence>
         <motion.button
-          whileTap={{ scale: 0.9 }} onClick={() => setOpen((o) => !o)} aria-label={open ? t('Chiudi') : t('Aggiungi')} aria-expanded={open}
+          whileTap={{ scale: 1.12 }} transition={{ type: 'spring', stiffness: 420, damping: 16 }} onClick={() => setOpen((o) => !o)} aria-label={open ? t('Chiudi') : t('Aggiungi')} aria-expanded={open}
           className="glass-btn btn-primary pointer-events-auto !h-14 !w-14 !p-0 shadow-[0_6px_18px_-6px_rgb(var(--ink)/0.45)]"
         >
           <motion.span animate={{ rotate: open ? 45 : 0 }} transition={{ type: 'spring', stiffness: 400, damping: 26 }} className="flex"><Plus size={26} strokeWidth={2.6} /></motion.span>
@@ -93,9 +93,9 @@ export function BottomNav() {
       {TABS.map(({ id, label, icon: Icon }) => {
         const active = tab === id
         return (
-          <button key={id} onClick={() => setTab(id)} aria-label={label} aria-current={active ? 'page' : undefined} className="relative flex flex-1 items-center justify-center rounded-full py-3.5 transition active:scale-90">
+          <button key={id} onClick={() => setTab(id)} aria-label={label} aria-current={active ? 'page' : undefined} className="relative flex flex-1 items-center justify-center rounded-full py-3.5 transition-transform duration-500 [transition-timing-function:var(--spring)] active:scale-110 active:duration-200">
             {active && (
-              <motion.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }} />
+              <motion.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 360, damping: 22, mass: 0.9 }} />
             )}
             <span className={`relative ${active ? 'text-brand' : 'text-muted'}`}>
               <Icon size={24} strokeWidth={active ? 2.7 : 2.1} />
@@ -138,12 +138,12 @@ export function SidebarNav() {
         {/* Nuova azione CTA */}
         <button
           onClick={() => openTaskSheet({})}
-          className="glass-btn btn-primary w-full !py-3 transition active:scale-95"
+          className="glass-btn btn-primary w-full !py-3"
         >
           <Plus size={18} strokeWidth={2.6} />
           <span>{t('Nuova azione')}</span>
         </button>
-        <button onClick={() => openPersonalSheet(true)} className="glass-btn -mt-3 w-full !py-2.5 text-sm transition active:scale-95">
+        <button onClick={() => openPersonalSheet(true)} className="glass-btn -mt-3 w-full !py-2.5 text-sm">
           <SquareCheckBig size={16} />
           <span>{t('Nuovo reminder')}</span>
         </button>
@@ -236,7 +236,7 @@ export function MeChip() {
     <button
       type="button" onClick={() => setTab('settings')} aria-current={active ? 'page' : undefined}
       aria-label={me ? t('Impostazioni (profilo: {name})', { name: me.name }) : t('Impostazioni')}
-      className={`glass-btn !p-1 transition active:scale-90 ${active ? 'ring-2 ring-brand' : ''}`}
+      className={`glass-btn !p-1 ${active ? 'ring-2 ring-brand' : ''}`}
     >
       <Avatar member={me} size={30} />
     </button>

@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.0.70', date: '2026-12-23',
+    title: { it: 'Liquid Glass più fedele', en: 'More faithful Liquid Glass' },
+    items: [
+      { it: 'Vetro più chiaro e trasparente, con un filo di luce sul bordo, anche in modalità scura.', en: 'Lighter, see-through glass with a thin rim of light, in dark mode too.' },
+      { it: 'Animazioni più «liquide»: toccando un pulsante il vetro si gonfia e si accende di luce dal punto toccato, poi torna a posto con un rimbalzo; fogli, selettore e menu del «+» si muovono con una molla elastica.', en: 'More “liquid” animations: tapping a button makes the glass swell and light up from where you touched, then spring back; sheets, tab bar and the “+” menu move with an elastic spring.' },
+    ],
+  },
+  {
     version: '1.0.69', date: '2026-12-23',
     title: { it: 'Fogli in stile Liquid Glass', en: 'Liquid Glass sheets' },
     items: [
