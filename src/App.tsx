@@ -1,6 +1,8 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import { useEffect, useRef } from 'react'
-import { BottomNav, SidebarNav, Background, Celebration, NotificationCenter, NotificationToast, Toast } from './components/Chrome'
+import { BottomNav, Celebration, NavDrawer, NavRail, NotificationCenter, Snackbars } from './components/Chrome'
+import { ConfirmHost } from './components/Confirm'
+import { ACCELERATE, DECELERATE } from './lib/motion'
 import { useLang } from './i18n'
 import { RankingView } from './components/RankingView'
 import { RoomsView } from './components/RoomsView'
@@ -25,36 +27,29 @@ export default function App() {
   useEffect(() => { scroller.current?.scrollTo({ top: 0 }) }, [tab, roomId])
 
   return (
-    <>
-      <Background />
+    <MotionConfig reducedMotion="user">
       {gate ? (
-        <div className="mx-auto flex h-full max-w-md items-center justify-center p-4">
-          <div className="relative h-full w-full overflow-hidden rounded-3xl border border-line bg-surface/80 p-4 shadow-xl backdrop-blur-md">
-            <div ref={scroller} className="h-full overflow-y-auto overscroll-contain px-2 py-4">
-              <Gate key={gate} reconnect={gate === 'reconnect'} />
-            </div>
-            <Toast />
+        <div ref={scroller} className="h-full overflow-y-auto overscroll-contain bg-surface pt-safe pb-safe">
+          <div className="mx-auto min-h-full max-w-md px-4">
+            <Gate key={gate} reconnect={gate === 'reconnect'} />
           </div>
+          <Snackbars aboveNav={false} />
         </div>
       ) : (
-        <div className="mx-auto flex h-full w-full max-w-7xl items-stretch md:p-6 md:gap-6">
-          {/* Barra laterale per tablet e desktop */}
-          <SidebarNav />
+        <div className="flex h-full w-full items-stretch">
+          {/* una sola forma di navigazione per volta: barra in basso (telefono), rail (tablet), drawer (desktop) */}
+          <NavRail />
+          <NavDrawer />
 
-          {/* Pannello principale responsive */}
-          <main className="relative flex-1 h-full min-w-0 overflow-hidden md:rounded-[2.5rem] md:border md:border-line bg-surface/30">
-            <div
-              ref={scroller}
-              className="h-full overflow-y-auto overscroll-contain px-4 md:px-8 pt-safe md:pt-6 pb-44 md:pb-8"
-            >
+          <main className="relative h-full min-w-0 flex-1 overflow-hidden bg-surface">
+            <div ref={scroller} className="h-full overflow-y-auto overscroll-contain px-4 pb-40 md:px-6 md:pb-8">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={tab}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
-                  className="pt-2 md:pt-0 max-w-5xl mx-auto"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.3, ease: DECELERATE } }}
+                  exit={{ opacity: 0, transition: { duration: 0.1, ease: ACCELERATE } }}
+                  className="mx-auto max-w-5xl"
                 >
                   {tab === 'today' && <TodayView />}
                   {tab === 'rooms' && <RoomsView />}
@@ -76,13 +71,13 @@ export default function App() {
             <RoomPicker />
             <MemberSwitcher />
             <NotificationCenter />
-            <NotificationToast />
-            <Toast />
+            <Snackbars />
           </main>
         </div>
       )}
+      <ConfirmHost />
       <Celebration />
       <UpdatePrompt />
-    </>
+    </MotionConfig>
   )
 }
