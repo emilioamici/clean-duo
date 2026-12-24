@@ -27,11 +27,12 @@ jobs:
 
       - run: npm ci
 
-      # L'app sta sul dominio clean-duo.duoapps.it (impostato in Settings → Pages, senza file CNAME): base path "/".
+      # Dominio clean-duo.duoapps.it: si imposta in Settings → Pages (senza file CNAME) insieme alla variabile VITE_BASE=/.
       # Le credenziali Google sono facoltative: si possono anche inserire dall'app (Impostazioni).
       - run: npm run build
         env:
-          VITE_BASE: /
+          # vuoto = /<nome-repo>/ (indirizzo github.io); con il dominio clean-duo.duoapps.it attivo si imposta la variabile VITE_BASE a «/»
+          VITE_BASE: ${{ vars.VITE_BASE }}
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
           VITE_GOOGLE_API_KEY: ${{ vars.VITE_GOOGLE_API_KEY }}
           VITE_GOOGLE_APP_ID: ${{ vars.VITE_GOOGLE_APP_ID }}

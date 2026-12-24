@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '2.0.75', date: '2026-12-24',
+    title: { it: 'Indirizzo invariato per ora', en: 'Address unchanged for now' },
+    items: [
+      { it: 'Il passaggio a clean-duo.duoapps.it è rimandato finché l’indirizzo non è attivo: l’app resta su quello di GitHub e si apre normalmente.', en: 'The move to clean-duo.duoapps.it is postponed until that address is live: the app stays on the GitHub address and opens normally.' },
+    ],
+  },
+  {
     version: '2.0.73', date: '2026-12-24',
     title: { it: 'Nuovo indirizzo', en: 'New address' },
     items: [
