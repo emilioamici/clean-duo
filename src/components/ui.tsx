@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { Check, ChevronDown, Star, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, Star, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 import type { Member } from '../types'
@@ -125,8 +125,12 @@ export function SelectField({ label, helper, error, code, className, children, .
   )
 }
 
-/** Top app bar: resta in alto e, quando il contenuto le scorre sotto, passa da `surface` a `surface-container`. */
-export function PageHeader({ title, subtitle, right, left }: { title: string; subtitle?: string; right?: ReactNode; left?: ReactNode }) {
+/**
+ * Top app bar come in Money Duo: resta in alto e, quando il contenuto le scorre sotto, passa da `surface` a `surface-container`.
+ * `brand` (pagina iniziale): i gattini a sinistra, le icone a destra e il titolo grande sotto, che scorre via.
+ * `onBack` (Impostazioni): sul telefono la freccia per tornare indietro sta sopra il titolo.
+ */
+export function PageHeader({ title, subtitle, right, left, brand, onBack }: { title: string; subtitle?: string; right?: ReactNode; left?: ReactNode; brand?: ReactNode; onBack?: () => void }) {
   const mark = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
@@ -135,21 +139,27 @@ export function PageHeader({ title, subtitle, right, left }: { title: string; su
     io.observe(mark.current)
     return () => io.disconnect()
   }, [])
+  const heading = (
+    <div className="min-w-0">
+      <h1 className={`truncate text-headline-medium ${brand ? '' : 'font-semibold'}`}>{title}</h1>
+      {subtitle && <p className="truncate text-body-medium text-on-surface-variant">{subtitle}</p>}
+    </div>
+  )
   return (
     <>
       <div ref={mark} aria-hidden className="h-px" />
-      <header data-scrolled={scrolled || undefined} className={`sticky top-0 z-20 -mx-4 -mt-px mb-2 px-4 pt-safe transition-colors md:-mx-6 md:px-6 ${scrolled ? 'bg-surface-container' : 'bg-surface'}`}>
+      <header data-scrolled={scrolled || undefined} className={`sticky top-0 z-20 -mx-4 -mt-px px-4 pt-safe transition-colors md:-mx-6 md:px-6 ${brand ? '' : 'mb-2'} ${scrolled ? 'bg-surface-container' : 'bg-surface'}`}>
         <div className="flex min-h-16 items-center justify-between gap-2 py-2">
           <div className="flex min-w-0 items-center gap-1">
+            {onBack && <button type="button" className="icon-btn -ml-2 md:!hidden" onClick={onBack} aria-label={t('Indietro')}><ChevronLeft size={24} /></button>}
             {left}
-            <div className="min-w-0">
-              <h1 className="truncate text-title-large md:text-headline-small">{title}</h1>
-              {subtitle && <p className="truncate text-label-medium text-on-surface-variant">{subtitle}</p>}
-            </div>
+            {brand ?? <div className={`min-w-0 ${onBack ? 'hidden md:block' : ''}`}>{!onBack && heading}{onBack && <p aria-hidden className="text-headline-medium font-semibold">{title}</p>}</div>}
           </div>
-          <div className="flex shrink-0 items-center gap-1">{right}</div>
+          <div className="-mr-2 flex shrink-0 items-center gap-0.5">{right}</div>
         </div>
+        {onBack && <div className="pb-2 md:sr-only">{heading}</div>}
       </header>
+      {brand && <div className="pb-3">{heading}</div>}
     </>
   )
 }
@@ -172,18 +182,16 @@ function useKeyboardArea(active: boolean): CSSProperties | null {
   return area
 }
 
-/** Dove `SheetSave` mette «Salva»: in alto a destra sul telefono (dialog a schermo intero), in basso a destra negli altri (dialog centrato). */
-const SheetSlots = createContext<{ top: HTMLElement | null; bottom: HTMLElement | null }>({ top: null, bottom: null })
+/** Dove `SheetSave` mette «Salva»: in alto a destra nel foglio del modulo. */
+const SheetSlot = createContext<HTMLElement | null>(null)
 
-/** Conferma di un modulo (`<Sheet form>`): nella barra in alto c'è lo spazio per «Salva», nel dialog l'azione è scritta per esteso. */
+/** Conferma di un modulo (`<Sheet form>`): bottone pieno con la spunta nella barra in alto; `label` dice per esteso che cosa fa. */
 export function SheetSave({ label, onClick, disabled, busy }: { label: string; onClick: () => void; disabled?: boolean; busy?: boolean }) {
-  const { top, bottom } = useContext(SheetSlots)
-  const button = (text: string) => (
-    <button type="button" className="btn btn-text" disabled={disabled || busy} onClick={onClick}>
-      {busy && <Spinner size={18} />}{text}
-    </button>
-  )
-  return <>{top && createPortal(button(t('Salva')), top)}{bottom && createPortal(button(label), bottom)}</>
+  const slot = useContext(SheetSlot)
+  return slot && createPortal(
+    <button type="button" className="btn btn-filled mr-2" title={label} disabled={disabled || busy} onClick={onClick}>
+      {busy ? <Spinner size={18} /> : <Check size={18} aria-hidden />}{t('Salva')}
+    </button>, slot)
 }
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]'
@@ -221,14 +229,13 @@ export function useModal(open: boolean, onClose: () => void) {
 }
 
 /**
- * Pannello modale. Sul telefono: `form` = dialog a schermo intero (X, titolo, «Salva»), altrimenti bottom sheet da trascinare.
- * Da 600px in su è sempre un dialog centrato; nei moduli le azioni stanno in basso a destra.
+ * Pannello modale: bottom sheet da trascinare sul telefono, dialog centrato da 600px in su.
+ * Nei moduli (`form`) la barra in alto ha «Annulla» (✕) a sinistra e «Salva» a destra.
  */
 export function Sheet({ open, onClose, title, children, form = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; form?: boolean }) {
   const controls = useDragControls()
   const keyboard = useKeyboardArea(open)
-  const [top, setTop] = useState<HTMLElement | null>(null)
-  const [bottom, setBottom] = useState<HTMLElement | null>(null)
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
   const panel = useModal(open, onClose)
   const titleId = useId()
 
@@ -239,38 +246,30 @@ export function Sheet({ open, onClose, title, children, form = false }: { open: 
           <motion.div className="absolute inset-0 bg-scrim/[.32]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={onClose} />
           <motion.div
             ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
-            className={`relative z-10 flex w-full flex-col overflow-hidden outline-none md:h-auto md:max-h-full md:max-w-[560px] md:rounded-xl md:bg-surface-container-high md:shadow-3 md:[--tf-bg:var(--md-sys-color-surface-container-high)] ${form ? 'h-full bg-surface [--tf-bg:var(--md-sys-color-surface)]' : 'max-h-[92%] rounded-t-xl bg-surface-container-low [--tf-bg:var(--md-sys-color-surface-container-low)]'}`}
-            initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: form ? 80 : '100%', opacity: 0, transition: { duration: 0.2, ease: ACCELERATE } }}
+            className="relative z-10 flex max-h-[92%] w-full flex-col overflow-hidden rounded-t-xl bg-surface-container-low outline-none [--tf-bg:var(--md-sys-color-surface-container-low)] md:max-h-full md:max-w-[560px] md:rounded-xl md:shadow-3"
+            initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '100%', opacity: 0, transition: { duration: 0.2, ease: ACCELERATE } }}
             transition={SPATIAL}
-            drag={form ? false : 'y'} dragControls={controls} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
+            drag="y" dragControls={controls} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, i) => { if (i.offset.y > 120 || i.velocity.y > 600) onClose() }}
           >
-            {form ? (
-              <div className="shrink-0 pt-safe md:pt-0">
-                <div className="flex h-16 items-center gap-1 px-2 md:px-6 md:pt-4">
-                  <button type="button" onClick={onClose} className="icon-btn md:!hidden" aria-label={t('Chiudi')}><X size={24} /></button>
-                  <h2 id={titleId} className="min-w-0 flex-1 truncate text-title-large md:text-headline-small">{title}</h2>
-                  <div ref={setTop} className="md:hidden" />
+            <div className="shrink-0">
+              <div className="flex cursor-grab touch-none justify-center pb-2 pt-4 md:hidden" onPointerDown={(e) => controls.start(e)}><div className="h-1 w-8 rounded-full bg-on-surface-variant/40" /></div>
+              {form ? (
+                <div className="flex min-h-14 items-center gap-1 px-2 pb-1 md:pt-3">
+                  <button type="button" onClick={onClose} className="icon-btn" aria-label={t('Annulla')}><X size={24} /></button>
+                  <h2 id={titleId} className="min-w-0 flex-1 truncate px-2 text-title-large">{title}</h2>
+                  <div ref={setSlot} />
                 </div>
-              </div>
-            ) : (
-              <div className="shrink-0">
-                <div className="flex cursor-grab touch-none justify-center pb-2 pt-4 md:hidden" onPointerDown={(e) => controls.start(e)}><div className="h-1 w-8 rounded-full bg-on-surface-variant/40" /></div>
-                <div className="flex items-center gap-2 pb-2 pl-6 pr-3 md:pt-5">
-                  <h2 id={titleId} className="min-w-0 flex-1 truncate text-title-large md:text-headline-small">{title}</h2>
+              ) : (
+                <div className="flex min-h-14 items-center gap-1 pb-1 pl-6 pr-2 md:pt-3">
+                  <h2 id={titleId} className="min-w-0 flex-1 truncate text-title-large">{title}</h2>
                   <button type="button" onClick={onClose} className="icon-btn" aria-label={t('Chiudi')}><X size={24} /></button>
                 </div>
-              </div>
-            )}
-            <SheetSlots.Provider value={{ top, bottom }}><div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-safe md:px-6"
+              )}
+            </div>
+            <SheetSlot.Provider value={slot}><div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-safe md:px-6"
               // il campo che si sta scrivendo resta in vista quando la tastiera si apre (si aspetta la fine della sua animazione)
-              onFocusCapture={(e) => { const el = e.target as HTMLElement; if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) window.setTimeout(() => el.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 320) }}><div className="pb-6">{children}</div></div></SheetSlots.Provider>
-            {form && (
-              <div className="hidden shrink-0 justify-end gap-2 px-6 pb-6 pt-4 md:flex">
-                <button type="button" className="btn btn-text" onClick={onClose}>{t('Annulla')}</button>
-                <div ref={setBottom} />
-              </div>
-            )}
+              onFocusCapture={(e) => { const el = e.target as HTMLElement; if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) window.setTimeout(() => el.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 320) }}><div className="pb-6">{children}</div></div></SheetSlot.Provider>
           </motion.div>
         </div>
       )}

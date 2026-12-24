@@ -5,7 +5,7 @@ import { monthStart, monthlySeries, round1, starShares, starsSince, timeAgo, yea
 import type { ActivityLog } from '../types'
 import { locale, t } from '../i18n'
 import { useApp } from '../store/AppContext'
-import { MeChip, NotificationBell, SyncPill } from './Chrome'
+import { NotificationBell } from './Chrome'
 import { CommitInput } from './FamilyCard'
 import { MascotPeek } from './Mascots'
 import { askConfirm } from './Confirm'
@@ -99,11 +99,7 @@ export function RankingView() {
       <PageHeader
         title={t('Sfida')}
         subtitle={t('Chi tiene più in ordine la casa?')}
-        right={
-          <div className="flex md:hidden items-center gap-2">
-            <SyncPill /><NotificationBell /><MeChip />
-          </div>
-        }
+        right={<NotificationBell />}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 lg:gap-8 items-start">

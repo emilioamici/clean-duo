@@ -37,6 +37,7 @@
   --md-sys-color-on-success: #ffffff;
   --md-sys-color-success-container: #b6f2a9;
   --md-sys-color-on-success-container: #1d511b;
+  --md-sys-color-warning: #8a5112;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -78,6 +79,7 @@
     --md-sys-color-on-success: #003a05;
     --md-sys-color-success-container: #1d511b;
     --md-sys-color-on-success-container: #b6f2a9;
+    --md-sys-color-warning: #ffb877;
     color-scheme: dark;
   }
 }
@@ -119,5 +121,6 @@
   --md-sys-color-on-success: #003a05;
   --md-sys-color-success-container: #1d511b;
   --md-sys-color-on-success-container: #b6f2a9;
+  --md-sys-color-warning: #ffb877;
   color-scheme: dark;
 }

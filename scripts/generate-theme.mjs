@@ -36,6 +36,7 @@ function roles(dark) {
   const success = TonalPalette.fromInt(Blend.harmonize(argbFromHex(SUCCESS), argbFromHex(SEED)))
   const tones = dark ? [80, 20, 30, 90] : [40, 100, 90, 30]
   ;['success', 'on-success', 'success-container', 'on-success-container'].forEach((n, i) => out.push([n, hexFromArgb(success.tone(tones[i]))]))
+  out.push(['warning', dark ? '#ffb877' : '#8a5112']) // sincronizzazione in corso o modifiche da inviare: lo stesso di Money Duo
   return out
 }
 const block = (sel, dark, pad = '') => `${pad}${sel} {\n${roles(dark).map(([n, v]) => `${pad}  --md-sys-color-${n}: ${v};`).join('\n')}\n${pad}  color-scheme: ${dark ? 'dark' : 'light'};\n${pad}}`

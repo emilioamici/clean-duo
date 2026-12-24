@@ -88,7 +88,7 @@ input, textarea { -webkit-touch-callout: default; }
   .seg { @apply flex overflow-hidden rounded-full border border-outline; }
   .seg-btn { @apply relative flex h-10 min-w-12 flex-auto select-none items-center justify-center gap-2 px-3 text-label-large text-on-surface transition-colors; }
   .seg-btn + .seg-btn { @apply border-l border-outline; }
-  .seg-btn[aria-pressed='true'] { @apply bg-secondary-container text-on-secondary-container; }
+  .seg-btn[aria-pressed='true'], .seg-btn[aria-selected='true'] { @apply bg-secondary-container text-on-secondary-container; }
 
   /* Chip: 32px, angolo 8px; scelto = contenitore secondario */
   .chip { @apply relative inline-flex h-8 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-outline-variant bg-transparent px-4 text-label-large text-on-surface-variant transition-colors; }

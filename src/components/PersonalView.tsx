@@ -8,7 +8,7 @@ import { t } from '../i18n'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { PersonalTask } from '../types'
-import { Fab, MeChip, NotificationBell, SyncPill } from './Chrome'
+import { Fab, NotificationBell } from './Chrome'
 import { Chip, CleanBar, PageHeader, Sheet, SheetSave, TextArea, TextField } from './ui'
 import { SPATIAL } from '../lib/motion'
 import { MascotPeek } from './Mascots'
@@ -280,7 +280,7 @@ export function PersonalView() {
       <PageHeader
         title={t('Reminders')}
         subtitle={t('Solo tuoi, senza stelle')}
-        right={<div className="flex md:hidden items-center gap-2"><SyncPill /><NotificationBell /><MeChip /></div>}
+        right={<NotificationBell />}
       />
 
       {!me ? (
