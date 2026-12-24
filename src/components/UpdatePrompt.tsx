@@ -49,7 +49,7 @@ export function UpdatePrompt() {
   }, [])
   if (!needRefresh || !calm) return null
   return (
-    <div className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-[560px] flex-wrap items-center justify-end gap-x-2 rounded-xs bg-inverse-surface py-1 pl-4 pr-2 text-inverse-on-surface shadow-3 md:bottom-6" role="status" aria-live="polite">
+    <div className="fixed inset-x-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-[560px] flex-wrap items-center justify-end gap-x-2 rounded-xs bg-inverse-surface py-1 pl-4 pr-2 text-inverse-on-surface shadow-3 md:bottom-6" role="status" aria-live="polite">
       <p className="min-w-0 flex-1 whitespace-nowrap py-2.5 text-body-medium">{t('Nuova versione disponibile')}</p>
       <span className="flex">
         <button type="button" className="btn btn-text !text-inverse-on-surface" onClick={() => setNeedRefresh(false)}>{t('Più tardi')}</button>

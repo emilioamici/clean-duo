@@ -5,7 +5,7 @@ const ROLES = [
   'secondary', 'on-secondary', 'secondary-container', 'on-secondary-container',
   'tertiary', 'on-tertiary', 'tertiary-container', 'on-tertiary-container',
   'error', 'on-error', 'error-container', 'on-error-container',
-  'success', 'on-success', 'success-container', 'on-success-container',
+  'success', 'on-success', 'success-container', 'on-success-container', 'warning',
   'surface', 'surface-dim', 'surface-bright',
   'surface-container-lowest', 'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest',
   'on-surface', 'on-surface-variant', 'inverse-surface', 'inverse-on-surface',

@@ -8,7 +8,7 @@ import { t } from '../i18n'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { PersonalTask } from '../types'
-import { Fab, MeChip, NotificationBell, SyncPill } from './Chrome'
+import { Fab, NotificationBell } from './Chrome'
 import { Chip, CleanBar, PageHeader, Sheet, SheetSave, TextArea, TextField } from './ui'
 import { SPATIAL } from '../lib/motion'
 import { MascotPeek } from './Mascots'
@@ -112,7 +112,7 @@ export function Row({ task, onEdit, badge }: { task: PersonalTask; onEdit: () =>
         </button>
       </div>
       <motion.div
-        style={{ x }} className="relative bg-surface-container-low" data-swipe
+        style={{ x }} className="relative bg-surface-container" data-swipe
         drag="x" dragDirectionLock dragMomentum={false} dragConstraints={{ left: -SWIPE_W, right: 0 }} dragElastic={{ left: 0.15, right: 0 }}
         onDragStart={() => { dragged.current = true }}
         onDragEnd={(_, info) => { snap(x.get() < -SWIPE_W / 2 || info.velocity.x < -500); window.setTimeout(() => { dragged.current = false }, 50) }}
@@ -280,7 +280,7 @@ export function PersonalView() {
       <PageHeader
         title={t('Reminders')}
         subtitle={t('Solo tuoi, senza stelle')}
-        right={<div className="flex md:hidden items-center gap-2"><SyncPill /><NotificationBell /><MeChip /></div>}
+        right={<NotificationBell />}
       />
 
       {!me ? (

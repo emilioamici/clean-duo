@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ChevronDown, Star } from 'lucide-react'
+import { Check, ChevronDown, Star } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { nextDue, urgencyOf } from '../lib/clean'
 import { starsSince, weekStart } from '../lib/stats'
@@ -8,7 +8,7 @@ import { inRoom } from '../lib/rooms'
 import { locale, t } from '../i18n'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
-import { Fab, MeChip, NotificationBell, SyncPill } from './Chrome'
+import { Fab, NotificationBell, SettingsButton, SyncButton } from './Chrome'
 import { MascotImg, MascotPeek } from './Mascots'
 import { RoomIcon } from './icons'
 import { TaskRow } from './TaskRow'
@@ -124,11 +124,8 @@ export function TodayView() {
       <PageHeader
         title={me ? t('Ciao {name}!', { name: me.name }) : t('Oggi')}
         subtitle={today}
-        right={
-          <div className="flex md:hidden items-center gap-2">
-            <SyncPill /><NotificationBell /><MeChip />
-          </div>
-        }
+        brand={<MascotImg kind="pair" className="h-11 w-auto" />}
+        right={<><SyncButton /><NotificationBell /><SettingsButton /></>}
       />
 
       <MonthWinnerBanner />
@@ -136,6 +133,16 @@ export function TodayView() {
       <div className="grid grid-cols-1 lg:grid-cols-12 lg:gap-8 items-start">
         {/* Colonna Principale: Filtri e Azioni */}
         <div className="lg:col-span-7 xl:col-span-8 space-y-4">
+          <Segmented<Filter>
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { id: 'todo', label: t('Da fare') },
+              { id: 'next', label: t('Prossime') },
+              { id: 'all', label: t('Tutte') },
+            ]}
+          />
+
           {/* Card obiettivo mostrata in testa su schermi compatti */}
           <div className="lg:hidden">
             <MascotPeek kind="mochi">
@@ -145,24 +152,11 @@ export function TodayView() {
 
           {runningTasks.length > 0 && <RunningPanel tasks={runningTasks} />}
 
-          <div>
-            <Segmented<Filter>
-              value={filter}
-              onChange={setFilter}
-              options={[
-                { id: 'todo', label: t('Da fare') },
-                { id: 'next', label: t('Prossime') },
-                { id: 'all', label: t('Tutte') },
-              ]}
-            />
-          </div>
-
-          {/* tab secondarie: testo e una sottolineatura sulla voce attiva */}
-          <div role="tablist" className="-mx-4 flex overflow-x-auto border-b border-outline-variant px-2 md:-mx-6 md:px-4 xl:mx-0 xl:px-0">
+          {/* stanze: stesso selettore, scorre di lato */}
+          <div role="tablist" aria-label={t('Stanze')} className="seg overflow-x-auto">
             {[{ id: 'all', name: t('Tutte le stanze'), icon: null as string | null }, ...db.rooms.map((r) => ({ id: r.id, name: r.name, icon: r.icon }))].map((r) => (
-              <button key={r.id} role="tab" aria-selected={room === r.id} onClick={() => setRoom(r.id)}
-                className={`-mb-px flex h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 text-title-small transition-colors ${room === r.id ? 'border-primary text-on-surface' : 'border-transparent text-on-surface-variant'}`}>
-                {r.icon && <RoomIcon name={r.icon} size={18} />}{r.name}
+              <button key={r.id} role="tab" aria-selected={room === r.id} onClick={() => setRoom(r.id)} data-inset-focus className="seg-btn !flex-none whitespace-nowrap !px-3.5">
+                {room === r.id ? <Check size={18} aria-hidden /> : r.icon && <RoomIcon name={r.icon} size={18} />}{r.name}
               </button>
             ))}
           </div>

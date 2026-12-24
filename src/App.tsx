@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BottomNav, Celebration, NavDrawer, NavRail, NotificationCenter, Snackbars } from './components/Chrome'
 import { ConfirmHost } from './components/Confirm'
 import { ACCELERATE, DECELERATE } from './lib/motion'
@@ -24,7 +24,18 @@ export default function App() {
   // prima pagina: accesso con Google (o demo se scelta); sessione scaduta -> riaccesso
   const gate: 'login' | 'reconnect' | null = mode === 'demo' ? (demoSkipped ? null : 'login') : status === 'auth' && !offlineSkipped ? 'reconnect' : null
   const scroller = useRef<HTMLDivElement>(null)
-  useEffect(() => { scroller.current?.scrollTo({ top: 0 }) }, [tab, roomId])
+  // telefono: scorrendo in giù la barra in basso e il «+» si nascondono, risalendo (o cambiando scheda) tornano
+  const [navHidden, setNavHidden] = useState(false)
+  const lastY = useRef(0)
+  const onScroll = () => {
+    const el = scroller.current
+    if (!el) return
+    const y = Math.max(0, Math.min(el.scrollTop, el.scrollHeight - el.clientHeight)) // senza il rimbalzo di iOS
+    if (Math.abs(y - lastY.current) <= 6 && y >= 80) return
+    setNavHidden(y >= 80 && y > lastY.current)
+    lastY.current = y
+  }
+  useEffect(() => { scroller.current?.scrollTo({ top: 0 }); lastY.current = 0; setNavHidden(false) }, [tab, roomId])
 
   return (
     <MotionConfig reducedMotion="user">
@@ -41,8 +52,8 @@ export default function App() {
           <NavRail />
           <NavDrawer />
 
-          <main className="relative h-full min-w-0 flex-1 overflow-hidden bg-surface">
-            <div ref={scroller} className="h-full overflow-y-auto overscroll-contain px-4 pb-40 md:px-6 md:pb-8">
+          <main data-nav-hidden={navHidden || undefined} className="relative h-full min-w-0 flex-1 overflow-hidden bg-surface">
+            <div ref={scroller} onScroll={onScroll} className="h-full overflow-y-auto overscroll-contain px-4 pb-40 md:px-6 md:pb-8">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={tab}
