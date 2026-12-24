@@ -35,7 +35,7 @@ function run(body) {
 }
 
 /** Aspetta che l'app sia aperta (dentro la casa, non nella prima pagina). Sul telefono la barra laterale c'è ma è nascosta. */
-const ready = (page) => page.getByRole('button', { name: /^(Sincronizza|Sync)$/ }).filter({ visible: true }).first().waitFor()
+const ready = (page) => page.getByRole('button', { name: /^(Sincronizza|Sync):/ }).filter({ visible: true }).first().waitFor()
 
 /** Il pulsante di una scheda nella barra di navigazione visibile (in basso sul telefono, laterale su tablet e desktop). */
 const tab = (page, name) => page.getByRole('navigation').filter({ visible: true }).getByRole('button', { name, exact: true })

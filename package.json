@@ -2,7 +2,7 @@
   "name": "clean-duo",
   "private": true,
   "license": "MIT",
-  "version": "2.0.75",
+  "version": "2.0.76",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,7 @@
     "theme": "node scripts/generate-theme.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/roboto": "^5.3.1",
+    "@fontsource-variable/google-sans-flex": "^5.3.5",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",

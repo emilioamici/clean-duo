@@ -14,7 +14,7 @@ const SURFACES = ['surface', 'surface-container-lowest', 'surface-container-low'
 const TEXT: Array<[string, string]> = [
   ...['primary', 'secondary', 'tertiary', 'error', 'success'].flatMap((r): Array<[string, string]> => [[`on-${r}`, r], [`on-${r}-container`, `${r}-container`]]),
   ['inverse-on-surface', 'inverse-surface'], ['inverse-primary', 'inverse-surface'],
-  ...SURFACES.flatMap((s): Array<[string, string]> => ['on-surface', 'on-surface-variant', 'primary', 'secondary', 'tertiary', 'error', 'success'].map((t) => [t, s])),
+  ...SURFACES.flatMap((s): Array<[string, string]> => ['on-surface', 'on-surface-variant', 'primary', 'secondary', 'tertiary', 'error', 'success', 'warning'].map((t) => [t, s])),
 ]
 
 describe('tema Material 3', () => {

@@ -1,12 +1,14 @@
 import { BellRing, ChevronRight, Zap, Cloud, CloudOff, Database, Info, LogOut, Megaphone, Palette, RefreshCw, RotateCcw, ShieldCheck, UserRound, Users } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { brokerAvailable } from '../services/broker'
 import { pushConfigured } from '../services/push'
 import { THEME_NAME } from '../lib/theme'
 import { timeAgo } from '../lib/stats'
 import { LANG_NAME, getLangPref, t, useLang } from '../i18n'
 import { useApp } from '../store/AppContext'
-import { MeChip, NotificationBell, SyncPill } from './Chrome'
+import { NotificationBell } from './Chrome'
+import { useUi } from '../store/UiContext'
+import { loadOpen, saveOpen, takeTarget, type SectionId } from '../lib/settingsSections'
 import { AppearanceCard } from './AppearanceCard'
 import { MascotPeek } from './Mascots'
 import { FamilyCard } from './FamilyCard'
@@ -21,10 +23,6 @@ import { askConfirm } from './Confirm'
 
 const ABOUT_ICONS: Record<AboutLinkId, typeof LinkedinFilled> = { linkedin: LinkedinFilled, instagram: InstagramOutline }
 
-type SectionId = 'look' | 'house' | 'drive' | 'notif' | 'auto' | 'data' | 'about'
-const OPEN_KEY = 'cleanduo:settingsOpen'
-const loadOpen = (): Partial<Record<SectionId, boolean>> => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}') } catch { return {} } }
-
 async function run(fn: () => Promise<unknown>, setBusy: (b: boolean) => void, notify: (m: string) => void) {
   setBusy(true)
   try { await fn() } catch (e) { notify(e instanceof Error ? e.message : t('Operazione non riuscita')) } finally { setBusy(false) }
@@ -35,7 +33,11 @@ export function SettingsView() {
   const app = useApp()
   const { db, mode, user, status, prefs } = app
   const [open, setOpen] = useState(loadOpen)
-  const flip = (k: SectionId) => setOpen((o) => { const n = { ...o, [k]: !o[k] }; try { localStorage.setItem(OPEN_KEY, JSON.stringify(n)) } catch { /* noop */ } return n })
+  const { setTab } = useUi()
+  const drive = useRef<HTMLDivElement>(null)
+  // dal simbolo di sincronizzazione in alto si arriva qui con la sezione già aperta: la si porta in vista a transizione finita
+  useEffect(() => { if (takeTarget() === 'drive') window.setTimeout(() => drive.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400) }, [])
+  const flip = (k: SectionId) => setOpen((o) => { const n = { ...o, [k]: !o[k] }; saveOpen(n); return n })
   const notifOn = prefs.systemNotif || prefs.pushEnabled
   const syncLabel = { demo: t('Demo locale'), idle: t('Sincronizzato'), syncing: t('Sync…'), offline: t('Offline'), auth: t('Riconnetti'), error: t('Errore') }[status]
 
@@ -43,12 +45,8 @@ export function SettingsView() {
     <div>
       <PageHeader
         title={t('Impostazioni')}
-        subtitle={t('Casa, membri e sincronizzazione')}
-        right={
-          <div className="flex md:hidden items-center gap-2">
-            <SyncPill /><NotificationBell /><MeChip />
-          </div>
-        }
+        onBack={() => setTab('today')}
+        right={<NotificationBell />}
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">
@@ -69,9 +67,11 @@ export function SettingsView() {
         </div>
 
         <div className="space-y-4">
-          <Accordion title={t('Sincronizzazione e account')} icon={<Cloud size={20} />} open={!!open.drive} onToggle={() => flip('drive')} summary={`${syncLabel}${user?.email ? ` · ${user.email}` : ''}`}>
-            <DriveSection />
-          </Accordion>
+          <div ref={drive}>
+            <Accordion title={t('Sincronizzazione e account')} icon={<Cloud size={20} />} open={!!open.drive} onToggle={() => flip('drive')} summary={`${syncLabel}${user?.email ? ` · ${user.email}` : ''}`}>
+              <DriveSection />
+            </Accordion>
+          </div>
 
           <Accordion title={t('Automazioni')} icon={<Zap size={20} />} open={!!open.auto} onToggle={() => flip('auto')}
             summary={(db.automations?.length ?? 0) > 0 ? t('{n} dispositivi collegati', { n: db.automations!.length }) : t('Collega i dispositivi di casa')}>
