@@ -44,7 +44,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: `${base}index.html`,
-        navigateFallbackDenylist: [/privacy\.html$/],
+        navigateFallbackDenylist: [/(privacy|info|termini)\.html$/],
         importScripts: ['push-sw.js'],
       },
     }),

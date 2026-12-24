@@ -27,10 +27,11 @@ jobs:
 
       - run: npm ci
 
-      # Il base path (/<nome-repo>/) viene calcolato in vite.config.ts da GITHUB_REPOSITORY.
+      # L'app sta sul dominio clean-duo.duoapps.it (impostato in Settings → Pages, senza file CNAME): base path "/".
       # Le credenziali Google sono facoltative: si possono anche inserire dall'app (Impostazioni).
       - run: npm run build
         env:
+          VITE_BASE: /
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
           VITE_GOOGLE_API_KEY: ${{ vars.VITE_GOOGLE_API_KEY }}
           VITE_GOOGLE_APP_ID: ${{ vars.VITE_GOOGLE_APP_ID }}
