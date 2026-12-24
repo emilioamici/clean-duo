@@ -13,12 +13,19 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
-    version: '2.0.74', date: '2026-12-24',
+    version: '2.0.76', date: '2026-12-24',
     title: { it: 'Stesso stile di Money Duo', en: 'Same style as Money Duo' },
     items: [
       { it: 'Clean Duo e Money Duo ora si assomigliano: carattere Google Sans Flex, arancio più acceso, schede senza ombra, selettori con la spunta e campi di testo con il bordo.', en: 'Clean Duo and Money Duo now look alike: Google Sans Flex typeface, brighter orange, cards without shadows, selectors with a check mark and outlined text fields.' },
       { it: 'Sul telefono la barra in basso e il «+» si nascondono scorrendo in giù e tornano risalendo.', en: 'On phones, the bottom bar and the “+” button hide as you scroll down and come back as you scroll up.' },
       { it: 'Nella modalità scura le voci scelte e i pulsanti secondari hanno un tono marrone; gli sfondi restano neri e antracite.', en: 'In dark mode, selected items and secondary buttons have a brown tone; backgrounds stay black and charcoal.' },
+    ],
+  },
+  {
+    version: '2.0.75', date: '2026-12-24',
+    title: { it: 'Indirizzo invariato per ora', en: 'Address unchanged for now' },
+    items: [
+      { it: 'Il passaggio a clean-duo.duoapps.it è rimandato finché l’indirizzo non è attivo: l’app resta su quello di GitHub e si apre normalmente.', en: 'The move to clean-duo.duoapps.it is postponed until that address is live: the app stays on the GitHub address and opens normally.' },
     ],
   },
   {

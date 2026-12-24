@@ -53,7 +53,7 @@ Un nuovo script va aggiunto all'elenco nel job `e2e` di `.github/workflows/ci.ym
 2. Fai push su `main`: il workflow `.github/workflows/deploy.yml` esegue build e deploy.
 3. Il `base` path (`/<nome-repo>/`) è calcolato automaticamente da `vite.config.ts` (override con la variabile `VITE_BASE`).
 4. L'app sarà su `https://<tuo-utente>.github.io/<nome-repo>/`.
-   **Dominio personalizzato (clean-duo.duoapps.it):** si imposta in *Settings → Pages → Custom domain* (nessun file `CNAME` nel repo) e `deploy.yml` costruisce con `VITE_BASE=/`. Serve un record DNS CNAME `clean-duo` → `<tuo-utente>.github.io` (zona Cloudflare); poi *Enforce HTTPS* e aggiorna origini OAuth, referrer della chiave API e `ALLOWED_ORIGINS` del Worker (tenendo anche le vecchie).
+   **Dominio personalizzato (clean-duo.duoapps.it):** si imposta in *Settings → Pages → Custom domain* (nessun file `CNAME` nel repo) e si imposta la variabile Actions `VITE_BASE=/` (vuota = `/<nome-repo>/`, indirizzo github.io). Serve un record DNS CNAME `clean-duo` → `<tuo-utente>.github.io` (zona Cloudflare); poi *Enforce HTTPS* e aggiorna origini OAuth, referrer della chiave API e `ALLOWED_ORIGINS` del Worker (tenendo anche le vecchie).
 5. *(Facoltativo)* In **Settings → Secrets and variables → Actions → Variables** crea `VITE_GOOGLE_CLIENT_ID`,
    `VITE_GOOGLE_API_KEY`, `VITE_GOOGLE_APP_ID` per averle già precompilate nella build.
    Sono identificativi pubblici (finiscono comunque nel JavaScript), non segreti.
