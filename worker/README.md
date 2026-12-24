@@ -119,7 +119,7 @@ Il Worker fa da intermediario OAuth: conserva il token di rinnovo e l'app ottien
 
 **1. Google Cloud Console**
 1. **Pubblica l'app**: *Google Auth Platform → Pubblico* → **Pubblica app** (*In produzione*). In *Testing* Google fa scadere i token di rinnovo dopo **7 giorni**. Con il solo scope `drive.file` non serve la verifica.
-2. **URI di reindirizzamento**: nel tuo ID client OAuth aggiungi `https://cleanduo-push.<tuo-nome>.workers.dev/auth/callback` (l'indirizzo del Worker + `/auth/callback`).
+2. **URI di reindirizzamento**: nel tuo ID client OAuth aggiungi `https://cleanduo-push.<tuo-nome>.workers.dev/auth/callback` (l'indirizzo del Worker + `/auth/callback`). Se dai al Worker un dominio personalizzato (Cloudflare → Worker → *Domains*, per esempio `clean-duo-api.duoapps.it`), aggiungi anche `https://clean-duo-api.duoapps.it/auth/callback`, metti il dominio dell'app in `ALLOWED_ORIGINS` e usa il nuovo indirizzo in `VITE_PUSH_URL`.
 3. **Client secret**: copialo dalla stessa pagina. Non incollarlo in chat né nel repository.
 
 **2. Worker**
