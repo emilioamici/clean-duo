@@ -37,7 +37,7 @@ export function Fab({ label, onClick }: { label: string; onClick: () => void }) 
       <AnimatePresence>
         {open && <motion.div key="dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-auto absolute inset-0 bg-scrim/[.32] md:hidden" onClick={() => setOpen(false)} />}
       </AnimatePresence>
-      <div className="pointer-events-none absolute right-4 flex flex-col items-end gap-2 md:hidden" style={{ bottom: 'calc(5rem + env(safe-area-inset-bottom))' }}>
+      <div className="fab-stack pointer-events-none absolute right-4 flex flex-col items-end gap-2 md:hidden" style={{ bottom: 'calc(6rem + env(safe-area-inset-bottom))' }}>
         <AnimatePresence>
           {open && items.map((it, i) => (
             <motion.button key={it.id} type="button" style={{ transformOrigin: 'bottom right' }} initial={{ opacity: 0, scale: 0.6, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.7, y: 12, transition: { duration: 0.15, ease: ACCELERATE } }} transition={{ ...SPATIAL_FAST, delay: (items.length - 1 - i) * 0.04 }}
@@ -88,7 +88,7 @@ function Destination({ label, icon: Icon, count, active, group, onClick, classNa
         <Icon size={24} strokeWidth={active ? 2.5 : 2} className={`relative ${active ? 'text-on-secondary-container' : 'text-on-surface-variant'}`} />
         {count > 0 && <span className="badge absolute left-9 top-0">{count}</span>}
       </span>
-      <span className={`text-label-medium ${active ? 'text-secondary' : 'text-on-surface-variant'}`}>{label}</span>
+      <span className={`text-label-medium ${active ? 'font-bold text-on-surface' : 'text-on-surface-variant'}`}>{label}</span>
     </button>
   )
 }
@@ -98,8 +98,8 @@ export function BottomNav() {
   const { tab, setTab } = useUi()
   const items = useDestinations()
   return (
-    <nav className="absolute inset-x-0 bottom-0 z-40 bg-surface-container pb-safe md:hidden">
-      <div className="flex h-16 items-stretch px-2">
+    <nav className="nav-bar absolute inset-x-0 bottom-0 z-40 bg-surface-container pb-safe md:hidden">
+      <div className="flex h-20 items-stretch px-2">
         {items.map((d) => <Destination key={d.id} {...d} active={tab === d.id} group="nav-bar" onClick={() => setTab(d.id)} className="min-w-12 flex-1" />)}
       </div>
     </nav>
@@ -290,7 +290,7 @@ export function Snackbars({ aboveNav = true }: { aboveNav?: boolean }) {
   const bar = 'pointer-events-auto flex min-h-12 w-full max-w-[560px] items-center gap-3 rounded-xs bg-inverse-surface px-4 text-body-medium text-inverse-on-surface shadow-3'
   return (
     // sul telefono sta sopra la navigation bar e il FAB
-    <div role="status" aria-live="polite" className={`pointer-events-none fixed inset-x-4 z-[70] flex flex-col items-center gap-2 md:bottom-6 ${aboveNav ? 'bottom-[calc(9.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'}`}>
+    <div role="status" aria-live="polite" className={`pointer-events-none fixed inset-x-4 z-[70] flex flex-col items-center gap-2 md:bottom-6 ${aboveNav ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'}`}>
       <AnimatePresence>
         {toastNotif && (
           <motion.div key="notif" {...motionProps} className={bar}>

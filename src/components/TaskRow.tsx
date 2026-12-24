@@ -18,7 +18,7 @@ import { Avatar, Stars } from './ui'
 
 const URGENCY_STYLE: Record<Urgency, string> = {
   overdue: 'bg-error-container text-on-error-container',
-  today: 'bg-primary-container text-on-primary-container',
+  today: 'bg-secondary-container text-on-secondary-container',
   soon: 'bg-tertiary-container text-on-tertiary-container',
   later: 'bg-surface-container-highest text-on-surface-variant',
 }
@@ -90,7 +90,7 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
           else snap(sx.get() < -SWIPE_W / 2 || info.velocity.x < -500)
           window.setTimeout(() => { dragged.current = false }, 50)
         }}
-        className="relative bg-surface-container-low" data-swipe
+        className="relative bg-surface-container" data-swipe
       >
       <div className="flex items-center gap-3 p-3">
       <button className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-expanded={expanded} onClick={guard(() => setExpanded((e) => !e))}>

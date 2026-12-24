@@ -9,7 +9,7 @@ const SUCCESS = '#23764B' // colore esteso (non fa parte dei ruoli M3): «fatto�
 
 // la libreria ha import senza estensione che Node da solo non risolve: la carica Vite
 const server = await createServer({ configFile: false, logLevel: 'error', optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, ws: false }, ssr: { noExternal: true } })
-const { Hct, SchemeTonalSpot, TonalPalette, Blend, argbFromHex, hexFromArgb } = await server.ssrLoadModule('@material/material-color-utilities')
+const { Hct, SchemeTonalSpot, SchemeFidelity, TonalPalette, Blend, argbFromHex, hexFromArgb } = await server.ssrLoadModule('@material/material-color-utilities')
 
 const ROLES = [
   'primary', 'onPrimary', 'primaryContainer', 'onPrimaryContainer', 'inversePrimary',
@@ -25,11 +25,13 @@ const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 
 function roles(dark) {
   const scheme = new SchemeTonalSpot(Hct.fromInt(argbFromHex(SEED)), dark, 0)
-  const out = ROLES.map((r) => [kebab(r), hexFromArgb(scheme[r])])
+  // l'arancio (primary) viene dallo schema «Fidelity», che nel container tiene il colore del brand; come in Money Duo
+  const brand = new SchemeFidelity(Hct.fromInt(argbFromHex(SEED)), dark, 0)
+  const out = ROLES.map((r) => [kebab(r), hexFromArgb((/primary/i.test(r) ? brand : scheme)[r])])
   if (dark) {
-    // nello scuro sfondi, superfici, bordi e contenitori secondari sono neri e grigi neutri (non bruni): stessi toni M3, senza tinta
+    // nello scuro sfondi, superfici e bordi sono neri e grigi neutri (non bruni): stessi toni M3, senza tinta
     const grey = TonalPalette.fromHueAndChroma(0, 0)
-    for (const role of out) if (/surface|outline|secondary-container/.test(role[0])) role[1] = hexFromArgb(grey.tone(Hct.fromInt(argbFromHex(role[1])).tone))
+    for (const role of out) if (/surface|outline/.test(role[0])) role[1] = hexFromArgb(grey.tone(Hct.fromInt(argbFromHex(role[1])).tone))
   }
   const success = TonalPalette.fromInt(Blend.harmonize(argbFromHex(SUCCESS), argbFromHex(SEED)))
   const tones = dark ? [80, 20, 30, 90] : [40, 100, 90, 30]

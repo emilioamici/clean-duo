@@ -112,7 +112,7 @@ export function Row({ task, onEdit, badge }: { task: PersonalTask; onEdit: () =>
         </button>
       </div>
       <motion.div
-        style={{ x }} className="relative bg-surface-container-low" data-swipe
+        style={{ x }} className="relative bg-surface-container" data-swipe
         drag="x" dragDirectionLock dragMomentum={false} dragConstraints={{ left: -SWIPE_W, right: 0 }} dragElastic={{ left: 0.15, right: 0 }}
         onDragStart={() => { dragged.current = true }}
         onDragEnd={(_, info) => { snap(x.get() < -SWIPE_W / 2 || info.velocity.x < -500); window.setTimeout(() => { dragged.current = false }, 50) }}

@@ -60,12 +60,13 @@ export function Spinner({ size = 20 }: { size?: number }) {
   )
 }
 
-/** Una sola scelta tra 2–5 voci: gruppo di bottoni connessi (il «segmented button» di M3 Expressive). */
+/** Una sola scelta tra 2–5 voci: segmented button, con la spunta sulla scelta. */
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex gap-0.5" role="group">
+    <div className="seg" role="group">
       {options.map((o) => (
-        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)} className="group-btn">
+        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)} data-inset-focus className="seg-btn">
+          {value === o.id && <Check size={18} aria-hidden className="shrink-0" />}
           <span className="truncate">{o.label}</span>
         </button>
       ))}
@@ -95,7 +96,7 @@ function FieldShell({ id, label, helper, error, className = '', children }: Fiel
   )
 }
 
-/** Campo di testo «filled» con etichetta che sale e testo d'aiuto o d'errore sotto. `placeholder` si vede solo a campo attivo. */
+/** Campo di testo «outlined» con etichetta che sale e testo d'aiuto o d'errore sotto. `placeholder` si vede solo a campo attivo. */
 export function TextField({ label, helper, error, code, className, ...rest }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
   const auto = useId(); const id = rest.id ?? auto
   return (
@@ -238,7 +239,7 @@ export function Sheet({ open, onClose, title, children, form = false }: { open: 
           <motion.div className="absolute inset-0 bg-scrim/[.32]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={onClose} />
           <motion.div
             ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
-            className={`relative z-10 flex w-full flex-col overflow-hidden outline-none md:h-auto md:max-h-full md:max-w-[560px] md:rounded-xl md:bg-surface-container-high md:shadow-3 ${form ? 'h-full bg-surface' : 'max-h-[92%] rounded-t-xl bg-surface-container-low'}`}
+            className={`relative z-10 flex w-full flex-col overflow-hidden outline-none md:h-auto md:max-h-full md:max-w-[560px] md:rounded-xl md:bg-surface-container-high md:shadow-3 md:[--tf-bg:var(--md-sys-color-surface-container-high)] ${form ? 'h-full bg-surface [--tf-bg:var(--md-sys-color-surface)]' : 'max-h-[92%] rounded-t-xl bg-surface-container-low [--tf-bg:var(--md-sys-color-surface-container-low)]'}`}
             initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: form ? 80 : '100%', opacity: 0, transition: { duration: 0.2, ease: ACCELERATE } }}
             transition={SPATIAL}
             drag={form ? false : 'y'} dragControls={controls} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
@@ -261,7 +262,7 @@ export function Sheet({ open, onClose, title, children, form = false }: { open: 
                 </div>
               </div>
             )}
-            <SheetSlots.Provider value={{ top, bottom }}><div className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-safe md:px-6"
+            <SheetSlots.Provider value={{ top, bottom }}><div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-safe md:px-6"
               // il campo che si sta scrivendo resta in vista quando la tastiera si apre (si aspetta la fine della sua animazione)
               onFocusCapture={(e) => { const el = e.target as HTMLElement; if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) window.setTimeout(() => el.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 320) }}><div className="pb-6">{children}</div></div></SheetSlots.Provider>
             {form && (
@@ -302,7 +303,7 @@ export function Accordion({ title, summary, icon, open, onToggle, children }: {
   return (
     <section className="card overflow-hidden" data-open={open || undefined}>
       <button type="button" onClick={onToggle} aria-expanded={open} data-inset-focus className="flex min-h-[4.5rem] w-full items-center gap-4 rounded-md px-4 py-3 text-left">
-        <span className="text-on-surface-variant">{icon}</span>
+        <span className="text-primary">{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-title-medium">{title}</span>
           {summary && !open && <span className="block truncate text-body-medium text-on-surface-variant">{summary}</span>}

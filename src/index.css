@@ -48,7 +48,7 @@ input, textarea { -webkit-touch-callout: default; }
 
 @layer components {
   /* Contenitori */
-  .card { @apply rounded-md bg-surface-container-low shadow-1; }
+  .card { @apply rounded-md bg-surface-container; --tf-bg: var(--md-sys-color-surface-container); }
   .card-filled { @apply rounded-md bg-surface-container-highest; }
   .card-outlined { @apply rounded-md border border-outline-variant; }
   .notice { @apply rounded-md bg-secondary-container p-3 text-body-medium text-on-secondary-container; }
@@ -56,7 +56,7 @@ input, textarea { -webkit-touch-callout: default; }
   .notice-success { @apply rounded-md bg-success-container p-3 text-body-medium text-on-success-container; }
   .section-label { @apply mb-2 mt-5 block text-label-large text-on-surface-variant; }
   .badge { @apply inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 text-label-small text-on-error; }
-  .icon-tile { @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container; }
+  .icon-tile { @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container; }
 
   /* Bottoni: alti 40px (`btn-large` 56px). Alla pressione l'angolo si stringe, come in M3 Expressive. */
   .btn { @apply relative inline-flex h-10 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-label-large;
@@ -84,12 +84,11 @@ input, textarea { -webkit-touch-callout: default; }
 
   .fab { @apply relative inline-flex h-14 select-none items-center justify-center gap-3 rounded-lg bg-primary-container text-label-large text-on-primary-container shadow-3; }
 
-  /* Gruppo di bottoni connessi (in M3 Expressive ha preso il posto del segmented button): 2px tra l'uno e l'altro, angoli interni 8px, scelto = tondo */
-  .group-btn { @apply relative flex h-10 min-w-12 flex-auto select-none items-center justify-center gap-1.5 rounded-sm bg-secondary-container px-3 text-label-large text-on-secondary-container;
-    transition: border-radius var(--md-sys-motion-spring-fast-spatial), background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
-  .group-btn:first-child { border-top-left-radius: 1.25rem; border-bottom-left-radius: 1.25rem; }
-  .group-btn:last-child { border-top-right-radius: 1.25rem; border-bottom-right-radius: 1.25rem; }
-  .group-btn[aria-pressed='true'] { @apply bg-secondary text-on-secondary; border-radius: 1.25rem; }
+  /* Segmented button: contorno unico, segmenti divisi da una linea; scelto = contenitore secondario con la spunta */
+  .seg { @apply flex overflow-hidden rounded-full border border-outline; }
+  .seg-btn { @apply relative flex h-10 min-w-12 flex-auto select-none items-center justify-center gap-2 px-3 text-label-large text-on-surface transition-colors; }
+  .seg-btn + .seg-btn { @apply border-l border-outline; }
+  .seg-btn[aria-pressed='true'] { @apply bg-secondary-container text-on-secondary-container; }
 
   /* Chip: 32px, angolo 8px; scelto = contenitore secondario */
   .chip { @apply relative inline-flex h-8 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-outline-variant bg-transparent px-4 text-label-large text-on-surface-variant transition-colors; }
@@ -101,25 +100,30 @@ input, textarea { -webkit-touch-callout: default; }
   .option { @apply relative flex w-full items-center gap-3 rounded-md border border-outline-variant p-3 text-left text-on-surface transition-colors; }
   .option-selected { @apply border-transparent bg-secondary-container text-on-secondary-container; }
 
-  /* Campo di testo «filled»: l'etichetta sta al posto del testo e sale quando il campo è attivo o pieno */
+  /* Campo di testo «outlined»: l'etichetta sta al posto del testo e sale sul bordo quando il campo è attivo o pieno.
+     `--tf-bg` è lo sfondo su cui sta il campo: l'etichetta ci interrompe il bordo. */
   .tf { @apply relative block; }
-  .tf-input { @apply block h-14 w-full appearance-none rounded-none rounded-t-xs border-0 border-b border-on-surface-variant bg-surface-container-highest px-4 pb-2 pt-6 text-body-large text-on-surface outline-none; caret-color: var(--md-sys-color-primary);
-    transition: background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard), box-shadow var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
+  .tf-input { @apply block h-14 w-full appearance-none rounded-xs border border-outline bg-transparent px-4 py-4 text-body-large text-on-surface outline-none; caret-color: var(--md-sys-color-primary);
+    transition: border-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard), box-shadow var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
   textarea.tf-input { @apply h-auto min-h-[6rem] resize-y; }
   .tf-input::placeholder { color: transparent; transition: color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
   .tf-input:focus::placeholder { color: var(--md-sys-color-on-surface-variant); }
-  @media (hover: hover) { .tf-input:hover:not(:disabled) { @apply border-on-surface; background-image: linear-gradient(color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) 0 0); } }
-  .tf-input:focus { border-color: var(--md-sys-color-primary); box-shadow: inset 0 -2px 0 var(--md-sys-color-primary); background-image: none; }
-  .tf-label { @apply pointer-events-none absolute left-4 right-4 top-2 z-10 truncate text-body-small text-on-surface-variant; transform-origin: left top;
+  @media (hover: hover) { .tf-input:hover:not(:disabled) { @apply border-on-surface; } }
+  .tf .tf-input:focus { border-color: var(--md-sys-color-primary); box-shadow: inset 0 0 0 1px var(--md-sys-color-primary); }
+  .tf-label { @apply pointer-events-none absolute -top-2 left-3 z-10 truncate rounded-xs px-1 text-body-small text-on-surface-variant; max-width: calc(100% - 1.5rem); transform-origin: left top; background-color: var(--tf-bg, var(--md-sys-color-surface));
     transition: transform var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-emphasized), color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
-  .tf-input:placeholder-shown:not(:focus) ~ .tf-label { transform: translateY(0.65rem) scale(1.3333); }
+  .tf-input:placeholder-shown:not(:focus) ~ .tf-label { max-width: calc((100% - 1.5rem) * 0.75); background-color: transparent; transform: translateY(1.58rem) scale(1.3333); }
   .tf-input:focus ~ .tf-label { @apply text-primary; }
-  .tf-nolabel .tf-input { @apply py-4; }
   .tf-nolabel .tf-input::placeholder { color: var(--md-sys-color-on-surface-variant); }
   .tf-help { @apply mt-1 px-4 text-body-small text-on-surface-variant; }
-  .tf-error .tf-input { @apply border-error; }
+  .tf-error .tf-input, .tf-error .tf-input:focus { @apply border-error; }
+  .tf-error .tf-input:focus { box-shadow: inset 0 0 0 1px var(--md-sys-color-error); }
   .tf-error .tf-label, .tf-error .tf-help { @apply text-error; }
-  .tf-input:disabled { @apply border-on-surface/[.38] bg-on-surface/[.04] text-on-surface/[.38]; }
+  .tf-input:disabled { @apply border-on-surface/[.12] text-on-surface/[.38]; }
+  /* Barra in basso e «+»: escono dallo schermo scorrendo in giù, tornano risalendo (attributo messo da App.tsx) */
+  .nav-bar, .fab-stack { transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized); }
+  [data-nav-hidden] .nav-bar:not(:focus-within) { transform: translateY(100%); }
+  [data-nav-hidden] .fab-stack:not(:focus-within) { transform: translateY(calc(5rem + env(safe-area-inset-bottom))); }
   .tf-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 }
 
@@ -143,6 +147,6 @@ input, textarea { -webkit-touch-callout: default; }
   .broom-sweep, .cat-bob, .md-spinner circle { animation: none; }
   .md-spinner { animation-duration: 3s; }
   .md-spinner circle { stroke-dasharray: 60 100; }
-  .btn, .icon-btn, .tf-label { transition-property: color, background-color; }
+  .btn, .icon-btn, .tf-label, .nav-bar, .fab-stack { transition-property: color, background-color; }
   .btn:active, .icon-btn:active { border-radius: var(--md-sys-shape-corner-full); }
 }

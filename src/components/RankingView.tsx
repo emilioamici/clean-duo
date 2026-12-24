@@ -160,7 +160,7 @@ export function RankingView() {
           {/* il premio del mese: la scheda mostra il premio e chi è in testa; si apre per scegliere emoji e nome */}
           <div className="card">
             <button type="button" data-inset-focus className="flex w-full items-center gap-4 rounded-md p-4 text-left" aria-expanded={prizeOpen} onClick={() => flip('prize')}>
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary-container text-headline-medium">{db.settings.prizeEmoji || '🏆'}</span>
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-secondary-container text-headline-medium">{db.settings.prizeEmoji || '🏆'}</span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 text-label-medium text-on-surface-variant"><Gift size={13} /> {t('Premio del mese')}</span>
                 <span className="block font-medium">{db.settings.prize || t('Scegli il premio per il vincitore')}</span>
