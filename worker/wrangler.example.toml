@@ -5,6 +5,7 @@ compatibility_date = "2025-01-01"
 
 [vars]
 # Origine del sito (solo schema + dominio, senza /clean-duo). Più origini separate da virgola.
+# Con un dominio personalizzato aggiungilo qui, es. https://clean-duo.duoapps.it (il vecchio indirizzo resta)
 ALLOWED_ORIGINS = "https://<utente>.github.io,http://localhost:5173"
 # Contatto inviato ai servizi di push: l'indirizzo del sito va benissimo
 VAPID_SUBJECT = "https://<utente>.github.io/clean-duo/"

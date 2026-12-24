@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '2.0.78', date: '2026-12-24',
+    title: { it: 'Nuovo indirizzo attivo', en: 'New address is live' },
+    items: [
+      { it: 'Clean Duo ora è su clean-duo.duoapps.it. Se l’avevi installata dal vecchio indirizzo, installala di nuovo da qui, accedi con Google e riattiva le notifiche: i dati restano nel tuo Google Drive.', en: 'Clean Duo is now at clean-duo.duoapps.it. If you installed it from the old address, install it again from here, sign in with Google and turn notifications back on: your data stays in your Google Drive.' },
+    ],
+  },
+  {
     version: '2.0.77', date: '2026-12-24',
     title: { it: 'Presentazione più chiara', en: 'Clearer overview page' },
     items: [
