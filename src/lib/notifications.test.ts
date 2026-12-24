@@ -75,7 +75,7 @@ describe('notifiche', () => {
 describe('promemoria', () => {
   it('programma solo i giorni futuri con azioni da fare, all\'ora scelta', () => {
     const db = base()
-    const now = new Date(2026, 10, 20, 9, 0).getTime()
+    const t = new Date(); t.setHours(9, 0, 0, 0); const now = t.getTime() // relativo a oggi: i dati demo dipendono dalla data corrente
     const items = buildReminders(db, 'm1', '18:00', now)
     expect(items.length).toBeGreaterThan(0)
     for (const it of items) { const d = new Date(it.at); expect([d.getHours(), d.getMinutes()]).toEqual([18, 0]); expect(it.at).toBeGreaterThan(now) }
