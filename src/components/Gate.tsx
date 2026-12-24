@@ -6,7 +6,7 @@ import { hasSession } from '../services/broker'
 import { clearInvite, pendingInvite } from '../services/invite'
 import { bridgeAvailable, myHouses } from '../services/bridge'
 import { t, useLang } from '../i18n'
-import { privacyUrl } from '../lib/about'
+import { infoUrl, privacyUrl, termsUrl } from '../lib/about'
 import { tb } from '../i18n/rich'
 import { useApp } from '../store/AppContext'
 import { Spinner, TextField } from './ui'
@@ -204,7 +204,9 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
         )}
       </div>
       <p className="mt-6 text-center text-body-small text-on-surface-variant">{t('I dati restano nel tuo Google Drive e su questo dispositivo. Il server della casa (il tuo Cloudflare Worker) li fa solo transitare per gli invitati e non li conserva.')}{' '}
-        <a className="font-medium text-primary underline" href={privacyUrl()} target="_blank" rel="noreferrer">{t('Privacy e cookie')}</a></p>
+        <a className="font-medium text-primary underline" href={privacyUrl()} target="_blank" rel="noreferrer">{t('Privacy e cookie')}</a>
+        {' · '}<a className="font-medium text-primary underline" href={termsUrl()} target="_blank" rel="noreferrer">{t('Termini')}</a>
+        {' · '}<a className="font-medium text-primary underline" href={infoUrl()} target="_blank" rel="noreferrer">{t('Cos’è Clean Duo')}</a></p>
     </div>
   )
 }
