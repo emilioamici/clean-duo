@@ -1,13 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { existsSync } from 'node:fs'
 
 // Base path dinamico per GitHub Pages:
 // - VITE_BASE (es. "/") ha la precedenza
+// - con un dominio personalizzato (file public/CNAME) l'app sta alla radice: "/"
 // - in GitHub Actions usa "/<nome-repo>/"
 // - in locale usa "/"
 function resolveBase(): string {
   if (process.env.VITE_BASE) return process.env.VITE_BASE
+  if (existsSync('public/CNAME')) return '/'
   const repo = process.env.GITHUB_REPOSITORY?.split('/')[1]
   if (process.env.GITHUB_ACTIONS && repo) {
     return repo.endsWith('.github.io') ? '/' : `/${repo}/`
