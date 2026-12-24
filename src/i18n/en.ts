@@ -524,6 +524,8 @@ export const EN: Record<string, string> = {
   "Il tap la avvia: resta «in corso» e si completa da sola alla fine, avvisando tutti.": "Tapping starts it: it stays “running” and completes by itself at the end, notifying everyone.",
   "Minuti": "Minutes",
   "Privacy e cookie": "Privacy and cookies",
+  "Termini": "Terms",
+  "Cos’è Clean Duo": "About Clean Duo",
   "Come la stanza": "Same as the room",
   "Quando parte": "When it starts",
   "Dopo un’altra azione": "After another task",

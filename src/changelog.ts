@@ -17,6 +17,7 @@ export const CHANGELOG: ChangeEntry[] = [
     title: { it: 'Nuovo indirizzo', en: 'New address' },
     items: [
       { it: 'Clean Duo ora vive su clean-duo.duoapps.it. Il vecchio indirizzo di GitHub reindirizza al nuovo: se l’app non si apre, reinstallala dal nuovo indirizzo, accedi di nuovo con Google e riattiva le notifiche.', en: 'Clean Duo now lives at clean-duo.duoapps.it. The old GitHub address redirects to the new one: if the app does not open, reinstall it from the new address, sign in with Google again and turn notifications back on.' },
+      { it: 'Nella schermata di accesso ci sono i link a «Cos’è Clean Duo» e ai termini di utilizzo.', en: 'The sign-in screen now links to “About Clean Duo” and the terms of use.' },
     ],
   },
   {

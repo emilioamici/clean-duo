@@ -19,3 +19,7 @@ export const aboutLinks = (a: typeof ABOUT = ABOUT): { id: AboutLinkId; label: s
     { id: 'linkedin', label: 'LinkedIn', url: a.linkedin },
     { id: 'instagram', label: 'Instagram', url: a.instagram },
   ] as const).filter((l) => l.url.trim() !== '') as { id: AboutLinkId; label: string; url: string }[]
+
+/** Presentazione pubblica dell'app (public/info.html) e termini di utilizzo (public/termini.html), nella lingua dell'app. */
+export const infoUrl = (l: Lang = lang()): string => `${import.meta.env.BASE_URL}info.html${l === 'en' ? '#en' : ''}`
+export const termsUrl = (l: Lang = lang()): string => `${import.meta.env.BASE_URL}termini.html${l === 'en' ? '#en' : ''}`
