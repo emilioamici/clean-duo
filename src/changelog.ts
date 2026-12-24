@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '2.0.77', date: '2026-12-24',
+    title: { it: 'Presentazione più chiara', en: 'Clearer overview page' },
+    items: [
+      { it: 'La pagina «Cos’è Clean Duo» dice subito che si legge senza accedere.', en: 'The “About Clean Duo” page now says up front that it can be read without signing in.' },
+    ],
+  },
+  {
     version: '2.0.75', date: '2026-12-24',
     title: { it: 'Indirizzo invariato per ora', en: 'Address unchanged for now' },
     items: [
