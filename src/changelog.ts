@@ -20,6 +20,13 @@ export const CHANGELOG: ChangeEntry[] = [
     ],
   },
   {
+    version: '2.0.79', date: '2026-12-26',
+    title: { it: 'Inviti solo per email', en: 'Email-only invitations' },
+    items: [
+      { it: 'L’ID famiglia non c’è più: per far entrare qualcuno in casa inserisci la sua email Google in Impostazioni → Casa e membri. Chi è già nella casa resta dentro e non perde nulla.', en: 'The family ID is gone: to let someone into the house, enter their Google email in Settings → House and members. Anyone already in the house stays in and loses nothing.' },
+    ],
+  },
+  {
     version: '2.0.78', date: '2026-12-24',
     title: { it: 'Nuovo indirizzo attivo', en: 'New address is live' },
     items: [

@@ -159,7 +159,7 @@ interface Ctx {
   reconnect: () => Promise<void>
   createHouse: (houseName: string, fromCurrent: boolean, memberName?: string) => Promise<void>
   /** `bridged`: la casa si apre dal ponte del Worker (invitato senza accesso diretto al file) */
-  joinHouse: (fileIdOrLink: string | null, usePicker: boolean, bridged?: boolean) => Promise<void>
+  joinHouse: (fileId: string | null, usePicker: boolean, bridged?: boolean) => Promise<void>
   /** Invita un account Google: accesso al database su Drive + email con il link d'invito; aggiunge il membro. */
   shareWith: (email: string, name?: string) => Promise<void>
   disconnect: () => void
@@ -380,7 +380,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => navigator.serviceWorker?.removeEventListener('message', onMsg)
   }, [runSync])
 
-  // chi ha accesso diretto al file lo registra sul ponte del Worker: gli invitati entrano senza Selettore di Google né ID.
+  // chi ha accesso diretto al file lo registra sul ponte del Worker: gli invitati entrano senza Selettore di Google.
   // Serve l'accesso persistente (il Worker usa quella sessione); si ripete ogni 3 giorni.
   useEffect(() => {
     const fid = meta.fileId
@@ -776,12 +776,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     notify(t('Casa creata su Google Drive ✨'))
   }
 
-  const joinHouse: Ctx['joinHouse'] = async (fileIdOrLink, usePicker, bridged = false) => {
+  const joinHouse: Ctx['joinHouse'] = async (fileId, usePicker, bridged = false) => {
     if (!drive.hasValidToken()) await drive.signIn(configRef.current.clientId, true)
     let id: string | null
     // con un ID e il Picker (invito): il selettore mostra solo quel file
-    if (usePicker) id = await drive.pickDbFile(configRef.current, fileIdOrLink ? drive.parseFileId(fileIdOrLink) : undefined)
-    else id = fileIdOrLink ? drive.parseFileId(fileIdOrLink) : null
+    if (usePicker) id = await drive.pickDbFile(configRef.current, fileId ?? undefined)
+    else id = fileId
     if (!id) return
     drive.setBridged(id, bridged)
     let read: Awaited<ReturnType<typeof drive.readDb>>
@@ -816,7 +816,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!drive.hasValidToken()) await drive.signIn(configRef.current.clientId, true)
     const addr = email.trim()
     // nell'email di Drive c'è il link dell'app: chi lo apre e accede con Google entra in casa con un tocco
-    await drive.shareFile(id, addr, t('Ti invito nella casa «{name}» su Clean Duo. Accedi a Clean Duo con questo account Google e incolla questo ID famiglia: {id}. Oppure apri direttamente il link: {link}', { name: dbRef.current.houseName, id, link: inviteLink(id) }))
+    await drive.shareFile(id, addr, t('Ti invito nella casa «{name}» su Clean Duo. Apri questo link e accedi con questo account Google per entrare: {link}', { name: dbRef.current.houseName, link: inviteLink(id) }))
+    // si aggiorna subito l'elenco degli invitati sul ponte del Worker (altrimenti ogni 3 giorni): la casa si trova anche accedendo senza il link
+    const tk = drive.currentToken()
+    if (tk) void registerHouse(id, tk)
     // il profilo c'è già quando la persona accede: la riconosce dall'email
     if (!dbRef.current.members.some((m) => m.email?.toLowerCase() === addr.toLowerCase())) {
       const n = dbRef.current.members.length

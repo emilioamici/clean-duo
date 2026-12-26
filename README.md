@@ -6,7 +6,7 @@ Il database è **un singolo file JSON su Google Drive**, condiviso tra i membri 
 
 - **Stack:** React 19 · Vite · TypeScript · Tailwind CSS · Framer Motion · Lucide · `vite-plugin-pwa`
 - **Design:** *Material Design 3* con i principi di M3 Expressive. I colori nascono da un solo seed (`#B0520F`): `npm run theme -- #RRGGBB` rigenera `src/theme/colors.css` (poi aggiorna i colori della barra di stato in `index.html`, `src/lib/theme.ts` e `vite.config.ts`: un test controlla che coincidano). Tipografia, forme, elevazione, stati e motion sono in `src/theme/tokens.css`; Tailwind li espone come classi (`bg-primary`, `rounded-lg`, `text-title-large`…). Temi: **Modalità Mochi** (chiara), **Modalità Zenitsu** (scura) o automatica, in Impostazioni → Aspetto.
-- **Prima pagina:** «Accedi con Google». Dopo l'accesso la casa viene ritrovata su Drive; se non c'è si crea o ci si unisce con il Picker. «Prova senza accedere» apre la demo con dati di esempio salvati in locale.
+- **Prima pagina:** «Accedi con Google». Dopo l'accesso la casa viene ritrovata su Drive; se non c'è si crea, oppure si entra in quella di chi ti ha invitato per email. «Prova senza accedere» apre la demo con dati di esempio salvati in locale.
 
 ---
 
@@ -37,7 +37,7 @@ Dopo ogni aggiornamento l'app mostra una finestra «Novità» con le voci succes
 
 **Ogni PR aggiunge in cima a `src/changelog.ts` una voce** con la propria versione (`2.0.<numero della PR>`), un titolo e le novità in italiano e in inglese: un test (`src/changelog.test.ts`) controlla che le voci siano complete e in ordine e che `package.json`, `package-lock.json` e la voce in cima abbiano la stessa versione. Il workflow `.github/workflows/version-check.yml` controlla su ogni PR (tranne quelle di Dependabot) che la versione sia `1.0.<numero PR>` e che la voce esista.
 
-**Prove nel browser (e2e)**: gli script in `e2e/` aprono l'app in un Chromium vero con Playwright, nella demo locale (nessun account Google): prima pagina, schede, completare un'azione, reminders, tema e lingua, «Novità». In locale:
+**Prove nel browser (e2e)**: gli script in `e2e/` aprono l'app in un Chromium vero con Playwright, nella demo locale (nessun account Google): prima pagina, schede, completare un'azione, reminders, inviti, tema e lingua, «Novità». In locale:
 
 ```bash
 npm run build && npx vite preview --port 4173 &
@@ -112,23 +112,21 @@ Apri l'app → **Impostazioni → Google Drive → Configura credenziali Google*
 1. Impostazioni → **Accedi con Google**.
 2. Dai un nome alla casa e premi **Crea su Drive**: viene creato `cleanduo-db.json` nel tuo Drive.
    > Se avevi già creato la casa con una versione precedente, il file ha un altro nome: rinominalo in `cleanduo-db.json` direttamente su Drive e l'app lo ritroverà al prossimo accesso.
-3. Sotto *Invita via email* inserisci l'email Google del partner → riceve l'accesso **in scrittura** al file
-   (via Drive API `permissions.create`). Puoi anche copiare l'**ID del file**.
+3. In *Impostazioni → Casa e membri → Aggiungi membro* inserisci l'email Google del partner → riceve l'accesso **in scrittura** al file
+   (via Drive API `permissions.create`).
 4. Aggiungi i membri (o lascia che ciascuno usi **Aggiungi me**).
 
 ### Membro 2 (si unisce)
-1. Il membro 1 apre *Impostazioni → Sincronizzazione*, invita l'email del partner e gli manda il **link d'invito** (pulsante di condivisione accanto al link): ha la forma `https://<utente>.github.io/<repo>/#join=<id del file>`.
+1. Il membro 1 lo invita per email (sopra): è l'unico modo di condividere la casa. Nell'email c'è il **link d'invito**.
 2. Il partner apre il link, preme **Accedi con Google** e poi **Scegli il file e unisciti**: il selettore di Google mostra **solo** il file della casa, un tocco e l'app ottiene il permesso di aprirlo (si fa una volta sola).
 3. Viene aggiunto da solo tra i membri (con il nome del suo account Google, che può cambiare) e la casa si apre.
 
-Senza link: *Accedi con Google → Scegli il database della casa* (selettore con «Condivisi con me») oppure incolla l'ID del file.
+Senza link: con l'accesso persistente basta *Accedi con Google*, la casa viene ritrovata da sola; altrimenti *Scegli il file della casa condiviso con te* (selettore di Google).
 
 > **Su iPhone** il selettore di Google può mostrare «Can't access your Google Account… cookie»: è Safari che blocca i cookie di terze parti. Si risolve accedendo con l'**accesso persistente** (login con pagina intera, vedi `worker/README.md`) oppure consentendo i cookie per il sito in *Impostazioni → Safari*.
 
 > ⚠️ **Perché il Picker?** Con lo scope ristretto `drive.file` un'app può accedere a un file creato da qualcun altro
-> **solo dopo che l'utente lo ha scelto con il Google Picker**. Incollare l'ID funziona solo se quell'account ha già
-> "aperto" il file con l'app (ad esempio il proprietario, o dopo una prima selezione col Picker). Per questo servono API Key e App ID.
-> L'ID da solo basta sul secondo dispositivo del *proprietario*.
+> **solo dopo che l'utente lo ha scelto con il Google Picker**. Per questo servono API Key e App ID.
 
 Da quel momento tutti leggono e scrivono lo stesso JSON. Se la tua email coincide con quella di un membro, l'app ti riconosce da sola;
 altrimenti tocca **Sono io** accanto al tuo nome.

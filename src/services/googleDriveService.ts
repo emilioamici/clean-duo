@@ -187,7 +187,7 @@ async function api(path: string, init: RequestInit = {}, base = API): Promise<Re
     const body = await res.json().catch(() => null)
     const reason = body?.error?.errors?.[0]?.reason
     if (reason === 'rateLimitExceeded' || reason === 'userRateLimitExceeded') throw new NetworkError()
-    throw new NotFoundError(t('Accesso negato: apri il file con «Unisciti a una casa» (Picker) per autorizzare l’app.'))
+    throw new NotFoundError(t('Accesso negato: chiedi a chi ha creato la casa di condividere il file con il tuo account Google.'))
   }
   if (!res.ok) throw new Error(t('Errore Google Drive ({status})', { status: res.status }))
   return res
@@ -336,11 +336,4 @@ export async function pickDbFile(cfg: GoogleConfig, onlyFileId?: string): Promis
       .build()
     picker.setVisible(true)
   })
-}
-
-/** Estrae un ID file da un link Drive oppure dall'ID stesso. */
-export function parseFileId(input: string): string {
-  const s = input.trim()
-  const m = s.match(/\/d\/([a-zA-Z0-9_-]{10,})/) || s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/)
-  return m ? m[1] : s
 }
