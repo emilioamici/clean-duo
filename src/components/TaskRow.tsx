@@ -58,6 +58,8 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
   // «in corso» senza assegnatario (avviata da un'automazione): si prende con «Assegna a me»; «Completa ora» passa allo swipe
   const unassigned = running && !db.members.some((m) => m.id === task.runningBy)
   const holder = running ? db.members.find((m) => m.id === task.runningBy) : undefined
+  /** Chi mostrare accanto al task: chi lo sta facendo o, se non è in corso, a chi tocca. */
+  const person = holder ?? (running ? undefined : assignee)
 
   return (
     <motion.div
@@ -123,7 +125,7 @@ export function TaskRow({ task, showRoom = true, roomId }: { task: Task; showRoo
           </span>
         </span>
       </button>
-      {(holder ?? (running ? undefined : assignee)) && <Avatar member={(holder ?? assignee)!} size={28} />}
+      {person && <><Avatar member={person} size={28} /><span className="sr-only">{person.name}</span></>}
       {running ? (
         <span className="flex shrink-0 items-center gap-2">
           <motion.button

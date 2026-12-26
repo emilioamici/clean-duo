@@ -1,8 +1,9 @@
 /* Token di sistema di Material 3 che non dipendono dal tema. I colori sono in colors.css (generato dal seed).
    Tailwind li espone come classi (tailwind.config.js): nei componenti non si scrivono valori a mano. */
 :root {
-  /* Icone sopra i colori scelti dall'utente (stanze, membri): bianche in entrambi i temi */
+  /* Icone e iniziali sopra i colori scelti dall'utente (stanze, membri): bianche in entrambi i temi, scure sui colori chiari */
   --app-color-on-custom: #ffffff;
+  --app-color-on-custom-light: #1f1f1f;
 
   /* Tipografia */
   --md-ref-typeface-plain: 'Google Sans Flex Variable', 'Google Sans Flex', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;

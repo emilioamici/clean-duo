@@ -89,7 +89,7 @@ export function FamilyCard() {
         </ul>
         {!me && <p className="mt-1 text-body-small text-on-surface-variant">{t('Scegli «Sono io» per attribuirti le stelle.')}</p>}
         {inDrive && user && !db.members.some((m) => m.email?.toLowerCase() === user.email.toLowerCase()) && (
-          <button className="btn btn-filled mt-2 w-full" onClick={() => { const id = app.upsertMember({ name: user.name.split(' ')[0] || t('Io'), email: user.email, avatar: '🐙', color: '#c0506a' }); app.setMeId(id) }}>
+          <button className="btn btn-filled mt-2 w-full" onClick={() => { const id = app.upsertMember({ name: user.name.split(' ')[0] || t('Io'), email: user.email, color: '#c0506a' }); app.setMeId(id) }}>
             <UserPlus size={16} /> {t('Aggiungi me')}
           </button>
         )}

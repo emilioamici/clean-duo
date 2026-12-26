@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '2.0.80', date: '2026-12-26',
+    title: { it: 'Iniziali al posto degli animaletti', en: 'Initials instead of animals' },
+    items: [
+      { it: 'Ogni persona ora è rappresentata dall’iniziale del suo nome, sul colore che ha scelto. Nella scheda del membro non si sceglie più l’animaletto.', en: 'Each person is now shown by the initial of their name, on the colour they picked. You no longer choose an animal in the member form.' },
+    ],
+  },
+  {
     version: '2.0.78', date: '2026-12-24',
     title: { it: 'Nuovo indirizzo attivo', en: 'New address is live' },
     items: [

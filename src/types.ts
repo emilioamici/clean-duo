@@ -17,7 +17,6 @@ export interface Member {
   id: string
   name: string
   color: string
-  avatar: string
   email?: string
   /** Quali notifiche vuole ricevere dagli altri (predefinito: tutte) */
   notify?: NotifyPrefs
