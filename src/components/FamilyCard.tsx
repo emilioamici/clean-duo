@@ -1,4 +1,4 @@
-import { Check, Copy, Crown, ExternalLink, FolderOpen, Mail, Minus, Pencil, Plus, UserPlus } from 'lucide-react'
+import { Check, Crown, ExternalLink, FolderOpen, Mail, Minus, Pencil, Plus, UserPlus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import * as drive from '../services/googleDriveService'
 import { t } from '../i18n'
@@ -28,12 +28,11 @@ export function FamilyCard() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [info, setInfo] = useState('')
-  const [copied, setCopied] = useState(false)
   const [bridge, setBridge] = useState(false)
   useEffect(() => { void bridgeAvailable().then(setBridge) }, [])
   const [perms, setPerms] = useState<drive.DrivePermission[]>([])
   const inDrive = mode === 'drive' && !!fileId
-  /** aperta dal ponte del Worker: non c'è accesso diretto al file, quindi niente invito né ID da qui */
+  /** aperta dal ponte del Worker: non c'è accesso diretto al file, quindi niente inviti da qui */
   const viaBridge = inDrive && !!fileId && drive.isBridged(fileId)
 
   useEffect(() => {
@@ -124,15 +123,6 @@ export function FamilyCard() {
         </Box>
       ) : (
         <p className="notice text-body-small">{t('Solo il capofamiglia ({owner}) può invitare nuovi membri.', { owner })}</p>
-      )}
-      {inDrive && fileId && !viaBridge && (
-        <Box>
-          <div className="flex gap-2">
-            <TextField label={t('ID famiglia')} readOnly code value={fileId} onFocus={(e) => e.currentTarget.select()} />
-            <button className="icon-btn" aria-label={t('Copia ID')} onClick={() => { void navigator.clipboard?.writeText(fileId); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={16} /> : <Copy size={16} />}</button>
-          </div>
-          <p className="mt-1.5 px-1 text-body-small text-on-surface-variant">{t('Il codice da dare a chi entra: dopo l’invito lo incolla all’accesso come «ID famiglia».')}</p>
-        </Box>
       )}
       {err && <p className="notice-error">{err}</p>}
       {info && <p className="notice-success flex items-center gap-2"><Check size={16} className="shrink-0" />{info}</p>}
