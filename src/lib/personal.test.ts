@@ -120,7 +120,7 @@ describe('riassegnare un completamento', () => {
   })
   it('chi aveva aiutato resta, tranne il nuovo titolare', () => {
     expect(reassignCompletion(db(log({ with: ['m2'] })), 'l1', 'm2').logs[0].with).toEqual([])
-    const three = { ...db(log({ with: ['m2'] })), members: [...createDemoDb().members, { id: 'm3', name: 'Terzo', color: '#000', avatar: '🐱', updatedAt: 1 }] }
+    const three = { ...db(log({ with: ['m2'] })), members: [...createDemoDb().members, { id: 'm3', name: 'Terzo', color: '#000', updatedAt: 1 }] }
     expect(reassignCompletion(three, 'l1', 'm3').logs[0].with).toEqual(['m2'])
   })
   it('un completamento automatico diventa normale, con le stelle dell\'azione', () => {

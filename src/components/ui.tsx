@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState, type But
 import { createPortal } from 'react-dom'
 import type { Member } from '../types'
 import { cleanColor } from '../lib/clean'
+import { initialOf, isLightColor } from '../lib/avatar'
 import { ACCELERATE, SPATIAL, SPATIAL_FAST } from '../lib/motion'
 import { t } from '../i18n'
 
@@ -12,13 +13,15 @@ export function AlexaIcon({ size = 18 }: { size?: number }) {
   return <img src={import.meta.env.BASE_URL + 'alexa.png'} width={size} height={size} alt="" aria-hidden draggable={false} decoding="async" className="pointer-events-none select-none" />
 }
 
+/** Cerchio con l'iniziale del nome, come in Money Duo. È decorativo: il nome va scritto accanto (o in un testo `sr-only`). */
 export function Avatar({ member, size = 32 }: { member?: Member | null; size?: number }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full"
-      style={{ width: size, height: size, background: member?.color ?? 'var(--md-sys-color-surface-container-highest)', fontSize: size * 0.55 }}
+      aria-hidden data-avatar
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold leading-none ${!member ? 'text-on-surface-variant' : isLightColor(member.color) ? 'text-on-custom-light' : 'text-on-custom'}`}
+      style={{ width: size, height: size, background: member?.color ?? 'var(--md-sys-color-surface-container-highest)', fontSize: size * 0.42 }}
     >
-      {member?.avatar ?? '👤'}
+      {initialOf(member?.name)}
     </span>
   )
 }

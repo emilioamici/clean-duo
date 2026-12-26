@@ -26,7 +26,7 @@ describe('notifiche', () => {
     const prev = base()
     const next = clone(prev)
     next.tasks.push({ ...prev.tasks[0], id: 'tx', createdBy: 'm2' })
-    next.members.push({ id: 'm3', name: 'Anna', color: '#000', avatar: '🐱', updatedAt: Date.now() })
+    next.members.push({ id: 'm3', name: 'Anna', color: '#000', updatedAt: Date.now() })
     expect(diffNotifications(prev, next, 'm1').map((n) => n.kind).sort()).toEqual(['member', 'task'])
   })
 
@@ -60,7 +60,7 @@ describe('notifiche', () => {
   it('push: un membro nuovo non riceve la notifica su se stesso', () => {
     const prev = base()
     const next = clone(prev)
-    next.members.push({ id: 'm3', name: 'Anna', color: '#000', avatar: '🐱', email: 'm3@example.com', updatedAt: Date.now() })
+    next.members.push({ id: 'm3', name: 'Anna', color: '#000', email: 'm3@example.com', updatedAt: Date.now() })
     expect(pushTargets(prev, next, 'm1').map((t) => t.email).sort()).toEqual(['m2@example.com'])
   })
 

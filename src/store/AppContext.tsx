@@ -20,7 +20,7 @@ import { applyCompletion, removeRoom, setRooms, taskRooms } from '../lib/rooms'
 import { reassignCompletion, undoCompletion } from '../lib/history'
 import { clearInvite, inviteLink } from '../services/invite'
 import { registerHouse } from '../services/bridge'
-import { AVATARS, MEMBER_COLORS } from '../lib/demo'
+import { MEMBER_COLORS } from '../lib/demo'
 import type { GoogleConfig, GoogleUser } from '../services/googleDriveService'
 
 type SyncStatus = 'demo' | 'idle' | 'syncing' | 'offline' | 'auth' | 'error'
@@ -765,7 +765,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     else {
       base = createEmptyDb(houseName)
       const id = uid('m')
-      base.members.push({ id, name: memberName?.trim() || u.name.split(' ')[0] || 'Io', color: '#c9692a', avatar: '🦊', email: u.email, updatedAt: Date.now() })
+      base.members.push({ id, name: memberName?.trim() || u.name.split(' ')[0] || 'Io', color: '#c9692a', email: u.email, updatedAt: Date.now() })
       setMeId(id)
     }
     base.lastUpdated = Date.now()
@@ -798,7 +798,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const now = Date.now()
       const n = remote.members.length
       const mid = uid('m')
-      joined = { ...remote, members: [...remote.members, { id: mid, name: u.name.split(' ')[0] || u.email.split('@')[0], email: u.email, avatar: AVATARS[n % AVATARS.length], color: MEMBER_COLORS[n % MEMBER_COLORS.length], updatedAt: now }], lastUpdated: now }
+      joined = { ...remote, members: [...remote.members, { id: mid, name: u.name.split(' ')[0] || u.email.split('@')[0], email: u.email, color: MEMBER_COLORS[n % MEMBER_COLORS.length], updatedAt: now }], lastUpdated: now }
       dirty = true
       setMeId(mid)
     }
@@ -823,7 +823,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // il profilo c'è già quando la persona accede: la riconosce dall'email
     if (!dbRef.current.members.some((m) => m.email?.toLowerCase() === addr.toLowerCase())) {
       const n = dbRef.current.members.length
-      upsertMember({ name: name?.trim() || addr.split('@')[0], email: addr, avatar: AVATARS[n % AVATARS.length], color: MEMBER_COLORS[n % MEMBER_COLORS.length] })
+      upsertMember({ name: name?.trim() || addr.split('@')[0], email: addr, color: MEMBER_COLORS[n % MEMBER_COLORS.length] })
     }
     notify(t('Invito inviato a {email}', { email: addr }))
   }

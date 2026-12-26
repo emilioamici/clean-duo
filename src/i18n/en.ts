@@ -152,7 +152,6 @@ export const EN: Record<string, string> = {
   "Attive su questo dispositivo": "On for this device",
   "Attività recenti": "Recent activity",
   "Automatico": "Automatic",
-  "Avatar": "Avatar",
   "Avvisami quando": "Notify me when",
   "Azioni da fare oggi": "Tasks to do today",
   "Bagno": "Bathroom",

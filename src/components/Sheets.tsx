@@ -1,7 +1,7 @@
 import { Check, Minus, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { Assignment, RecurrenceType, Task } from '../types'
-import { AVATARS, MEMBER_COLORS, ROOM_COLORS, ROOM_ICONS } from '../lib/demo'
+import { MEMBER_COLORS, ROOM_COLORS, ROOM_ICONS } from '../lib/demo'
 import { t } from '../i18n'
 import { weekdayShort } from '../lib/clean'
 import { useApp } from '../store/AppContext'
@@ -261,7 +261,6 @@ function MemberForm({ id, onClose }: { id?: string; onClose: () => void }) {
   const existing = db.members.find((m) => m.id === id)
   const [name, setName] = useState(existing?.name ?? '')
   const [email, setEmail] = useState(existing?.email ?? '')
-  const [avatar, setAvatar] = useState(existing?.avatar ?? AVATARS[db.members.length % AVATARS.length])
   const [color, setColor] = useState(existing?.color ?? MEMBER_COLORS[db.members.length % MEMBER_COLORS.length])
 
   return (
@@ -269,12 +268,6 @@ function MemberForm({ id, onClose }: { id?: string; onClose: () => void }) {
       <TextField label={t('Nome')} className="mt-4" value={name} onChange={(e) => setName(e.target.value)} autoFocus={!existing} />
       <TextField label={t('Email Google (facoltativa)')} className="mt-4" type="email" inputMode="email" placeholder="nome@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} />
       <p className="mt-1 px-1 text-body-small text-on-surface-variant">{t('L’email serve a ricevere le notifiche anche con l’app chiusa.')}</p>
-      <p className="section-label">{t('Avatar')}</p>
-      <div className="grid grid-cols-5 gap-2">
-        {AVATARS.map((a) => (
-          <button key={a} type="button" onClick={() => setAvatar(a)} className={`flex h-12 items-center justify-center rounded-lg border text-headline-small ${avatar === a ? 'border-transparent' : 'border-outline-variant text-on-surface-variant'}`} style={avatar === a ? { background: color } : undefined}>{a}</button>
-        ))}
-      </div>
       <p className="section-label">{t('Colore')}</p>
       <div className="flex flex-wrap gap-3">
         {MEMBER_COLORS.map((c) => (
@@ -282,7 +275,7 @@ function MemberForm({ id, onClose }: { id?: string; onClose: () => void }) {
         ))}
       </div>
       <SheetSave label={existing ? t('Salva modifiche') : t('Aggiungi membro')} disabled={!name.trim()} onClick={() => {
-        const newId = upsertMember({ id: existing?.id, name: name.trim(), email: email.trim() || undefined, avatar, color })
+        const newId = upsertMember({ id: existing?.id, name: name.trim(), email: email.trim() || undefined, color })
         if (!meId) setMeId(newId)
         onClose()
       }} />

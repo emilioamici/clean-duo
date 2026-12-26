@@ -21,7 +21,7 @@ export default {
   theme: {
     // finestre M3: compatta < 600, media 600–839, espansa 840–1199, grande da 1200
     screens: { md: '600px', lg: '840px', xl: '1200px' },
-    colors: { transparent: 'transparent', current: 'currentColor', 'on-custom': 'var(--app-color-on-custom)', ...Object.fromEntries(ROLES.map((r) => [r, color(r)])) },
+    colors: { transparent: 'transparent', current: 'currentColor', 'on-custom': 'var(--app-color-on-custom)', 'on-custom-light': 'var(--app-color-on-custom-light)', ...Object.fromEntries(ROLES.map((r) => [r, color(r)])) },
     borderRadius: { none: shape('none'), xs: shape('extra-small'), sm: shape('small'), md: shape('medium'), lg: shape('large'), xl: shape('extra-large'), full: shape('full') },
     boxShadow: { none: 'none', 1: 'var(--md-sys-elevation-1)', 2: 'var(--md-sys-elevation-2)', 3: 'var(--md-sys-elevation-3)' },
     fontSize: {

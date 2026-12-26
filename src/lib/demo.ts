@@ -3,7 +3,6 @@ import { DAY } from './clean'
 import { t } from '../i18n'
 
 export const MEMBER_COLORS = ['#c9692a', '#e0a93e', '#5b6577', '#2a8f78', '#c0506a', '#3f87b8']
-export const AVATARS = ['🦊', '🐼', '🐸', '🦄', '🐙', '🐱', '🐶', '🦉', '🐯', '🐨']
 export const ROOM_COLORS = ['#c9692a', '#2a8f78', '#c0506a', '#e0a93e', '#8a5fa8', '#3f87b8', '#6aa84f', '#5b6577']
 export const ROOM_ICONS = ['cooking-pot', 'bath', 'sofa', 'bed-double', 'trees', 'shirt', 'car', 'briefcase', 'baby', 'paw-print', 'utensils', 'door-open']
 
@@ -37,8 +36,8 @@ export function createDemoDb(): AppDatabase {
     schema: 1,
     houseName: t('Casa Dolce Casa'),
     members: [
-      { id: 'm1', name: 'Giulia', color: MEMBER_COLORS[1], avatar: '🦊', updatedAt: now },
-      { id: 'm2', name: 'Marco', color: MEMBER_COLORS[0], avatar: '🐼', updatedAt: now },
+      { id: 'm1', name: 'Giulia', color: MEMBER_COLORS[1], updatedAt: now },
+      { id: 'm2', name: 'Marco', color: MEMBER_COLORS[0], updatedAt: now },
     ],
     rooms: [
       { id: 'r1', name: t('Cucina'), icon: 'cooking-pot', color: ROOM_COLORS[3], updatedAt: now },
