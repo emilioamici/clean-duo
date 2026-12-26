@@ -3,7 +3,7 @@ import { sessionId } from './broker'
 
 /**
  * Ponte del Worker verso il database su Drive (vedi worker/src/bridge.ts): chi è invitato in una casa ma non ha accesso
- * diretto al file (permesso `drive.file`) legge e scrive passando dal Worker, senza Selettore di Google né ID.
+ * diretto al file (permesso `drive.file`) legge e scrive passando dal Worker, senza Selettore di Google.
  * Funziona solo se chi ha creato la casa l'ha registrata aprendo l'app con l'accesso persistente.
  */
 

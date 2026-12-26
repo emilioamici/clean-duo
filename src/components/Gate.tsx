@@ -1,4 +1,4 @@
-import { Folder, RefreshCw, UserRound, Users } from 'lucide-react'
+import { Folder, Mail, RefreshCw, UserRound, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import * as drive from '../services/googleDriveService'
 import { timeAgo } from '../lib/stats'
@@ -16,7 +16,7 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 /**
  * Pagina iniziale: «Accedi con Google». Dopo l'accesso la casa viene ritrovata su Drive e collegata
- * in automatico; se non c'è se ne crea una o ci si unisce a quella di un altro con il Picker.
+ * in automatico; se non c'è se ne crea una o si entra in quella di chi ci ha invitato per email.
  */
 export function Gate({ reconnect = false }: { reconnect?: boolean }) {
   useLang()
@@ -28,7 +28,6 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
   const [err, setErr] = useState('')
   const [houseName, setHouseName] = useState('La nostra casa')
   const [myName, setMyName] = useState('')
-  const [joinId, setJoinId] = useState('')
   /** case trovate dal ponte del Worker: si aprono senza accesso diretto al file */
   const [bridged, setBridged] = useState<Set<string>>(new Set())
   const pickerOk = drive.pickerAvailable(config)
@@ -51,7 +50,7 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
       if (await tryBridge(inv)) return
       setPhase('invite'); return
     }
-    // le case a cui sono stato invitato, aperte dal ponte del Worker (nessun selettore, nessun ID)
+    // le case a cui sono stato invitato, aperte dal ponte del Worker (nessun selettore)
     let list = found
     const ids = new Set<string>()
     const token = drive.currentToken()
@@ -83,16 +82,6 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
     if (reconnect) { await app.reconnect(); return }
     await afterConnect(await app.connect())
   })
-
-  /** ID famiglia: si prova ad aprire il file; se l'app non ha ancora il permesso (accesso ristretto ai file) un tocco sul Picker lo concede. */
-  const joinWithId = async () => {
-    try { await app.joinHouse(joinId, false) } catch (e) {
-      if (e instanceof drive.NotFoundError && (await tryBridge(drive.parseFileId(joinId)))) return
-      if (e instanceof drive.NotFoundError && pickerOk) await app.joinHouse(joinId, true)
-      else if (e instanceof drive.NotFoundError) throw new Error(t('Non riesco ad aprire la casa: controlla l’ID e che ti abbia invitato con questo account Google.'))
-      else throw e
-    }
-  }
 
   const search = () => guard(async () => { await afterConnect(await drive.findDbFiles()) })
 
@@ -187,19 +176,11 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
             </div>
 
             <div className="space-y-2 card-outlined p-3">
-              <p className="flex items-center gap-2 text-title-small"><Folder size={16} className="text-primary" />{t('Entra in una casa con l’ID famiglia')}</p>
-              <p className="text-body-small text-on-surface-variant">{t('Chi ha creato la casa ti manda il suo ID famiglia (lo trova in Impostazioni → Casa e membri): incollalo qui.')}</p>
-              <TextField code value={joinId} onChange={(e) => setJoinId(e.target.value)} autoCapitalize="none" autoCorrect="off" label={t('ID famiglia')} />
-              <button className="btn btn-filled w-full" disabled={busy || !joinId.trim()} onClick={() => void guard(joinWithId)}>
-                {busy ? <Spinner size={18} /> : <Folder size={18} />}{t('Entra')}
-              </button>
-              {pickerOk && <p className="text-body-small text-on-surface-variant">{t('Al primo accesso Google può chiederti di confermare il file della casa con un tocco: serve a dare a Clean Duo il permesso di aprirlo.')}</p>}
+              <p className="flex items-center gap-2 text-title-small"><Mail size={16} className="text-primary" />{t('Hai ricevuto un invito?')}</p>
+              <p className="text-body-small text-on-surface-variant">{tb('Gli inviti arrivano per email. Chiedi a chi ha creato la casa di invitare <b>{email}</b>, poi apri il link nell’email oppure cerca di nuovo.', { email: user?.email ?? t('la tua email') })}</p>
+              <button className="btn btn-tonal w-full" disabled={busy} onClick={() => void search()}>{busy ? <Spinner size={18} /> : <RefreshCw size={18} />}{t('Cerca di nuovo')}</button>
+              {pickerOk && <button className="btn btn-text w-full !whitespace-normal" disabled={busy} onClick={() => void guard(() => app.joinHouse(null, true))}>{t('Scegli il file della casa condiviso con te')}</button>}
             </div>
-
-            <p className="notice">
-              {tb('Aspetti un invito? Chiedi di aggiungere <b>{email}</b>, poi', { email: user?.email ?? t('la tua email') })}
-              <button className="ml-1 inline-flex items-center gap-1 font-medium text-primary" disabled={busy} onClick={() => void search()}><RefreshCw size={14} />{t('cerca di nuovo')}</button>.
-            </p>
           </>
         )}
       </div>
