@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '2.0.83', date: '2026-12-27',
+    title: { it: 'Pagina Reminders più pulita', en: 'Cleaner Reminders page' },
+    items: [
+      { it: 'Tolto il riquadro fisso per aggiungere un reminder dalla pagina Reminders: si aggiunge dal pulsante «+» (o dal pulsante nello stato vuoto).', en: 'Removed the inline add-reminder card from the Reminders page: use the “+” button (or the empty-state button) instead.' },
+    ],
+  },
+  {
     version: '2.0.82', date: '2026-12-27',
     title: { it: 'Modulo dei reminder allineato', en: 'Aligned reminder form' },
     items: [
