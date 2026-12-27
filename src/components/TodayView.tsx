@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion'
 import { Check, ChevronDown, Star } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { nextDue, urgencyOf } from '../lib/clean'
@@ -8,13 +7,13 @@ import { inRoom } from '../lib/rooms'
 import { locale, t } from '../i18n'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
-import { Fab, NotificationBell, SettingsButton, SyncButton } from './Chrome'
+import { Fab, HeaderActions } from './Chrome'
 import { MascotImg, MascotPeek } from './Mascots'
 import { RoomIcon } from './icons'
 import { TaskRow } from './TaskRow'
 import type { Task } from '../types'
 import { MonthWinnerBanner } from './MonthWinner'
-import { CleanBar, PageHeader, Segmented, Sheet } from './ui'
+import { CleanBar, EmptyState, PageHeader, Segmented, Sheet } from './ui'
 import { EditForm, Row as PersonalRow } from './PersonalView'
 import { groupPersonal } from '../lib/personal'
 
@@ -124,8 +123,7 @@ export function TodayView() {
       <PageHeader
         title={me ? t('Ciao {name}!', { name: me.name }) : t('Oggi')}
         subtitle={today}
-        brand={<MascotImg kind="pair" className="h-11 w-auto" />}
-        right={<><SyncButton /><NotificationBell /><SettingsButton /></>}
+        right={<HeaderActions />}
       />
 
       <MonthWinnerBanner />
@@ -166,48 +164,20 @@ export function TodayView() {
             {personal.map((x) => <ul key={x.id}><PersonalRow task={x} badge onEdit={() => setEditId(x.id)} /></ul>)}
             {list.map((x) => <TaskRow key={x.id} task={x} />)}
             {list.length === 0 && personal.length === 0 && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card flex flex-col items-center gap-3 px-6 py-10 text-center">
-                <MascotImg kind={todoCount === 0 ? 'spray' : 'zenitsu'} className="h-20 w-auto" />
-                <p className="text-title-large">{db.tasks.length === 0 ? t('Nessuna azione ancora') : t('Tutto in ordine!')}</p>
-                <p className="text-body-medium text-on-surface-variant max-w-sm">
-                  {db.tasks.length === 0 ? t('Crea una stanza e aggiungi la prima faccenda.') : t('Niente da fare in questa vista.')}
-                </p>
-              </motion.div>
+              <EmptyState
+                mascot={todoCount === 0 ? 'spray' : 'zenitsu'}
+                title={db.tasks.length === 0 ? t('Nessuna azione ancora') : t('Tutto in ordine!')}
+                text={db.tasks.length === 0 ? t('Crea una stanza e aggiungi la prima faccenda.') : t('Niente da fare in questa vista.')}
+              />
             )}
           </div>
         </div>
 
-        {/* Colonna Laterale: Obiettivo, Statistiche e Mascotte su Desktop/Tablet largo */}
-        <div className="hidden lg:block lg:col-span-5 xl:col-span-4 space-y-6">
+        {/* Colonna Laterale: Obiettivo su Desktop/Tablet largo */}
+        <div className="hidden lg:block lg:col-span-5 xl:col-span-4 space-y-4">
           <MascotPeek kind="mochi">
             <GoalCard todoCount={todoCount} overdueCount={overdueCount} runningCount={runningCount} myStars={myStars} goal={goal} pct={pct} />
           </MascotPeek>
-
-          <div className="card p-5 space-y-4">
-            <div className="flex items-center gap-3">
-              <MascotImg kind="broom" className="h-16 w-auto shrink-0" />
-              <div>
-                <h4 className="font-medium text-on-surface">{t('Pulizie di casa')}</h4>
-                <p className="text-body-small text-on-surface-variant">{t('Piccole abitudini quotidiane per una casa che splende.')}</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              <div className="card-filled p-3">
-                <p className="text-label-medium text-on-surface-variant">{t('Da fare oggi')}</p>
-                <p className="text-title-large text-primary mt-0.5">{todoCount}</p>
-              </div>
-              <div className="card-filled p-3">
-                <p className="text-label-medium text-on-surface-variant">{t('In corso')}</p>
-                <p className="text-title-large text-success mt-0.5">{runningCount}</p>
-              </div>
-            </div>
-            {overdueCount > 0 && (
-              <div className="notice-error text-label-medium flex items-center gap-2">
-                <MascotImg kind="spray" className="h-7 w-auto shrink-0" />
-                <span>{t('{n} azioni richiedono attenzione!', { n: overdueCount })}</span>
-              </div>
-            )}
-          </div>
         </div>
       </div>
 

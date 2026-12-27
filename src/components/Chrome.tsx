@@ -12,10 +12,9 @@ import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { Notif } from '../lib/notifications'
 import { t } from '../i18n'
-import { MascotImg } from './Mascots'
 import { ACCELERATE, SPATIAL, SPATIAL_FAST } from '../lib/motion'
 import { openSettingsAt } from '../lib/settingsSections'
-import { Sheet } from './ui'
+import { EmptyState, Sheet } from './ui'
 
 /**
  * Pulsante flottante «+»: tocca e scegli cosa aggiungere (FAB menu di M3: una nuova azione di casa o un task personale).
@@ -115,7 +114,7 @@ export function NavRail() {
   const { tab, setTab, openTaskSheet, openPersonalSheet } = useUi()
   const items = [...useDestinations(), settingsItem()]
   return (
-    <aside className="hidden h-full w-24 shrink-0 select-none flex-col items-center gap-1 overflow-y-auto bg-surface pb-4 pt-11 md:flex lg:hidden">
+    <aside className="hidden h-full w-24 shrink-0 select-none flex-col items-center gap-1 overflow-y-auto bg-surface-container pb-4 pt-11 md:flex lg:hidden">
       <button type="button" onClick={() => openTaskSheet({})} className="fab mb-2 w-14 shrink-0" aria-label={t('Nuova azione')} title={t('Nuova azione')}><Plus size={24} /></button>
       <button type="button" onClick={() => openPersonalSheet(true)} className="icon-btn mb-6" aria-label={t('Nuovo reminder')} title={t('Nuovo reminder')}><SquareCheckBig size={22} /></button>
       <nav className="flex w-full flex-col gap-1">
@@ -130,7 +129,7 @@ export function NavDrawer() {
   const { tab, setTab, openTaskSheet, openPersonalSheet } = useUi()
   const items = [...useDestinations(), settingsItem()]
   return (
-    <aside className="hidden h-full w-[17.5rem] shrink-0 select-none flex-col gap-0.5 overflow-y-auto rounded-r-lg bg-surface-container-low p-3 lg:flex">
+    <aside className="hidden h-full w-[17.5rem] shrink-0 select-none flex-col gap-0.5 overflow-y-auto bg-surface-container p-3 lg:flex">
       <p className="px-4 py-[1.125rem] text-title-large">Clean <span className="text-primary">Duo</span></p>
       <button type="button" onClick={() => openTaskSheet({})} className="fab mb-4 ml-1 shrink-0 self-start pl-4 pr-5 !text-title-medium"><Plus size={24} />{t('Nuova azione')}</button>
       <nav className="flex flex-col gap-0.5">
@@ -205,6 +204,18 @@ export function NotificationBell() {
   )
 }
 
+/** Azioni in alto a destra su ogni schermata principale (come in Meal Duo e Money Duo). */
+export function HeaderActions() {
+  const { tab } = useUi()
+  return (
+    <>
+      <SyncButton />
+      <NotificationBell />
+      {tab !== 'settings' && <SettingsButton />}
+    </>
+  )
+}
+
 const NOTIF_ICON = { done: CheckCheck, task: ClipboardPlus, member: UserPlus, reminder: BellRing, todo: BellRing, personal: AlarmClock } as const
 
 function NotifIcon({ n }: { n: Notif }) {
@@ -224,11 +235,12 @@ export function NotificationCenter() {
   return (
     <Sheet open={centerOpen} onClose={() => setCenterOpen(false)} title={t('Notifiche')}>
       {notifications.length === 0 ? (
-        <div className="py-8 text-center text-body-medium text-on-surface-variant">
-          <MascotImg kind="spray" className="mx-auto mb-3 h-20 w-auto" />
-          <p className="font-medium text-on-surface">{t('Nessuna notifica')}</p>
-          <p className="mx-auto mt-1 max-w-xs">{t('Ti avviso quando un altro membro completa o crea un’azione, quando entra qualcuno in casa e, se vuoi, con un promemoria delle azioni da fare.')}</p>
-        </div>
+        <EmptyState
+          className=""
+          mascot="spray"
+          title={t('Nessuna notifica')}
+          text={t('Ti avviso quando un altro membro completa o crea un’azione, quando entra qualcuno in casa e, se vuoi, con un promemoria delle azioni da fare.')}
+        />
       ) : (
         <>
           <ul className="-mx-2">

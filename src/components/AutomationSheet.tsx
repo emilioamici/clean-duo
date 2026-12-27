@@ -90,7 +90,7 @@ function AutomationForm({ id, onClose }: { id?: string; onClose: () => void }) {
       {err && <p className="mt-2 notice-error">{err}</p>}
 
       {info && (
-        <div className="mt-3 card-outlined p-3">
+        <div className="mt-3 form-group p-3">
           <p className="flex items-center gap-2 text-title-small">
             {info.online ? <CheckCircle2 size={16} className="text-success" /> : <CircleAlert size={16} className="text-error" />}
             {info.name} <span className="text-body-small text-on-surface-variant">· {info.online ? t('online') : t('non raggiungibile')}</span>
@@ -110,7 +110,7 @@ function AutomationForm({ id, onClose }: { id?: string; onClose: () => void }) {
       )}
 
       <p className="section-label">{t('Quando')}</p>
-      <div className="card-outlined p-3">
+      <div className="form-group p-3">
         <TextField code label={t('codice del dato (es. fault)')} value={code} onChange={(e) => { setCode(e.target.value); setCheck(null) }} autoCapitalize="none" autoCorrect="off" />
         <div className="mt-2 flex gap-2">
           <SelectField className="!w-40 shrink-0" value={op} onChange={(e) => { setOp(e.target.value as Automation['op']); setCheck(null) }} label={t('Condizione')}>

@@ -600,6 +600,7 @@ export const EN: Record<string, string> = {
   "Scegli prima chi sei per vedere i tuoi reminder.": "Choose who you are first to see your reminders.",
   "Aggiungi un reminder": "Add a reminder",
   "Aggiungi": "Add",
+  "Nessun reminder": "No reminders",
   "Nessun reminder: aggiungi il primo qui sopra.": "No reminders: add the first one above.",
   "Tutto fatto! 🎉": "All done! 🎉",
   "In ritardo": "Overdue",

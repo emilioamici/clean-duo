@@ -100,26 +100,41 @@ input, textarea { -webkit-touch-callout: default; }
   .option { @apply relative flex w-full items-center gap-3 rounded-md border border-outline-variant p-3 text-left text-on-surface transition-colors; }
   .option-selected { @apply border-transparent bg-secondary-container text-on-secondary-container; }
 
-  /* Campo di testo «outlined»: l'etichetta sta al posto del testo e sale sul bordo quando il campo è attivo o pieno.
-     `--tf-bg` è lo sfondo su cui sta il campo: l'etichetta ci interrompe il bordo. */
-  .tf { @apply relative block; }
-  .tf-input { @apply block h-14 w-full appearance-none rounded-xs border border-outline bg-transparent px-4 py-4 text-body-large text-on-surface outline-none; caret-color: var(--md-sys-color-primary);
-    transition: border-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard), box-shadow var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
+  /* Gruppo di un modulo (come in Money Duo): contenitore tonale e righe con separatore */
+  .form-group { @apply rounded-lg bg-surface-container-high; }
+  .form-list { @apply form-group px-4; }
+  .form-row { @apply flex w-full items-start gap-3 py-1.5 text-left; }
+  .form-row + .form-row, .form-list > * + * { @apply border-t border-outline-variant; }
+
+  /* Giorno della settimana (come in Meal Duo): tondo a riposo, quadrato arrotondato quando attivo */
+  .day { @apply flex h-10 w-full items-center justify-center rounded-full bg-surface-container-high text-label-large text-on-surface-variant;
+    transition: border-radius var(--md-sys-motion-spring-fast-spatial), background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
+  .day[aria-pressed='true'] { @apply rounded-md bg-primary text-on-primary; }
+
+  /* Campo di testo «outlined» (come in Meal Duo): l'etichetta sale sul bordo, che si apre con fieldset/legend senza dipendere dallo sfondo */
+  .tf { @apply relative flex min-h-14 items-stretch rounded-xs; }
+  .tf-outline { @apply pointer-events-none absolute m-0 min-w-0 rounded-xs border border-outline text-left; inset: -5px 0 0; padding: 0 11px;
+    transition: border-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
+  .tf-outline legend { display: block; height: 11px; max-width: 0.01px; padding: 0; overflow: hidden; visibility: hidden; white-space: nowrap; font-size: 0.75rem; letter-spacing: 0.375px;
+    transition: max-width 100ms var(--md-sys-motion-easing-standard); }
+  .tf-outline legend::before { content: attr(data-label); padding-inline: 4px; }
+  .tf-input:focus ~ .tf-outline legend, .tf-input:not(:placeholder-shown) ~ .tf-outline legend, .tf[data-float] .tf-outline legend { max-width: 100%; }
+  @media (hover: hover) { .tf:hover .tf-outline { @apply border-on-surface; } }
+  .tf:focus-within .tf-outline { @apply border-2 border-primary; padding: 0 10px; }
+  .tf-input { @apply relative block min-h-14 w-full min-w-0 appearance-none rounded-[inherit] border-0 bg-transparent px-4 py-4 text-body-large text-on-surface outline-none; caret-color: var(--md-sys-color-primary); }
+  .tf[data-leading] .tf-input { padding-inline-start: 3.25rem; }
   textarea.tf-input { @apply h-auto min-h-[6rem] resize-y; }
-  .tf-input::placeholder { color: transparent; transition: color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
-  .tf-input:focus::placeholder { color: var(--md-sys-color-on-surface-variant); }
-  @media (hover: hover) { .tf-input:hover:not(:disabled) { @apply border-on-surface; } }
-  .tf .tf-input:focus { border-color: var(--md-sys-color-primary); box-shadow: inset 0 0 0 1px var(--md-sys-color-primary); }
-  .tf-label { @apply pointer-events-none absolute -top-2 left-3 z-10 truncate rounded-xs px-1 text-body-small text-on-surface-variant; max-width: calc(100% - 1.5rem); transform-origin: left top; background-color: var(--tf-bg, var(--md-sys-color-surface));
+  .tf-input::placeholder { color: var(--md-sys-color-on-surface-variant); opacity: 0; transition: opacity var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
+  .tf-input:focus::placeholder, .tf-nolabel .tf-input::placeholder { opacity: 1; }
+  .tf-label { @apply pointer-events-none absolute left-4 top-4 z-10 truncate text-body-large text-on-surface-variant; max-width: calc(100% - 2rem); transform-origin: 0 0;
     transition: transform var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-emphasized), color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
-  .tf-input:placeholder-shown:not(:focus) ~ .tf-label { max-width: calc((100% - 1.5rem) * 0.75); background-color: transparent; transform: translateY(1.58rem) scale(1.3333); }
+  .tf-input:focus ~ .tf-label, .tf-input:not(:placeholder-shown) ~ .tf-label, .tf[data-float] .tf-label { transform: translateY(-25px) scale(0.75); }
   .tf-input:focus ~ .tf-label { @apply text-primary; }
-  .tf-nolabel .tf-input::placeholder { color: var(--md-sys-color-on-surface-variant); }
   .tf-help { @apply mt-1 px-4 text-body-small text-on-surface-variant; }
-  .tf-error .tf-input, .tf-error .tf-input:focus { @apply border-error; }
-  .tf-error .tf-input:focus { box-shadow: inset 0 0 0 1px var(--md-sys-color-error); }
+  .tf-error .tf-outline, .tf-error .tf:focus-within .tf-outline { @apply border-error; }
   .tf-error .tf-label, .tf-error .tf-help { @apply text-error; }
-  .tf-input:disabled { @apply border-on-surface/[.12] text-on-surface/[.38]; }
+  .tf-input:disabled ~ .tf-outline { @apply border-on-surface/[.12]; }
+  .tf-input:disabled, .tf-input:disabled ~ .tf-label { @apply text-on-surface/[.38]; }
   /* Barra in basso e «+»: escono dallo schermo scorrendo in giù, tornano risalendo (attributo messo da App.tsx) */
   .nav-bar, .fab-stack { transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized); }
   [data-nav-hidden] .nav-bar:not(:focus-within) { transform: translateY(100%); }

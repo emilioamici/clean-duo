@@ -6,11 +6,10 @@ import { THEME_NAME } from '../lib/theme'
 import { timeAgo } from '../lib/stats'
 import { LANG_NAME, getLangPref, t, useLang } from '../i18n'
 import { useApp } from '../store/AppContext'
-import { NotificationBell } from './Chrome'
+import { HeaderActions } from './Chrome'
 import { useUi } from '../store/UiContext'
 import { loadOpen, saveOpen, takeTarget, type SectionId } from '../lib/settingsSections'
 import { AppearanceCard } from './AppearanceCard'
-import { MascotPeek } from './Mascots'
 import { FamilyCard } from './FamilyCard'
 import { NotificationsCard } from './NotificationsCard'
 import { openWhatsNew } from './WhatsNew'
@@ -46,16 +45,14 @@ export function SettingsView() {
       <PageHeader
         title={t('Impostazioni')}
         onBack={() => setTab('today')}
-        right={<NotificationBell />}
+        right={<HeaderActions />}
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">
         <div className="space-y-4">
-          <MascotPeek kind="pair">
-            <Accordion title={t('Aspetto')} icon={<Palette size={20} />} open={!!open.look} onToggle={() => flip('look')} summary={`${t(THEME_NAME[app.theme])} · ${getLangPref() === 'auto' ? t('Automatico') : LANG_NAME[getLangPref()]}`}>
-              <AppearanceCard />
-            </Accordion>
-          </MascotPeek>
+          <Accordion title={t('Aspetto')} icon={<Palette size={20} />} open={!!open.look} onToggle={() => flip('look')} summary={`${t(THEME_NAME[app.theme])} · ${getLangPref() === 'auto' ? t('Automatico') : LANG_NAME[getLangPref()]}`}>
+            <AppearanceCard />
+          </Accordion>
 
           <Accordion title={t('Casa e membri')} icon={<Users size={20} />} open={!!open.house} onToggle={() => flip('house')} summary={`${db.houseName} · ${db.members.length === 1 ? t('1 membro') : t('{n} membri', { n: db.members.length })}`}>
             <FamilyCard />

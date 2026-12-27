@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom'
 import type { Member } from '../types'
 import { cleanColor } from '../lib/clean'
 import { initialOf, isLightColor } from '../lib/avatar'
-import { ACCELERATE, SPATIAL, SPATIAL_FAST } from '../lib/motion'
+import { ACCELERATE, DECELERATE, SPATIAL, SPATIAL_FAST } from '../lib/motion'
+import { MascotImg, type Mascot } from './Mascots'
 import { t } from '../i18n'
 
 /** Logo di Alexa (public/alexa.png, sfondo trasparente). */
@@ -87,12 +88,13 @@ export function Chip({ selected, icon, className = '', children, ...rest }: { se
 }
 
 type FieldProps = { label?: string; helper?: ReactNode; error?: string; code?: boolean }
-function FieldShell({ id, label, helper, error, className = '', children }: FieldProps & { id: string; className?: string; children: ReactNode }) {
+function FieldShell({ id, label, helper, error, float, className = '', children }: FieldProps & { id: string; float?: boolean; className?: string; children: ReactNode }) {
   return (
-    <div className={`w-full min-w-0 ${label ? '' : 'tf-nolabel'} ${error ? 'tf-error' : ''} ${className}`}>
-      <div className="tf">
+    <div className={`w-full min-w-0 ${label ? 'pt-1.5' : ''} ${label ? '' : 'tf-nolabel'} ${error ? 'tf-error' : ''} ${className}`}>
+      <div className="tf" data-float={float ? '' : undefined}>
         {children}
         {label && <label className="tf-label" htmlFor={id}>{label}</label>}
+        <fieldset aria-hidden className="tf-outline">{label && <legend data-label={label} />}</fieldset>
       </div>
       {(error || helper) && <p className="tf-help" id={`${id}-help`}>{error || helper}</p>}
     </div>
@@ -102,8 +104,9 @@ function FieldShell({ id, label, helper, error, className = '', children }: Fiel
 /** Campo di testo «outlined» con etichetta che sale e testo d'aiuto o d'errore sotto. `placeholder` si vede solo a campo attivo. */
 export function TextField({ label, helper, error, code, className, ...rest }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
   const auto = useId(); const id = rest.id ?? auto
+  const float = ['date', 'time', 'datetime-local'].includes(rest.type ?? '')
   return (
-    <FieldShell id={id} label={label} helper={helper} error={error} className={className}>
+    <FieldShell id={id} label={label} helper={helper} error={error} float={float} className={className}>
       <input {...rest} id={id} placeholder={rest.placeholder || ' '} aria-invalid={error ? true : undefined} aria-describedby={error || helper ? `${id}-help` : undefined} className={`tf-input ${code ? 'tf-code' : ''}`} />
     </FieldShell>
   )
@@ -121,7 +124,7 @@ export function TextArea({ label, helper, error, code, className, ...rest }: Fie
 export function SelectField({ label, helper, error, code, className, children, ...rest }: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
   const auto = useId(); const id = rest.id ?? auto
   return (
-    <FieldShell id={id} label={label} helper={helper} error={error} className={className}>
+    <FieldShell id={id} label={label} helper={helper} error={error} float className={className}>
       <select {...rest} id={id} aria-describedby={error || helper ? `${id}-help` : undefined} className={`tf-input truncate !pr-11 ${code ? 'tf-code' : ''}`}>{children}</select>
       <ChevronDown size={20} aria-hidden className="pointer-events-none absolute right-3 top-[1.125rem] text-on-surface-variant" />
     </FieldShell>
@@ -129,11 +132,10 @@ export function SelectField({ label, helper, error, code, className, children, .
 }
 
 /**
- * Top app bar come in Money Duo: resta in alto e, quando il contenuto le scorre sotto, passa da `surface` a `surface-container`.
- * `brand` (pagina iniziale): i gattini a sinistra, le icone a destra e il titolo grande sotto, che scorre via.
- * `onBack` (Impostazioni): sul telefono la freccia per tornare indietro sta sopra il titolo.
+ * Top app bar come in Money Duo e Meal Duo: i due gattini a sinistra, le azioni a destra;
+ * sotto, nel contenuto, il titolo grande della schermata e l'eventuale sottotitolo.
  */
-export function PageHeader({ title, subtitle, right, left, brand, onBack }: { title: string; subtitle?: string; right?: ReactNode; left?: ReactNode; brand?: ReactNode; onBack?: () => void }) {
+export function PageHeader({ title, subtitle, right, left, onBack }: { title: string; subtitle?: string; right?: ReactNode; left?: ReactNode; onBack?: () => void }) {
   const mark = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
@@ -142,27 +144,23 @@ export function PageHeader({ title, subtitle, right, left, brand, onBack }: { ti
     io.observe(mark.current)
     return () => io.disconnect()
   }, [])
-  const heading = (
-    <div className="min-w-0">
-      <h1 className={`truncate text-headline-medium ${brand ? '' : 'font-semibold'}`}>{title}</h1>
-      {subtitle && <p className="truncate text-body-medium text-on-surface-variant">{subtitle}</p>}
-    </div>
-  )
   return (
     <>
       <div ref={mark} aria-hidden className="h-px" />
-      <header data-scrolled={scrolled || undefined} className={`sticky top-0 z-20 -mx-4 -mt-px px-4 pt-safe transition-colors md:-mx-6 md:px-6 ${brand ? '' : 'mb-2'} ${scrolled ? 'bg-surface-container' : 'bg-surface'}`}>
+      <header data-scrolled={scrolled || undefined} className={`sticky top-0 z-20 -mx-4 -mt-px px-4 pt-safe transition-colors md:-mx-6 md:px-6 ${scrolled ? 'bg-surface-container' : 'bg-surface'}`}>
         <div className="flex min-h-16 items-center justify-between gap-2 py-2">
           <div className="flex min-w-0 items-center gap-1">
             {onBack && <button type="button" className="icon-btn -ml-2 md:!hidden" onClick={onBack} aria-label={t('Indietro')}><ChevronLeft size={24} /></button>}
             {left}
-            {brand ?? <div className={`min-w-0 ${onBack ? 'hidden md:block' : ''}`}>{!onBack && heading}{onBack && <p aria-hidden className="text-headline-medium font-semibold">{title}</p>}</div>}
+            <MascotImg kind="pair" className="h-11 w-auto shrink-0" />
           </div>
           <div className="-mr-2 flex shrink-0 items-center gap-0.5">{right}</div>
         </div>
-        {onBack && <div className="pb-2 md:sr-only">{heading}</div>}
       </header>
-      {brand && <div className="pb-3">{heading}</div>}
+      <div className="pb-3">
+        <h1 className="truncate text-headline-medium font-semibold">{title}</h1>
+        {subtitle && <p className="truncate text-body-medium text-on-surface-variant">{subtitle}</p>}
+      </div>
     </>
   )
 }
@@ -310,9 +308,27 @@ export function Accordion({ title, summary, icon, open, onToggle, children }: {
           <span className="block text-title-medium">{title}</span>
           {summary && !open && <span className="block truncate text-body-medium text-on-surface-variant">{summary}</span>}
         </span>
-        <ChevronDown size={20} className={`shrink-0 text-on-surface-variant transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={20} className={`shrink-0 text-on-surface-variant transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div className="px-4 pb-4 pt-1">{children}</div>}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: DECELERATE }}>
+            <div className="border-t border-outline-variant p-4">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
+  )
+}
+
+/** Stato vuoto centrato con mascotte (come in Money Duo e Meal Duo). */
+export function EmptyState({ mascot = 'pair', title, text, action, className = 'card' }: { mascot?: Mascot; title: string; text?: string; action?: ReactNode; className?: string }) {
+  return (
+    <div className={`flex flex-col items-center px-6 py-10 text-center ${className}`}>
+      <MascotImg kind={mascot} className="mb-3 h-24 w-auto" />
+      <p className="text-title-medium">{title}</p>
+      {text && <p className="mt-1 max-w-xs text-body-medium text-on-surface-variant">{text}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
   )
 }

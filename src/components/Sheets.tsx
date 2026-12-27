@@ -90,7 +90,7 @@ function TaskForm({ taskId, roomId, onClose }: { taskId?: string; roomId?: strin
       </div>
       {rooms.length > 1 && <p className="mt-1.5 px-1 text-body-small text-on-surface-variant">{t('Con più stanze, quando la completi ti chiede quali stanze hai fatto. Le stelle sono sempre quelle dell’azione, una volta sola.')}</p>}
       {existing && rooms.length > 1 && taskRooms(existing).length > 1 && (
-        <div className="mt-2 card-outlined p-3">
+        <div className="form-group mt-3 p-3">
           <p className="mb-2 text-label-medium text-on-surface-variant">{t('Completa per stanza')}</p>
           <ul className="space-y-2">
             {taskRooms(existing).filter((rid) => rooms.includes(rid)).map((rid) => {
@@ -111,7 +111,7 @@ function TaskForm({ taskId, roomId, onClose }: { taskId?: string; roomId?: strin
       )}
 
       <p className="section-label">{t('Difficoltà (stelle)')}</p>
-      <div className="card-outlined flex justify-center"><Stars value={stars} size={28} onChange={setStars} /></div>
+      <div className="form-group flex justify-center py-1"><Stars value={stars} size={28} onChange={setStars} /></div>
 
       <p className="section-label">{t('Icona')}</p>
       <div className="flex gap-2 overflow-x-auto pb-1">
@@ -127,51 +127,56 @@ function TaskForm({ taskId, roomId, onClose }: { taskId?: string; roomId?: strin
 
       {!eventId && (
         <>
-      <p className="section-label">{t('Quando parte')}</p>
-      <div className="card-outlined p-3">
-        <Toggle checked={afterId !== null} onChange={(v) => setAfterId(v ? options[0]?.id ?? null : null)} label={t('Dopo un’altra azione')} hint={options.length === 0 && afterId === null ? t('Crea prima un’altra azione da cui dipendere.') : t('Resta in attesa e va tra le cose da fare quando l’altra è completata (o, se a tempo, finita).')} />
-        {afterId !== null && (
-          <SelectField className="mt-2" value={afterId} onChange={(e) => setAfterId(e.target.value)} label={t('Azione precedente')}>
-            {options.map((o) => <option key={o.id} value={o.id}>{`${db.rooms.find((r) => r.id === o.roomId)?.name ?? ''} · ${o.name}`}</option>)}
-          </SelectField>
-        )}
-      </div>
-
-        </>
-      )}
-      <div className="mt-3"><Toggle checked={notifyTodo} onChange={setNotifyTodo} label={t('Avvisa quando diventa da fare')} hint={afterId !== null || eventId ? t('Tutti i membri ricevono una notifica quando l’azione esce dall’attesa.') : t('Notifica alle 8 del mattino del giorno in cui scade (serve avere attive le notifiche).')} /></div>
-      {eventName && <p className="mt-2 notice">{t('Parte quando lo segnala il dispositivo «{name}» (si gestisce da Impostazioni → Automazioni).', { name: eventName })}</p>}
-      {afterId === null && !eventId && (
-        <>
-      <p className="section-label">{t('Ricorrenza')}</p>
-      <Segmented<RecurrenceType> value={type} onChange={setType} options={[{ id: 'once', label: t('Su richiesta') }, { id: 'daily', label: t('Giorni') }, { id: 'weekly', label: t('Sett.') }, { id: 'monthly', label: t('Mesi') }]} />
-      {type === 'once' && afterId === null && !eventId && <p className="mt-2 px-1 text-body-small text-on-surface-variant">{t('Nessuna scadenza ripetuta: resta sempre nella stanza e la puoi rifare quando serve.')}</p>}
-      {type !== 'once' && (
-        <div className="mt-3 flex items-center justify-between card-outlined px-4 py-2">
-          <span className="font-medium">{t('Ogni {n} {unit}', { n: every, unit })}</span>
-          <span className="flex items-center gap-2">
-            <button type="button" className="icon-btn icon-btn-tonal" aria-label="-" onClick={() => setEvery(Math.max(1, every - 1))}><Minus size={20} /></button>
-            <button type="button" className="icon-btn icon-btn-tonal" aria-label="+" onClick={() => setEvery(Math.min(99, every + 1))}><Plus size={20} /></button>
-          </span>
-        </div>
-      )}
-      {type === 'weekly' && (
-        <>
-          <p className="mb-1.5 mt-3 px-1 text-body-small text-on-surface-variant">{t('Giorni specifici (facoltativo)')}</p>
-          <div className="flex justify-between gap-1">
-            {WEEKDAYS.map((d) => (
-              <button key={d} type="button" onClick={() => setWeekdays((w) => (w.includes(d) ? w.filter((x) => x !== d) : [...w, d]))}
-                aria-pressed={weekdays.includes(d)} className={`h-10 w-10 rounded-full text-label-large transition-colors ${weekdays.includes(d) ? 'bg-primary text-on-primary' : 'border border-outline-variant text-on-surface-variant'}`}>{weekdayShort(d).slice(0, 1).toUpperCase()}</button>
-            ))}
+          <p className="section-label">{t('Quando parte')}</p>
+          <div className="form-group space-y-2 p-3">
+            <Toggle checked={afterId !== null} onChange={(v) => setAfterId(v ? options[0]?.id ?? null : null)} label={t('Dopo un’altra azione')} hint={options.length === 0 && afterId === null ? t('Crea prima un’altra azione da cui dipendere.') : t('Resta in attesa e va tra le cose da fare quando l’altra è completata (o, se a tempo, finita).')} />
+            {afterId !== null && (
+              <SelectField value={afterId} onChange={(e) => setAfterId(e.target.value)} label={t('Azione precedente')}>
+                {options.map((o) => <option key={o.id} value={o.id}>{`${db.rooms.find((r) => r.id === o.roomId)?.name ?? ''} · ${o.name}`}</option>)}
+              </SelectField>
+            )}
+            <div className="border-t border-outline-variant pt-2">
+              <Toggle checked={notifyTodo} onChange={setNotifyTodo} label={t('Avvisa quando diventa da fare')} hint={afterId !== null || eventId ? t('Tutti i membri ricevono una notifica quando l’azione esce dall’attesa.') : t('Notifica alle 8 del mattino del giorno in cui scade (serve avere attive le notifiche).')} />
+            </div>
           </div>
         </>
       )}
-
+      {eventId && (
+        <div className="form-group mt-4 p-3">
+          <Toggle checked={notifyTodo} onChange={setNotifyTodo} label={t('Avvisa quando diventa da fare')} hint={t('Tutti i membri ricevono una notifica quando l’azione esce dall’attesa.')} />
+        </div>
+      )}
+      {eventName && <p className="mt-2 notice">{t('Parte quando lo segnala il dispositivo «{name}» (si gestisce da Impostazioni → Automazioni).', { name: eventName })}</p>}
+      {afterId === null && !eventId && (
+        <>
+          <p className="section-label">{t('Ricorrenza')}</p>
+          <Segmented<RecurrenceType> value={type} onChange={setType} options={[{ id: 'once', label: t('Su richiesta') }, { id: 'daily', label: t('Giorni') }, { id: 'weekly', label: t('Sett.') }, { id: 'monthly', label: t('Mesi') }]} />
+          {type === 'once' && afterId === null && !eventId && <p className="mt-2 px-1 text-body-small text-on-surface-variant">{t('Nessuna scadenza ripetuta: resta sempre nella stanza e la puoi rifare quando serve.')}</p>}
+          {type !== 'once' && (
+            <div className="form-group mt-3 flex items-center justify-between px-4 py-2">
+              <span className="font-medium">{t('Ogni {n} {unit}', { n: every, unit })}</span>
+              <span className="flex items-center gap-2">
+                <button type="button" className="icon-btn icon-btn-tonal" aria-label="-" onClick={() => setEvery(Math.max(1, every - 1))}><Minus size={20} /></button>
+                <button type="button" className="icon-btn icon-btn-tonal" aria-label="+" onClick={() => setEvery(Math.min(99, every + 1))}><Plus size={20} /></button>
+              </span>
+            </div>
+          )}
+          {type === 'weekly' && (
+            <>
+              <p className="mb-1.5 mt-3 px-1 text-body-small text-on-surface-variant">{t('Giorni specifici (facoltativo)')}</p>
+              <div className="grid grid-cols-7 gap-1.5">
+                {WEEKDAYS.map((d) => (
+                  <button key={d} type="button" onClick={() => setWeekdays((w) => (w.includes(d) ? w.filter((x) => x !== d) : [...w, d]))}
+                    aria-pressed={weekdays.includes(d)} className="day">{weekdayShort(d).slice(0, 1).toUpperCase()}</button>
+                ))}
+              </div>
+            </>
+          )}
         </>
       )}
 
       <p className="section-label">{t('Durata')}</p>
-      <div className="card-outlined p-3">
+      <div className="form-group p-3">
         <Toggle checked={duration !== null} onChange={(v) => setDuration(v ? 60 : null)} label={t('Azione con durata')} hint={t('Il tap la avvia: resta «in corso» e si completa da sola alla fine, avvisando tutti.')} />
         {duration !== null && (
           <>
