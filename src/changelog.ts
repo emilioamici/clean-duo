@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '2.0.82', date: '2026-12-27',
+    title: { it: 'Modulo dei reminder allineato', en: 'Aligned reminder form' },
+    items: [
+      { it: 'Il foglio «Nuovo reminder» usa la barra con «Annulla» e «Aggiungi» in alto e campi data/ora e priorità coerenti con gli altri moduli.', en: 'The “New reminder” sheet now uses the top bar with “Cancel” and “Add” and date/time and priority fields consistent with the other forms.' },
+    ],
+  },
+  {
     version: '2.0.81', date: '2026-12-27',
     title: { it: 'Design allineato a Money Duo e Meal Duo', en: 'Design aligned with Money Duo and Meal Duo' },
     items: [

@@ -40,7 +40,6 @@ function DuePriority({ due, onDue, time, onTime, prio, onPrio }: { due: number |
   const { prefs } = useApp()
   const now = Date.now()
   const quick = DUE_CHIPS.map((c) => ({ ...c, value: quickDue(c.id, now) }))
-  const isQuick = quick.some((c) => c.value === due)
   const setDue = (v: number | null) => { onDue(v); if (v === null) onTime(null) }
   // un'ora senza data vale per oggi (o per domani, se oggi quell'ora è già passata)
   const setTime = (v: string) => {
@@ -50,20 +49,24 @@ function DuePriority({ due, onDue, time, onTime, prio, onPrio }: { due: number |
   }
   const notifOff = !!time && !prefs.systemNotif && !prefs.pushEnabled
   return (
-    <div className="space-y-2">
+    <div className="form-group space-y-3 p-3">
       <div className="flex flex-wrap gap-2">
         {quick.map((c) => <Chip key={c.id} selected={c.value === due} onClick={() => setDue(c.value)}>{c.label()}</Chip>)}
-        <input type="date" aria-label={t('Scadenza')} className={`chip !px-3 ${due !== null && !isQuick ? 'chip-selected' : ''}`} value={toInput(due)} onChange={(e) => setDue(fromInput(e.target.value))} />
       </div>
-      <div className="flex items-center gap-2">
-        <label className={`chip !px-2 ${time ? 'chip-selected' : ''}`}>
-          <AlarmClock size={18} aria-hidden />
-          <input type="time" aria-label={t('Ora (con notifica)')} className="bg-transparent outline-none" value={time ?? ''} onChange={(e) => setTime(e.target.value)} />
-        </label>
-        {time ? <Chip onClick={() => onTime(null)}>{t('Senza ora')}</Chip> : <span className="text-body-small text-on-surface-variant">{t('Aggiungi un\'ora per ricevere una notifica')}</span>}
+      <div className="grid grid-cols-2 gap-3">
+        <TextField type="date" label={t('Scadenza')} value={toInput(due)} onChange={(e) => setDue(fromInput(e.target.value))} />
+        <TextField type="time" label={t('Ora (con notifica)')} value={time ?? ''} onChange={(e) => setTime(e.target.value)} />
       </div>
+      {time ? (
+        <div className="flex items-center justify-between gap-2 px-1">
+          <span className="flex items-center gap-1.5 text-body-small text-on-surface-variant"><AlarmClock size={14} aria-hidden />{t('Ora (con notifica)')}</span>
+          <button type="button" className="btn btn-text !h-8 !px-2 text-body-small" onClick={() => onTime(null)}>{t('Senza ora')}</button>
+        </div>
+      ) : (
+        <p className="px-1 text-body-small text-on-surface-variant">{t('Aggiungi un\'ora per ricevere una notifica')}</p>
+      )}
       {notifOff && <p className="px-1 text-body-small text-error">{t('Per ricevere l\'avviso attiva le notifiche in Impostazioni → Notifiche.')}</p>}
-      <div className="flex gap-2" role="radiogroup" aria-label={t('Priorità')}>
+      <div className="flex gap-2 border-t border-outline-variant pt-3" role="radiogroup" aria-label={t('Priorità')}>
         {PRIORITIES.map((p) => (
           <button key={p} type="button" role="radio" aria-checked={prio === p} aria-label={prioLabel(p)} onClick={() => onPrio(p)}
             className={`chip flex-1 !gap-1 !px-0 ${prio === p ? `${PRIO_STYLE[p].ring} ${PRIO_STYLE[p].fill} !text-on-surface` : ''}`}>
@@ -221,21 +224,34 @@ export function PersonalAddForm({ onAdded, autoFocus }: { onAdded?: () => void; 
   const [time, setTime] = useState<string | null>(null)
   const [notes, setNotes] = useState('')
   const [prio, setPrio] = useState<PersonalPriority>(4)
-  const add = (e: FormEvent) => {
-    e.preventDefault()
+  const submit = () => {
     if (!title.trim() || !savePersonalTask({ title, notes: notes.trim() || undefined, dueAt: due, time: due === null ? null : time, priority: prio })) return
     setTitle(''); setNotes(''); setDue(null); setTime(null); setPrio(4)
     onAdded?.()
     if (onAdded) notify(t('Aggiunto ai reminder'))
   }
+  const add = (e: FormEvent) => {
+    e.preventDefault()
+    submit()
+  }
+  if (onAdded) {
+    return (
+      <form onSubmit={add}>
+        <TextField value={title} onChange={(e) => setTitle(e.target.value)} label={t('Aggiungi un reminder')} autoFocus={autoFocus} />
+        <TextArea className="mt-4" placeholder={t('Note (facoltative): descrizione, dettagli, link…')} label={t('Note')} value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <p className="section-label">{t('Scadenza, ora e priorità')}</p>
+        <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
+        <SheetSave label={t('Aggiungi')} disabled={!title.trim()} onClick={submit} />
+      </form>
+    )
+  }
   return (
-    <form onSubmit={add} className={onAdded ? 'space-y-3' : 'card space-y-3 p-3'}>
+    <form onSubmit={add} className="card space-y-3 p-4">
       <div className="flex items-start gap-2">
         <TextField value={title} onChange={(e) => setTitle(e.target.value)} label={t('Aggiungi un reminder')} autoFocus={autoFocus} />
-        <button type="submit" className="icon-btn icon-btn-filled !h-14 !w-14 !rounded-lg" disabled={!title.trim()} aria-label={t('Aggiungi')}><Plus size={20} strokeWidth={2.8} /></button>
+        <button type="submit" className="icon-btn icon-btn-filled mt-1.5 !h-14 !w-14 !rounded-lg" disabled={!title.trim()} aria-label={t('Aggiungi')}><Plus size={20} strokeWidth={2.8} /></button>
       </div>
-      {/* nella pagina le note compaiono quando si inizia a scrivere il titolo; nel foglio del «+» ci sono sempre */}
-      {(onAdded || title.trim() || notes) && (
+      {(title.trim() || notes) && (
         <TextArea placeholder={t('Note (facoltative): descrizione, dettagli, link…')} label={t('Note')} value={notes} onChange={(e) => setNotes(e.target.value)} />
       )}
       <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
@@ -249,7 +265,7 @@ export function PersonalAddSheet() {
   const { personalSheet, openPersonalSheet, openSwitcher } = useUi()
   const close = () => openPersonalSheet(false)
   return (
-    <Sheet open={personalSheet} onClose={close} title={t('Nuovo reminder')}>
+    <Sheet form={!!me} open={personalSheet} onClose={close} title={t('Nuovo reminder')}>
       {me ? <PersonalAddForm autoFocus onAdded={close} /> : (
         <div className="text-center">
           <p className="text-body-medium text-on-surface-variant">{t('Scegli prima chi sei per vedere i tuoi reminder.')}</p>
