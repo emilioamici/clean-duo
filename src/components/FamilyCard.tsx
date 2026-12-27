@@ -16,7 +16,7 @@ export function CommitInput({ value, onCommit, ...rest }: { value: string; onCom
   return <TextField {...rest} value={v} onChange={(e) => setV(e.target.value)} onBlur={() => v !== value && onCommit(v)} />
 }
 
-const Box = ({ children }: { children: React.ReactNode }) => <div className="card-outlined p-3">{children}</div>
+const Box = ({ children }: { children: React.ReactNode }) => <div className="form-group p-3">{children}</div>
 
 /** Casa e membri in un'unica scheda (come in Money Duo): nome, membri, invito via email, posizione del database. */
 export function FamilyCard() {
@@ -94,7 +94,7 @@ export function FamilyCard() {
         )}
       </div>
 
-      <div className="flex items-center justify-between card-outlined px-4 py-2">
+      <div className="form-group flex items-center justify-between px-4 py-2">
         <span className="font-medium">{t('Obiettivo a testa: {n} ⭐/sett.', { n: db.settings.weeklyGoal })}</span>
         <span className="flex gap-2">
           <button className="icon-btn icon-btn-tonal" aria-label="-" onClick={() => app.updateSettings({ weeklyGoal: Math.max(1, db.settings.weeklyGoal - 1) })}><Minus size={20} /></button>

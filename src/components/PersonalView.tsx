@@ -8,8 +8,8 @@ import { t } from '../i18n'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import type { PersonalTask } from '../types'
-import { Fab, NotificationBell } from './Chrome'
-import { Chip, CleanBar, PageHeader, Sheet, SheetSave, TextArea, TextField } from './ui'
+import { Fab, HeaderActions } from './Chrome'
+import { Chip, CleanBar, EmptyState, PageHeader, Sheet, SheetSave, TextArea, TextField } from './ui'
 import { SPATIAL } from '../lib/motion'
 import { MascotPeek } from './Mascots'
 import { useNow } from '../lib/useNow'
@@ -280,7 +280,7 @@ export function PersonalView() {
       <PageHeader
         title={t('Reminders')}
         subtitle={t('Solo tuoi, senza stelle')}
-        right={<NotificationBell />}
+        right={<HeaderActions />}
       />
 
       {!me ? (
@@ -293,8 +293,12 @@ export function PersonalView() {
           <MascotPeek kind="zenitsu"><SummaryCard s={summary} /></MascotPeek>
           <PersonalAddForm />
 
-          {total === 0 && groups.done.length === 0 && <p className="px-2 py-6 text-center text-body-medium text-on-surface-variant">{t('Nessun reminder: aggiungi il primo qui sopra.')}</p>}
-          {total === 0 && groups.done.length > 0 && <p className="px-2 py-4 text-center text-body-medium text-on-surface-variant">{t('Tutto fatto! 🎉')}</p>}
+          {total === 0 && groups.done.length === 0 && (
+            <EmptyState mascot="mochi" title={t('Nessun reminder')} text={t('Nessun reminder: aggiungi il primo qui sopra.')} />
+          )}
+          {total === 0 && groups.done.length > 0 && (
+            <EmptyState mascot="pair" title={t('Tutto fatto! 🎉')} />
+          )}
 
           <Section title={t('In ritardo')} count={groups.overdue.length} tone="text-error">{groups.overdue.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>
           <Section title={t('Oggi')} count={groups.today.length}>{groups.today.map((x) => <Row key={x.id} task={x} onEdit={() => setEditId(x.id)} />)}</Section>

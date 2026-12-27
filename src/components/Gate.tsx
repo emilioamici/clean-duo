@@ -9,6 +9,7 @@ import { t, useLang } from '../i18n'
 import { infoUrl, privacyUrl, termsUrl } from '../lib/about'
 import { tb } from '../i18n/rich'
 import { useApp } from '../store/AppContext'
+import { MascotImg } from './Mascots'
 import { Spinner, TextField } from './ui'
 
 type Phase = 'login' | 'choose' | 'none' | 'invite'
@@ -88,8 +89,8 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
   return (
     <div className="flex min-h-full flex-col justify-center px-1 py-10">
       <div className="mb-8 text-center">
-        <img src={import.meta.env.BASE_URL + 'app-icon.png'} alt="" draggable={false} className="mx-auto mb-4 h-32 w-32 rounded-xl" />
-        <h1 className="text-headline-medium">Clean<span className="text-primary">Duo</span></h1>
+        <MascotImg kind="pair" className="mx-auto mb-3 w-48" />
+        <h1 className="text-display-small">Clean <span className="text-primary">Duo</span></h1>
         <p className="mt-2 text-body-medium text-on-surface-variant">{t('Le faccende di casa, a punti. Sincronizzate nel tuo Google Drive.')}</p>
       </div>
 
@@ -162,7 +163,7 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
           <>
             <p className="text-body-medium">{tb('Nessuna casa trovata per <b>{email}</b>.', { email: user?.email ?? t('questo account') })}</p>
 
-            <div className="space-y-3 card-outlined p-3">
+            <div className="form-group space-y-3 p-4">
               <p className="flex items-center gap-2 text-title-small"><Users size={16} className="text-primary" />{t('Crea la tua casa')}</p>
               <p className="text-body-small text-on-surface-variant">{t('Il database sarà un file nel tuo Drive. Poi inviti gli altri dalle Impostazioni.')}</p>
               <TextField label={t('Nome della casa')} value={houseName} onChange={(e) => setHouseName(e.target.value)} />
@@ -175,7 +176,7 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
               )}
             </div>
 
-            <div className="space-y-2 card-outlined p-3">
+            <div className="form-group space-y-2 p-4">
               <p className="flex items-center gap-2 text-title-small"><Mail size={16} className="text-primary" />{t('Hai ricevuto un invito?')}</p>
               <p className="text-body-small text-on-surface-variant">{tb('Gli inviti arrivano per email. Chiedi a chi ha creato la casa di invitare <b>{email}</b>, poi apri il link nell’email oppure cerca di nuovo.', { email: user?.email ?? t('la tua email') })}</p>
               <button className="btn btn-tonal w-full" disabled={busy} onClick={() => void search()}>{busy ? <Spinner size={18} /> : <RefreshCw size={18} />}{t('Cerca di nuovo')}</button>

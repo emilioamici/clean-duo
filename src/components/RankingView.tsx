@@ -5,9 +5,8 @@ import { monthStart, monthlySeries, round1, starShares, starsSince, timeAgo, yea
 import type { ActivityLog } from '../types'
 import { locale, t } from '../i18n'
 import { useApp } from '../store/AppContext'
-import { NotificationBell } from './Chrome'
+import { HeaderActions } from './Chrome'
 import { CommitInput } from './FamilyCard'
-import { MascotPeek } from './Mascots'
 import { askConfirm } from './Confirm'
 import { RoomIcon } from './icons'
 import { Accordion, Avatar, PageHeader, Segmented, Sheet, SheetSave } from './ui'
@@ -99,7 +98,7 @@ export function RankingView() {
       <PageHeader
         title={t('Sfida')}
         subtitle={t('Chi tiene più in ordine la casa?')}
-        right={<NotificationBell />}
+        right={<HeaderActions />}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 lg:gap-8 items-start">
@@ -129,29 +128,27 @@ export function RankingView() {
             </div>
           )}
 
-          <MascotPeek kind="zenitsu" side="left">
-            <div className="card space-y-4 p-4">
-              {ranked.map((m, i) => {
-                const v = stars[m.id] ?? 0
-                return (
-                  <div key={m.id}>
-                    <div className="mb-1.5 flex items-center gap-3">
-                      <span className="relative">
-                        <Avatar member={m} size={40} />
-                        {i === 0 && v > 0 && <Crown size={16} className="absolute -right-1 -top-2.5 rotate-12 fill-primary text-primary" />}
-                      </span>
-                      <span className="flex-1 font-medium">{m.name}</span>
-                      <span className="flex items-center gap-1 text-title-large">{v}<Star size={16} className="fill-primary text-primary" /></span>
-                    </div>
-                    <div className="h-3 overflow-hidden rounded-full bg-surface-container-highest">
-                      <div className="h-full rounded-full transition-all duration-long ease-emphasized" style={{ width: `${(v / max) * 100}%`, background: m.color }} />
-                    </div>
+          <div className="card space-y-4 p-4">
+            {ranked.map((m, i) => {
+              const v = stars[m.id] ?? 0
+              return (
+                <div key={m.id}>
+                  <div className="mb-1.5 flex items-center gap-3">
+                    <span className="relative">
+                      <Avatar member={m} size={40} />
+                      {i === 0 && v > 0 && <Crown size={16} className="absolute -right-1 -top-2.5 rotate-12 fill-primary text-primary" />}
+                    </span>
+                    <span className="flex-1 font-medium">{m.name}</span>
+                    <span className="flex items-center gap-1 text-title-large">{v}<Star size={16} className="fill-primary text-primary" /></span>
                   </div>
-                )
-              })}
-              {ranked.length === 0 && <p className="text-center text-body-medium text-on-surface-variant">{t('Aggiungi i membri della casa dalle impostazioni.')}</p>}
-            </div>
-          </MascotPeek>
+                  <div className="h-3 overflow-hidden rounded-full bg-surface-container-highest">
+                    <div className="h-full rounded-full transition-all duration-long ease-emphasized" style={{ width: `${(v / max) * 100}%`, background: m.color }} />
+                  </div>
+                </div>
+              )
+            })}
+            {ranked.length === 0 && <p className="text-center text-body-medium text-on-surface-variant">{t('Aggiungi i membri della casa dalle impostazioni.')}</p>}
+          </div>
 
           {/* il premio del mese: la scheda mostra il premio e chi è in testa; si apre per scegliere emoji e nome */}
           <div className="card">

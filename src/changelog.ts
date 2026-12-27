@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '2.0.81', date: '2026-12-27',
+    title: { it: 'Design allineato a Money Duo e Meal Duo', en: 'Design aligned with Money Duo and Meal Duo' },
+    items: [
+      { it: 'I campi dei moduli hanno lo stile outlined con l’etichetta sul bordo, i gruppi tonali nei fogli e la coppia di mascotte nella barra in alto e nella schermata iniziale.', en: 'Form fields now use the outlined style with the label in the border, tonal groups in sheets, and the mascot pair in the top bar and welcome screen.' },
+    ],
+  },
+  {
     version: '2.0.80', date: '2026-12-26',
     title: { it: 'Iniziali al posto degli animaletti', en: 'Initials instead of animals' },
     items: [
