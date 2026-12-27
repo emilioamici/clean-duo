@@ -4,12 +4,13 @@ const { ok, open, run, ready, tab, shot } = require('./helpers.cjs')
 run(async (b) => {
   const { page: p, errors } = await open(b); await ready(p)
   await tab(p, 'Reminders').click(); await p.getByRole('heading', { level: 1, name: 'Reminders' }).waitFor()
-  const field = p.getByRole('textbox', { name: 'Aggiungi un reminder' })
-  await field.fill('Comprare il pane (e2e)')
-  await field.press('Enter')
+  await p.getByRole('button', { name: 'Aggiungi', exact: true }).filter({ visible: true }).first().click()
+  await p.getByRole('button', { name: 'Reminder', exact: true }).click()
+  await p.getByRole('heading', { name: 'Nuovo reminder' }).waitFor()
+  await p.getByRole('textbox', { name: 'Aggiungi un reminder' }).filter({ visible: true }).fill('Comprare il pane (e2e)')
+  await p.keyboard.press('Enter')
   await p.getByText('Comprare il pane (e2e)').first().waitFor({ timeout: 5000 }).catch(() => {})
-  ok(await p.getByText('Comprare il pane (e2e)').count() >= 1, 'dalla pagina: il task compare nella lista')
-  ok(await field.inputValue() === '', 'dalla pagina: il campo si svuota dopo l’aggiunta')
+  ok(await p.getByText('Comprare il pane (e2e)').count() >= 1, 'da Reminders: il task compare nella lista')
 
   // dal «+»: Reminder
   await tab(p, 'Oggi').click(); await ready(p)

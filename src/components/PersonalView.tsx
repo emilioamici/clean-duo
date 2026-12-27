@@ -216,8 +216,8 @@ function Section({ title, count, tone, children }: { title: string; count: numbe
   )
 }
 
-/** Aggiungi un task personale: titolo, scadenza e priorità. Usato nella pagina e nel foglio del «+». */
-export function PersonalAddForm({ onAdded, autoFocus }: { onAdded?: () => void; autoFocus?: boolean }) {
+/** Aggiungi un task personale: titolo, scadenza e priorità (nel foglio del «+»). */
+export function PersonalAddForm({ onAdded, autoFocus }: { onAdded: () => void; autoFocus?: boolean }) {
   const { savePersonalTask, notify } = useApp()
   const [title, setTitle] = useState('')
   const [due, setDue] = useState<number | null>(null)
@@ -227,34 +227,20 @@ export function PersonalAddForm({ onAdded, autoFocus }: { onAdded?: () => void; 
   const submit = () => {
     if (!title.trim() || !savePersonalTask({ title, notes: notes.trim() || undefined, dueAt: due, time: due === null ? null : time, priority: prio })) return
     setTitle(''); setNotes(''); setDue(null); setTime(null); setPrio(4)
-    onAdded?.()
-    if (onAdded) notify(t('Aggiunto ai reminder'))
+    onAdded()
+    notify(t('Aggiunto ai reminder'))
   }
   const add = (e: FormEvent) => {
     e.preventDefault()
     submit()
   }
-  if (onAdded) {
-    return (
-      <form onSubmit={add}>
-        <TextField value={title} onChange={(e) => setTitle(e.target.value)} label={t('Aggiungi un reminder')} autoFocus={autoFocus} />
-        <TextArea className="mt-4" placeholder={t('Note (facoltative): descrizione, dettagli, link…')} label={t('Note')} value={notes} onChange={(e) => setNotes(e.target.value)} />
-        <p className="section-label">{t('Scadenza, ora e priorità')}</p>
-        <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
-        <SheetSave label={t('Aggiungi')} disabled={!title.trim()} onClick={submit} />
-      </form>
-    )
-  }
   return (
-    <form onSubmit={add} className="card space-y-3 p-4">
-      <div className="flex items-start gap-2">
-        <TextField value={title} onChange={(e) => setTitle(e.target.value)} label={t('Aggiungi un reminder')} autoFocus={autoFocus} />
-        <button type="submit" className="icon-btn icon-btn-filled mt-1.5 !h-14 !w-14 !rounded-lg" disabled={!title.trim()} aria-label={t('Aggiungi')}><Plus size={20} strokeWidth={2.8} /></button>
-      </div>
-      {(title.trim() || notes) && (
-        <TextArea placeholder={t('Note (facoltative): descrizione, dettagli, link…')} label={t('Note')} value={notes} onChange={(e) => setNotes(e.target.value)} />
-      )}
+    <form onSubmit={add}>
+      <TextField value={title} onChange={(e) => setTitle(e.target.value)} label={t('Aggiungi un reminder')} autoFocus={autoFocus} />
+      <TextArea className="mt-4" placeholder={t('Note (facoltative): descrizione, dettagli, link…')} label={t('Note')} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      <p className="section-label">{t('Scadenza, ora e priorità')}</p>
       <DuePriority due={due} onDue={setDue} time={time} onTime={setTime} prio={prio} onPrio={setPrio} />
+      <SheetSave label={t('Aggiungi')} disabled={!title.trim()} onClick={submit} />
     </form>
   )
 }
@@ -282,7 +268,7 @@ export function PersonalAddSheet() {
  */
 export function PersonalView() {
   const { db, me } = useApp()
-  const { openSwitcher, openTaskSheet } = useUi()
+  const { openSwitcher, openTaskSheet, openPersonalSheet } = useUi()
   const [editId, setEditId] = useState<string | null>(null)
   const [showDone, setShowDone] = useState(false)
   const groups = useMemo(() => groupPersonal(db.personalTasks, me?.id), [db.personalTasks, me?.id])
@@ -307,10 +293,13 @@ export function PersonalView() {
       ) : (
         <div className="mx-auto max-w-2xl space-y-5">
           <MascotPeek kind="zenitsu"><SummaryCard s={summary} /></MascotPeek>
-          <PersonalAddForm />
 
           {total === 0 && groups.done.length === 0 && (
-            <EmptyState mascot="mochi" title={t('Nessun reminder')} text={t('Nessun reminder: aggiungi il primo qui sopra.')} />
+            <EmptyState
+              mascot="mochi"
+              title={t('Nessun reminder')}
+              action={<button type="button" className="btn btn-tonal" onClick={() => openPersonalSheet(true)}><Plus size={18} />{t('Nuovo reminder')}</button>}
+            />
           )}
           {total === 0 && groups.done.length > 0 && (
             <EmptyState mascot="pair" title={t('Tutto fatto! 🎉')} />
