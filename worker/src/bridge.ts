@@ -24,13 +24,13 @@ export interface Perm { emailAddress?: string; role: string }
 
 export const bridgeEnabled = (env: Env): boolean => authConfigured(env)
 
-async function loadHouse(env: Env, fileId: string): Promise<House | null> {
+export async function loadHouse(env: Env, fileId: string): Promise<House | null> {
   const v = await env.SUBS.get(hkey(fileId))
   return v ? unseal<House>(env, v) : null
 }
 
 /** Token d'accesso di chi ha registrato la casa. Se Google ha revocato il suo accesso il collegamento si cancella. */
-async function houseToken(env: Env, fileId: string, house: House): Promise<string> {
+export async function houseToken(env: Env, fileId: string, house: House): Promise<string> {
   const r = await fetch(`${oauth(env)}/token`, {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ refresh_token: house.rt, client_id: env.GOOGLE_CLIENT_ID!, client_secret: env.GOOGLE_CLIENT_SECRET!, grant_type: 'refresh_token' }),
@@ -153,7 +153,7 @@ async function asHouse(env: Env, req: Request, fileId: unknown): Promise<{ token
   return { token: await houseToken(env, fileId, house), id: fileId }
 }
 
-const getMeta = async (env: Env, token: string, id: string) => {
+export const getMeta = async (env: Env, token: string, id: string) => {
   const r = await fetch(`${google(env)}/drive/v3/files/${encodeURIComponent(id)}?fields=${FIELDS}&supportsAllDrives=true`, { headers: { Authorization: `Bearer ${token}` } })
   if (r.status === 404) throw new HttpError(404, 'File non trovato')
   if (!r.ok) throw new HttpError(502, 'Google non risponde')
@@ -165,9 +165,7 @@ export async function dbRead(env: Env, req: Request): Promise<unknown> {
   const body = await readJson(req)
   const { token, id } = await asHouse(env, req, body.fileId)
   const meta = await getMeta(env, token, id) // prima i metadati: una scrittura nel frattempo farà scattare il conflitto
-  const r = await fetch(`${google(env)}/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!r.ok) throw new HttpError(r.status === 404 ? 404 : 502, 'Impossibile leggere il database')
-  return { meta, db: await r.json() }
+  return { meta, db: await readFile(env, token, id) }
 }
 
 /** POST /db/write {fileId, db, expectedVersion}: scrive solo se la versione coincide (altrimenti 409 e l'app fa il merge). */
@@ -179,11 +177,23 @@ export async function dbWrite(env: Env, req: Request): Promise<unknown> {
   const { token, id } = await asHouse(env, req, body.fileId)
   const current = await getMeta(env, token, id)
   if (current.version !== body.expectedVersion) throw new HttpError(409, 'Versione cambiata')
+  return { meta: await writeFile(env, token, id, db) }
+}
+
+/** Contenuto del file della casa. */
+export async function readFile(env: Env, token: string, id: string): Promise<unknown> {
+  const r = await fetch(`${google(env)}/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true`, { headers: { Authorization: `Bearer ${token}` } })
+  if (!r.ok) throw new HttpError(r.status === 404 ? 404 : 502, 'Impossibile leggere il database')
+  return r.json()
+}
+
+/** Riscrive il file della casa: chi chiama ha già controllato che la versione sia quella letta. */
+export async function writeFile(env: Env, token: string, id: string, db: unknown): Promise<unknown> {
   const r = await fetch(`${google(env)}/upload/drive/v3/files/${encodeURIComponent(id)}?uploadType=media&fields=${FIELDS}&supportsAllDrives=true`, {
     method: 'PATCH', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(db),
   })
   if (!r.ok) throw new HttpError(502, 'Impossibile scrivere il database')
-  return { meta: await r.json() }
+  return r.json()
 }
 
 /** Legge il database di una casa collegata al ponte, senza passare da un utente (lo usa Alexa, con l'accesso di chi ha creato la casa). null se la casa non è collegata o Google non risponde. */

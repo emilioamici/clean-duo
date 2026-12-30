@@ -157,6 +157,19 @@ cd worker
 ## Task personali da API (facoltativo)
 **Impostazioni → Automazioni → Nuova automazione → Task personali da API**: scegli di chi sono i task, salva e copia l'indirizzo segreto `GET|POST /remind/<codice>`. Parametri (query o JSON): `title` (obbligatorio), `due` (`today`, `tomorrow`, `week` o `AAAA-MM-GG`), `time` (`HH:MM`, serve `due`), `priority` (1 urgente … 4), `notes`. Esempio: `curl "<indirizzo>?title=Chiamare%20il%20medico&due=tomorrow&time=09:30"`. Come per Shortcuts, il Worker mette il task in coda (14 giorni) e lo crea l'app alla prossima apertura; una richiesta uguale entro un minuto è ignorata. Chi conosce l'indirizzo può aggiungere task: non condividerlo.
 
+## Widget dell'iPhone (reminder e azioni da fare)
+Il widget (nell'app Claude) legge le cose da fare e le segna come fatte passando dal ponte: servono l'accesso persistente configurato (`/health` risponde `widget: true`) e la casa collegata. Si collega da **Impostazioni → Automazioni → Widget per iPhone** con il codice che mostra.
+
+| Indirizzo | Chi lo chiama | Cosa fa |
+|---|---|---|
+| `GET /widget/new` | il widget | un token casuale e il codice di 8 caratteri ricavato dalla sua impronta; non salva nulla |
+| `POST /widget/claim {fileId, code}` | l'app (token Google) | associa quel codice all'account; se non viene usato scade dopo un'ora |
+| `GET /widget/list` | il widget (`Authorization: Bearer <token>`) | i reminder aperti di chi l'ha collegato, azioni, stanze e nomi dei membri (niente cronologia, note, email); un token sconosciuto riceve `200 {connected:false}`, perché iOS rifiuta un widget la cui lettura risponde 4xx |
+| `POST /widget/done {kind, id, done, last, log}` | il widget | segna come fatto (per tutte le stanze, stelle a chi ha collegato il widget, notifica agli altri) o annulla entro 24 ore; se il file cambia nel frattempo rilegge e riprova |
+| `/widget/status`, `/widget/revoke {fileId}` | l'app (token Google) | quanti widget sono collegati; li scollega tutti |
+
+**Sicurezza.** Il token non passa dall'app né finisce nel codice del widget: lo conserva solo l'iPhone, e nel KV ne resta l'hash (`wt:`; `wc:` è il codice appena inserito, `wu:` l'elenco per account, al massimo 5 widget). A ogni chiamata si riverifica che l'account sia ancora tra le condivisioni del file (per segnare, con ruolo Editor). Va inserito solo il codice mostrato dal **proprio** widget.
+
 ## Alexa (facoltativo)
 
 Una skill personale ti fa dire «Alexa, apri Casa pulita» e poi «ho avviato la lavastoviglie» (anche «ho finito…», «ho fatto…», «metti … da fare») e chiedere «Alexa, chiedi a Clean Duo cosa c'è da fare oggi». I comandi seguono la stessa strada di Shortcuts: il Worker li mette in coda e l'app li applica alla prossima apertura. Per il riepilogo e per riconoscere il nome dell'azione il Worker legge il database con il ponte (serve la casa collegata, vedi «Accesso persistente»); senza ponte i comandi funzionano lo stesso (conta il nome esatto) ma il riepilogo no.
