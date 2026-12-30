@@ -3,6 +3,7 @@ import { hookDelete, hookRegister, hookTrigger, remindAdd, shortcutAct } from '.
 import { bridgeAccess, bridgeEnabled, dbRead, dbWrite, houseMine, houseRegister } from './bridge'
 import { authCallback, authConfigured, authLogout, authRefresh, authStart } from './auth'
 import { OPS, TuyaError, deviceInfo, evalCondition, tuyaConfigured, type Condition, type Op } from './tuya'
+import { widgetClaim, widgetDone, widgetList, widgetNew, widgetRevoke, widgetStatus } from './widget'
 import { sendWebPush, type PushSubscriptionData, type VapidKeys } from './webpush'
 
 /** Minimo indispensabile dell'archivio KV di Cloudflare (così il codice si prova anche in Node). */
@@ -179,6 +180,11 @@ async function notify(env: Env, req: Request): Promise<unknown> {
   return codes.length ? { ok: true, sent, failed, removed, codes } : { ok: true, sent, failed, removed }
 }
 
+/** Invia una notifica ai dispositivi di alcuni membri (chi non è iscritto si salta). Non lancia: una notifica persa non annulla ciò che la causa. */
+export async function pushTo(env: Env, fileId: string, emails: string[], message: { title: string; body: string; tag?: string }): Promise<void> {
+  const vapid: VapidKeys = { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT || 'https://example.invalid/' }
+  for (const email of emails) for (const s of await loadSubs(env, fileId, email)) await sendWebPush(s, message, vapid).catch(() => undefined)
+}
 
 interface ScheduledItem { at: number; title: string; body: string; tag?: string }
 const MAX_SCHEDULED = 20
@@ -506,7 +512,7 @@ export default {
     const json = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...headers } })
     const { pathname } = new URL(req.url)
     if (req.method === 'OPTIONS') return new Response(null, { status: headers['Access-Control-Allow-Origin'] ? 204 : 403, headers })
-    if (pathname === '/health') return json(200, { ok: true, auth: authConfigured(env), tuya: tuyaConfigured(env), bridge: bridgeEnabled(env), hooks: true, ics: true })
+    if (pathname === '/health') return json(200, { ok: true, auth: authConfigured(env), tuya: tuyaConfigured(env), bridge: bridgeEnabled(env), hooks: true, ics: true, widget: bridgeEnabled(env) })
     // evento di calendario di un task personale: l'app non può aprire il calendario dell'iPhone con un file creato
     // al volo (blob/data), serve un indirizzo vero che risponda text/calendar. Il file lo prepara l'app; qui si controlla e si rimanda.
     if (req.method === 'GET' && pathname === '/ics') return icsEcho(new URL(req.url).searchParams)
@@ -534,6 +540,12 @@ export default {
       const r = await alexaHandle(env, alexa[1], alexa[2], body)
       return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
     }
+    // il widget dell'iPhone chiama da fuori dal browser: nessuna origine, il suo token personale è l'unica credenziale
+    const widget = pathname === '/widget/list' && req.method === 'GET' ? widgetList : pathname === '/widget/done' && req.method === 'POST' ? widgetDone : pathname === '/widget/new' && req.method === 'GET' ? widgetNew : null
+    if (widget && bridgeEnabled(env)) {
+      const reply = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
+      try { return reply(200, await widget(env, req)) } catch (e) { return e instanceof HttpError ? reply(e.status, { error: e.message }) : reply(500, { error: 'Errore interno' }) }
+    }
     if (req.method !== 'POST') return json(404, { error: 'Non trovato' })
     // le chiamate dal browser devono arrivare da un'origine autorizzata
     if (!headers['Access-Control-Allow-Origin']) return json(403, { error: 'Origine non autorizzata' })
@@ -554,6 +566,9 @@ export default {
       if (pathname === '/house/mine') return json(200, await houseMine(env, req))
       if (pathname === '/db/read') return json(200, await dbRead(env, req))
       if (pathname === '/db/write') return json(200, await dbWrite(env, req))
+      if (pathname === '/widget/status') return json(200, await widgetStatus(env, req))
+      if (pathname === '/widget/claim') return json(200, await widgetClaim(env, req))
+      if (pathname === '/widget/revoke') return json(200, await widgetRevoke(env, req))
       if (pathname === '/auth/refresh') { const r = await authRefresh(env, req); return json(r.status, r.body) }
       if (pathname === '/auth/logout') { const r = await authLogout(env, req); return json(r.status, r.body) }
       return json(404, { error: 'Non trovato' })

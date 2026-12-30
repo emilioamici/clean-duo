@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '2.0.85', date: '2026-12-30',
+    title: { it: 'Widget per iPhone, con la spunta', en: 'iPhone widget you can tick' },
+    items: [
+      { it: 'Reminder e azioni da fare sulla schermata Home dell’iPhone: si spuntano dal widget, senza aprire l’app. Si collega una volta da Impostazioni → Automazioni → «Widget per iPhone», con il codice che mostra il widget.', en: 'Reminders and to-dos on the iPhone Home Screen: tick them off from the widget, without opening the app. Connect it once in Settings → Automations → “iPhone widget”, with the code the widget shows.' },
+      { it: 'Le stelle vanno a chi ha collegato il widget e gli altri ricevono la solita notifica; un secondo tocco annulla.', en: 'The stars go to whoever connected the widget and the others get the usual notification; a second tap undoes it.' },
+    ],
+  },
+  {
     version: '2.0.83', date: '2026-12-27',
     title: { it: 'Pagina Reminders più pulita', en: 'Cleaner Reminders page' },
     items: [

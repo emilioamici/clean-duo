@@ -7,6 +7,7 @@ import { t } from '../i18n'
 import { useApp } from '../store/AppContext'
 import { useUi } from '../store/UiContext'
 import { AlexaIcon } from './ui'
+import { WidgetCard } from './WidgetCard'
 
 type Section = 'active' | 'create'
 const OPEN_KEY = 'cleanduo:automationsOpen'
@@ -78,6 +79,8 @@ export function AutomationsCard() {
           </button>
         ))}
       </Sub>
+
+      <WidgetCard />
     </div>
   )
 }
