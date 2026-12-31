@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '2.0.86', date: '2026-12-31',
+    title: { it: 'Tutte le app Duo', en: 'All the Duo apps' },
+    items: [
+      { it: 'In Impostazioni → Info sull’app c’è il link a duoapps.it, la pagina di Zenitsu, Mochi e delle loro app.', en: 'Settings → About the app now links to duoapps.it, the page of Zenitsu, Mochi and their apps.' },
+    ],
+  },
+  {
     version: '2.0.85', date: '2026-12-30',
     title: { it: 'Widget per iPhone, con la spunta', en: 'iPhone widget you can tick' },
     items: [

@@ -556,6 +556,8 @@ export const EN: Record<string, string> = {
   "Aggiorna": "Update",
   "Info sull’app": "About the app",
   "Versione {v}": "Version {v}",
+  "Le app Duo": "The Duo apps",
+  "Zenitsu, Mochi e le loro app su duoapps.it": "Zenitsu, Mochi and their apps on duoapps.it",
   "Creata da": "Created by",
   "Le faccende di casa, a punti": "Household chores, with points",
   "Cosa è cambiato negli ultimi aggiornamenti": "What changed in recent updates",
