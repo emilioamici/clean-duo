@@ -24,6 +24,7 @@ run(async (b) => {
   // da Impostazioni → Info sull’app → Novità: tutta la cronologia
   await p.getByRole('button', { name: /^Impostazioni/ }).filter({ visible: true }).first().click()
   await p.getByRole('button', { name: /^Info sull’app/ }).click()
+  ok(await p.getByRole('link', { name: /^Le app Duo/ }).getAttribute('href') === 'https://duoapps.it', '«Info sull’app» porta a duoapps.it')
   await p.getByRole('button', { name: /^Novità/ }).click()
   await novita(p).waitFor({ timeout: 5000 }).catch(() => {})
   ok(await novita(p).count() === 1 && (await novita(p).innerText()) === 'Novità', 'da «Info sull’app» si riapre la cronologia completa')

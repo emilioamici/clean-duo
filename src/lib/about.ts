@@ -10,6 +10,9 @@ export const ABOUT = {
   instagram: 'https://www.instagram.com/emilioamici',
 }
 
+/** Pagina iniziale delle app Duo: presenta Zenitsu, Mochi e tutte le loro app. */
+export const DUO_APPS_URL = 'https://duoapps.it'
+
 /** Informativa sulla privacy e sui cookie (public/privacy.html), nella lingua dell'app: la versione inglese è nella stessa pagina. */
 export const privacyUrl = (l: Lang = lang()): string => `${import.meta.env.BASE_URL}privacy.html${l === 'en' ? '#en' : ''}`
 

@@ -1,4 +1,4 @@
-import { BellRing, ChevronRight, Zap, Cloud, CloudOff, Database, Info, LogOut, Megaphone, Palette, RefreshCw, RotateCcw, ShieldCheck, UserRound, Users } from 'lucide-react'
+import { BellRing, ChevronRight, Zap, Cloud, CloudOff, Database, ExternalLink, Info, LogOut, Megaphone, Palette, PawPrint, RefreshCw, RotateCcw, ShieldCheck, UserRound, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { brokerAvailable } from '../services/broker'
 import { pushConfigured } from '../services/push'
@@ -15,7 +15,7 @@ import { NotificationsCard } from './NotificationsCard'
 import { openWhatsNew } from './WhatsNew'
 import { APP_VERSION } from '../changelog'
 import { AutomationsCard } from './AutomationsCard'
-import { ABOUT, aboutLinks, privacyUrl, type AboutLinkId } from '../lib/about'
+import { ABOUT, DUO_APPS_URL, aboutLinks, privacyUrl, type AboutLinkId } from '../lib/about'
 import { InstagramOutline, LinkedinFilled } from './BrandIcons'
 import { Accordion, PageHeader, TextField } from './ui'
 import { askConfirm } from './Confirm'
@@ -100,6 +100,16 @@ export function SettingsView() {
               </span>
               <ChevronRight size={20} className="shrink-0 text-on-surface-variant" aria-hidden />
             </button>
+            <a href={DUO_APPS_URL} target="_blank" rel="noopener noreferrer" className="mt-3 flex w-full items-center justify-between gap-3 card-outlined p-3 text-left">
+              <span className="flex items-center gap-2.5">
+                <span className="icon-tile"><PawPrint size={17} /></span>
+                <span>
+                  <span className="block text-title-small">{t('Le app Duo')}</span>
+                  <span className="block text-body-small text-on-surface-variant">{t('Zenitsu, Mochi e le loro app su duoapps.it')}</span>
+                </span>
+              </span>
+              <ExternalLink size={18} className="shrink-0 text-on-surface-variant" aria-hidden />
+            </a>
             <div className="mt-3 space-y-2.5 card-outlined p-3">
               <div>
                 <p className="text-label-medium text-on-surface-variant">{t('Creata da')}</p>
